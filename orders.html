@@ -1,6 +1,20 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>Orders board - Atelier</title>
-<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.5}</style></head>
-<body><p><a href="index.html">Atelier</a> | <a href="shop.html">Hearth Store</a></p>
-<h1>Orders board</h1><p>No orders yet. Approved demo orders will appear here once the agent flow and human approval gate land in Sprint 3. No real payment is taken.</p>
-</body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your orders — Atelier</title><link rel="stylesheet" href="assets/style.css"></head><body><main class="wrap">
+<nav><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="shop.html">Shop</a><a href="orders.html">Orders</a><a href="validator.html">Validator</a><a href="agent-manifest.json">Agent manifest</a></div></nav>
+<header class="hero"><div class="eyebrow">Atelier</div><h1>Your orders</h1>
+<p class="lede">Offers you approved, with delivery and assembly included.</p></header>
+<div id="orders"></div>
+</main><script>
+const eur=n=>"€"+Number(n).toLocaleString("en-IE",{minimumFractionDigits:2,maximumFractionDigits:2});
+const orders=JSON.parse(localStorage.getItem("atelier_orders")||"[]");
+document.getElementById("orders").innerHTML=orders.length?orders.slice().reverse().map(o=>`
+<article class="panel order-card"><div class="top"><h3>${o.product_name}</h3><div class="price">${eur(o.total_eur)}</div></div>
+<p class="meta">Order ${o.id} · ${o.status} · approved ${new Date(o.approved_at).toLocaleString("en-GB")}<br>
+Delivery to ${o.postcode}, ready in ${o.lead_time_days} days, door ${o.door_width_cm} cm</p>
+<div class="breakdown"><p><span>Piece</span><span>${eur(o.product_price_eur)}</span></p>
+<p><span>Delivery</span><span>${eur(o.delivery_eur)}</span></p>
+<p><span>Assembly</span><span>${eur(o.assembly_eur)}</span></p>
+<p class="grand"><span>Total</span><span>${eur(o.total_eur)}</span></p></div></article>`).join("")
+:`<section class="panel"><h2>No orders yet</h2><p>When you approve an agent offer, it will appear here.</p>
+<p><a href="shop.html"><strong>Browse the collection →</strong></a></p></section>`;
+</script></body></html>

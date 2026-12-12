@@ -3,34 +3,117 @@
 <header class="hero"><div class="eyebrow">Hearth Store · Solid wood, made to last</div>
 <h1>Furniture that feels <em>calm</em> at home.</h1>
 <p class="lede">Twelve pieces in oak, walnut and pine. Clear prices, honest lead times, and a door-fit check before you fall in love with something that will not fit.</p></header>
+
+<section class="agent-panel" aria-label="Agent offer">
+<div class="eyebrow">Agents, working for you</div>
+<h2>Let agents build your offer.</h2>
+<p class="note">Tell them the piece, your budget, postcode and door width. They check stock, price, delivery and fit, then bring you one offer to approve. Nothing is reserved until you say yes.</p>
+<div class="agent-form">
+<label>Piece<select id="agent-product"></select></label>
+<label>Budget €<input id="agent-budget" type="number" min="0" value="450"></label>
+<label>Postcode<input id="agent-postcode" type="text" value="91074"></label>
+<label>Door width cm<input id="agent-door" type="number" min="0" value="78"></label>
+<button class="primary" id="run-agents" type="button">Run agents</button>
+</div>
+<ol id="trace" class="trace" aria-live="polite"></ol>
+<div id="offer"></div>
+</section>
+
 <section class="filters" aria-label="Filters">
 <label>Material<select id="material"><option value="">All materials</option><option>oak</option><option>walnut</option><option>pine</option></select></label>
 <label>Max price €<input id="maxprice" type="number" min="0" placeholder="450"></label>
 <label>Your door width cm<input id="door" type="number" min="0" placeholder="78"></label>
 <button class="primary" id="apply" type="button">Filter</button><span class="count" id="count"></span></section>
 <div id="grid" class="grid"></div>
-<section class="cart"><h2>Your cart</h2><div id="cart-items">Empty for now.</div><p class="total" id="cart-total"></p>
-<p class="note">Demo only. Nothing is reserved or charged. The human approval gate arrives with the agent flow in Sprint 3.</p></section>
-</main><script>
-let products=[],cart=new Map();const eur=n=>"€"+n.toLocaleString("en-IE",{minimumFractionDigits:2});
+<section class="cart" id="cart"><h2>Your cart <span id="cart-count" class="cart-count"></span></h2><div id="cart-items">Empty for now. Add a piece and it will show up here.</div><div id="cart-total"></div>
+<p class="note">Nothing is reserved or charged until you approve the final offer.</p></section>
+</main>
+<div id="cart-bar" class="cart-bar" hidden><span id="cart-bar-text"></span><button class="primary" type="button" onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">View cart</button></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="runtime.js"></script>
+<script>
+let products=[],cart=new Map(),currentOffer=null,toastTimer=null;
+const eur=n=>"€"+Number(n).toLocaleString("en-IE",{minimumFractionDigits:2,maximumFractionDigits:2});
 const cap=s=>s[0].toUpperCase()+s.slice(1);
-async function load(){const r=await fetch("data/products.json");if(!r.ok)throw new Error();products=(await r.json()).products;render()}
+const $=id=>document.getElementById(id);
+async function load(){const r=await fetch("data/products.json");if(!r.ok)throw new Error();products=(await r.json()).products;
+$("agent-product").innerHTML=products.map(p=>`<option value="${p.id}">${p.name} · ${eur(p.price_eur)}</option>`).join("");
+render();renderCart()}
 function fits(p,d){return !d||p.door_width_needed_cm<=d}
-function render(){const mat=document.getElementById("material").value,max=parseFloat(document.getElementById("maxprice").value)||Infinity,door=parseFloat(document.getElementById("door").value)||0;
+function render(){const mat=$("material").value,max=parseFloat($("maxprice").value)||Infinity,door=parseFloat($("door").value)||0;
 const list=products.filter(p=>(!mat||p.material===mat)&&p.price_eur<=max&&fits(p,door));
-document.getElementById("count").textContent=list.length+" of "+products.length+" pieces";
-document.getElementById("grid").innerHTML=list.map(p=>`<article class="card">
+$("count").textContent=list.length+" of "+products.length+" pieces";
+$("grid").innerHTML=list.map(p=>{const q=cart.get(p.id)||0;return `<article class="card">
 <img src="${p.image}" alt="${p.image_alt||p.name}" loading="lazy" width="800" height="600">
 <div class="body"><div class="top"><h3>${p.name}</h3><div class="price">${eur(p.price_eur)}</div></div>
 <p class="meta">${cap(p.material)} · ${p.width_cm} cm wide · ${p.finish}<br>${p.stock} in stock · arrives in ${p.lead_time_days} days</p>
-<div class="badges"><span class="badge">Door ${p.door_width_needed_cm} cm${door?" · fits":""}</span><span class="badge">Delivery ${eur(p.delivery_eur)}</span><span class="badge">Assembly ${eur(p.assembly_eur)}</span></div>
-<button class="add" type="button" onclick="addToCart('${p.id}')">Add to cart</button></div></article>`).join("")||"<p>No pieces match. Try widening the filters.</p>"}
-function addToCart(id){cart.set(id,(cart.get(id)||0)+1);renderCart()}
-function renderCart(){if(!cart.size){document.getElementById("cart-items").textContent="Empty for now.";document.getElementById("cart-total").textContent="";return}
-let sub=0,del=0,asm=0,rows=[];for(const[id,q]of cart){const p=products.find(x=>x.id===id);sub+=p.price_eur*q;del=Math.max(del,p.delivery_eur);asm+=p.assembly_eur*q;rows.push(`<p>${p.name} × ${q} — ${eur(p.price_eur*q)}</p>`)}
-document.getElementById("cart-items").innerHTML=rows.join("");
-document.getElementById("cart-total").innerHTML=`Subtotal ${eur(sub)} + delivery ${eur(del)} + assembly ${eur(asm)} = <strong>${eur(sub+del+asm)}</strong>`}
-document.getElementById("apply").addEventListener("click",render);
-["material","maxprice","door"].forEach(id=>document.getElementById(id).addEventListener("input",render));
-load().catch(()=>document.getElementById("grid").innerHTML="<p>Could not load products. Serve over HTTP or GitHub Pages, not file://.</p>");
+<div class="badges"><span class="badge">Door ${p.door_width_needed_cm} cm${door?" · fits":""}</span><span class="badge">Delivery ${eur(AtelierRuntime.DELIVERY_EUR)}</span><span class="badge">Assembly ${eur(AtelierRuntime.ASSEMBLY_EUR)}</span>${q?`<span class="badge fit">In cart × ${q}</span>`:""}</div>
+<button class="add" id="add-${p.id}" type="button" onclick="addToCart('${p.id}')">${q?"Add another":"Add to cart"}</button></div></article>`}).join("")||"<p>No pieces match. Try widening the filters.</p>"}
+function showToast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;t.classList.add("show");
+clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.classList.remove("show");t.hidden=true},2600)}
+function addToCart(id){cart.set(id,(cart.get(id)||0)+1);const p=products.find(x=>x.id===id);
+render();renderCart();
+const b=$("add-"+id);if(b){const old=b.textContent;b.textContent="Added ✓";b.classList.add("added");
+setTimeout(()=>{b.textContent=old;b.classList.remove("added")},1400)}
+showToast(p.name+" added to your cart")}
+function changeQty(id,delta){const q=(cart.get(id)||0)+delta;if(q<=0)cart.delete(id);else cart.set(id,q);render();renderCart()}
+function removeItem(id){cart.delete(id);render();renderCart();showToast("Removed from your cart")}
+function cartTotals(){let sub=0,items=0;for(const[id,q]of cart){const p=products.find(x=>x.id===id);sub+=p.price_eur*q;items+=q}
+const del=items?AtelierRuntime.DELIVERY_EUR:0,asm=items?AtelierRuntime.ASSEMBLY_EUR*items:0;
+return{sub,del,asm,items,total:sub+del+asm}}
+function renderCart(){const t=cartTotals();
+$("cart-count").textContent=t.items?"· "+t.items+(t.items===1?" item":" items"):"";
+if(!cart.size){$("cart-items").textContent="Empty for now. Add a piece and it will show up here.";$("cart-total").innerHTML="";$("cart-bar").hidden=true;return}
+$("cart-items").innerHTML=[...cart].map(([id,q])=>{const p=products.find(x=>x.id===id);return `<div class="cart-row">
+<img src="${p.image}" alt="${p.image_alt||p.name}"><div class="cart-row-main"><strong>${p.name}</strong><span>${eur(p.price_eur)} each</span></div>
+<div class="qty"><button type="button" aria-label="One fewer ${p.name}" onclick="changeQty('${id}',-1)">−</button><span>${q}</span><button type="button" aria-label="One more ${p.name}" onclick="changeQty('${id}',1)">+</button></div>
+<div class="cart-line">${eur(p.price_eur*q)}</div>
+<button class="remove" type="button" onclick="removeItem('${id}')">Remove</button></div>`}).join("");
+$("cart-total").innerHTML=`<div class="breakdown"><p><span>Subtotal</span><span>${eur(t.sub)}</span></p>
+<p><span>Delivery</span><span>${eur(t.del)}</span></p><p><span>Assembly</span><span>${eur(t.asm)}</span></p>
+<p class="grand"><span>Total</span><span>${eur(t.total)}</span></p></div>`;
+$("cart-bar-text").textContent=t.items+(t.items===1?" item":" items")+" · "+eur(t.total);
+$("cart-bar").hidden=false}
+$("apply").addEventListener("click",render);
+["material","maxprice","door"].forEach(id=>$(id).addEventListener("input",render));
+
+$("run-agents").addEventListener("click",()=>{
+const sel=$("agent-product"),p=products.find(x=>x.id===sel.value);
+const result=AtelierRuntime.runAgents({product_id:sel.value,product_name:p?p.name:sel.value,
+budget_eur:parseFloat($("agent-budget").value)||0,postcode:$("agent-postcode").value,
+door_width_cm:parseFloat($("agent-door").value)||0},products);
+currentOffer=result.status==="deal"?result.offer:null;
+$("offer").innerHTML="";$("trace").innerHTML="";
+$("run-agents").disabled=true;$("run-agents").textContent="Agents working…";
+result.trace.forEach((s,i)=>setTimeout(()=>{
+const li=document.createElement("li");li.innerHTML=`<strong>${s.label}</strong><span>${s.message}</span>`;
+$("trace").appendChild(li);
+if(i===result.trace.length-1){$("run-agents").disabled=false;$("run-agents").textContent="Run agents";showOffer(result)}
+},350*(i+1)))});
+function showOffer(result){
+if(!result.offer){$("offer").innerHTML=`<p class="offer-msg">No offer this time. Adjust the request and run the agents again.</p>`;return}
+const o=result.offer,deal=result.status==="deal";
+$("offer").innerHTML=`<div class="offer-card"><h3>${deal?"Your offer":"Best possible, still over budget"}</h3>
+<div class="breakdown">
+<p><span>${o.product_name}${o.countered?" (maker counter, was "+eur(o.list_price_eur)+")":""}</span><span>${eur(o.product_price_eur)}</span></p>
+<p><span>Delivery to ${o.postcode}, next week</span><span>${eur(o.delivery_eur)}</span></p>
+<p><span>Assembly</span><span>${eur(o.assembly_eur)}</span></p>
+<p class="grand"><span>Total${deal?", within your "+eur(o.budget_eur)+" budget":""}</span><span>${eur(o.total_eur)}</span></p></div>
+<p class="note">Ready in ${o.lead_time_days} days. Nothing is reserved or charged until you approve.</p>
+${deal?`<div class="offer-actions"><button class="primary" type="button" onclick="approveOffer()">Approve offer</button>
+<button class="ghost" type="button" onclick="declineOffer()">Decline</button></div>`
+:`<p class="offer-msg">Raise the budget to ${eur(o.total_eur)} or choose another piece, then run the agents again.</p>`}</div>`;
+$("offer").scrollIntoView({behavior:"smooth",block:"nearest"})}
+function approveOffer(){if(!currentOffer)return;
+const orders=JSON.parse(localStorage.getItem("atelier_orders")||"[]");
+const order=Object.assign({},currentOffer,{id:"ATL-"+Date.now().toString(36).toUpperCase(),
+approved_at:new Date().toISOString(),status:"Approved"});
+orders.push(order);localStorage.setItem("atelier_orders",JSON.stringify(orders));
+$("offer").innerHTML=`<div class="offer-card approved"><h3>Approved ✓</h3>
+<p>${order.product_name} for <strong>${eur(order.total_eur)}</strong>, delivered and assembled in ${order.postcode}. Order ${order.id}.</p>
+<p><a href="orders.html"><strong>See it on your orders page →</strong></a></p></div>`;
+currentOffer=null;showToast("Offer approved. Order "+order.id)}
+function declineOffer(){currentOffer=null;
+$("offer").innerHTML=`<p class="offer-msg">Declined. Nothing was reserved or charged. Adjust the request and run the agents again whenever you like.</p>`}
+load().catch(()=>$("grid").innerHTML="<p>Could not load products. Please refresh the page.</p>");
 </script></body></html>
