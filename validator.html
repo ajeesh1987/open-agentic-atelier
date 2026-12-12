@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier Validator - MVP Profile 0.2</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #222; }
+  h1 { font-size: 1.5rem; }
+  #overall { border-radius: 8px; padding: 1rem; margin: 1rem 0; font-weight: bold; }
+  #overall.pass { background: #e6f4e6; border: 1px solid #4a8a4a; }
+  #overall.fail { background: #fdecea; border: 1px solid #b04a4a; }
+  #overall.pending { background: #f0f0f0; border: 1px solid #999; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+  th, td { border: 1px solid #ccc; padding: 0.4rem 0.6rem; text-align: left; font-size: 0.9rem; }
+  .pass { color: #2a6b2a; font-weight: bold; }
+  .fail { color: #a02020; font-weight: bold; }
+  code { background: #f0f0f0; padding: 0.1em 0.3em; border-radius: 4px; }
+  button { padding: 0.5rem 1rem; font-size: 1rem; cursor: pointer; }
+  .note { background: #fff8e6; border: 1px solid #c9a227; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+</style>
+</head>
+<body>
+<h1>Atelier Validator</h1>
+<p>Checks <code>agent-manifest.json</code>, <code>atelier.network.json</code>, <code>links.json</code>, and the three shop profiles in <code>data/shops/</code> against Open Agentic Web MVP Profile 0.2. Static files only, no backend, no database.</p>
+<p><button id="run" type="button">Run validation</button> <a href="index.html">Back to Atelier</a></p>
+<div id="overall" class="pending">Not run yet.</div>
+<table>
+  <thead><tr><th>Group</th><th>Check</th><th>Result</th><th>Detail</th></tr></thead>
+  <tbody id="results"></tbody>
+</table>
+<div class="note" id="file-note" hidden>
+  <strong>Fetch failed.</strong> If you opened this page with <code>file://</code>, the browser blocks <code>fetch()</code> for local files. Serve this folder as static files instead, for example:
+  <pre><code>python3 -m http.server 8000</code></pre>
+  then open <code>http://localhost:8000/validator.html</code>. That is a static file server, not a backend. On GitHub Pages or Vercel it works with no extra step.
+</div>
+
+<script type="module">
+const EXPECTED_AGENTS = ["front_man", "catalog_agent", "maker_agent", "delivery_agent", "trust_agent", "arbiter_agent"];
+const EXPECTED_SITES = [
+  { id: "hearth", role: "store" },
+  { id: "oak-maker", role: "maker" },
+  { id: "carry-fit", role: "delivery" },
+];
+
+const checks = [];
+function check(group, name, pass, detail) {
+  checks.push({ group, name, pass: !!pass, detail: String(detail ?? "") });
+}
+
+async function loadJson(path) {
+  const res = await fetch(path, { cache: "no-store" });
+  if (!res.ok) throw new Error("HTTP " + res.status + " for " + path);
+  return res.json();
+}
+
+async function run() {
+  checks.length = 0;
+  document.getElementById("file-note").hidden = true;
+  const overall = document.getElementById("overall");
+  overall.className = "pending";
+  overall.textContent = "Running...";
+  let manifest, network, links;
+  const shops = {};
+
+  try { manifest = await loadJson("agent-manifest.json"); }
+  catch (e) { check("manifest", "agent-manifest.json loads as valid JSON", false, e.message); }
+  try { network = await loadJson("atelier.network.json"); }
+  catch (e) { check("network", "atelier.network.json loads as valid JSON", false, e.message); }
+  try { links = await loadJson("links.json"); }
+  catch (e) { check("links", "links.json loads as valid JSON", false, e.message); }
+
+  if (!manifest || !network || !links) {
+    document.getElementById("file-note").hidden = false;
+    render();
+    return;
+  }
+
+  // Manifest checks
+  check("manifest", "profile is open-agentic-web-mvp", manifest.profile === "open-agentic-web-mvp", manifest.profile);
+  check("manifest", "profile_version is 0.2", manifest.profile_version === "0.2", manifest.profile_version);
+  check("manifest", "name is present", typeof manifest.name === "string" && manifest.name.length > 0, manifest.name);
+  check("manifest", "front_man is present", typeof manifest.front_man === "string" && manifest.front_man.length > 0, manifest.front_man);
+  check("manifest", "network and hocon point to atelier.network.json", manifest.network === "atelier.network.json" && manifest.hocon === "atelier.network.json", manifest.network + " / " + manifest.hocon);
+  check("manifest", "links points to links.json", manifest.links === "links.json", manifest.links);
+  check("manifest", "peer policy is closed with all three sites allowed", manifest.policy && manifest.policy.peer_policy === "closed" && EXPECTED_SITES.every(s => (manifest.policy.allow_list || []).includes(s.id)), JSON.stringify(manifest.policy && manifest.policy.allow_list));
+  check("manifest", "sites are hearth (store), oak-maker (maker), carry-fit (delivery)", Array.isArray(manifest.sites) && manifest.sites.length === 3 && EXPECTED_SITES.every(s => { const f = manifest.sites.find(x => x.id === s.id); return f && f.role === s.role; }), JSON.stringify((manifest.sites || []).map(s => s.id + ":" + s.role)));
+  check("manifest", "human approval is required", manifest.requires_human_approval === true, String(manifest.requires_human_approval));
+
+  // Network checks
+  check("network", "profile_version is 0.2", network.profile_version === "0.2", network.profile_version);
+  check("network", "front_man matches the manifest", network.front_man === manifest.front_man, network.front_man);
+  check("network", "exactly 6 agents, with the expected ids", Array.isArray(network.agents) && network.agents.length === 6 && EXPECTED_AGENTS.every(id => network.agents.some(a => a.id === id)), JSON.stringify((network.agents || []).map(a => a.id)));
+  check("network", "agent ids are unique", Array.isArray(network.agents) && new Set(network.agents.map(a => a.id)).size === network.agents.length, "");
+  check("network", "every agent has id, name, role, site, input_schema, output_schema", Array.isArray(network.agents) && network.agents.every(a => a.id && a.name && a.role && a.site && a.input_schema && a.output_schema), "");
+  check("network", "every agent site is one of the three sites", Array.isArray(network.agents) && network.agents.every(a => EXPECTED_SITES.some(s => s.id === a.site)), JSON.stringify((network.agents || []).map(a => a.id + "@" + a.site)));
+  const ex = network.execution || {};
+  check("network", "execution bounds: max 12 steps, max 3 calls per agent, 20s timeout, fail closed", ex.max_steps <= 12 && ex.max_calls_per_agent <= 3 && ex.timeout_seconds_per_call === 20 && ex.fail_closed === true, JSON.stringify(ex));
+  check("network", "every agent max_calls is 3 or fewer", Array.isArray(network.agents) && network.agents.every(a => typeof a.max_calls === "number" && a.max_calls <= 3), "");
+
+  // Links checks
+  check("links", "links has the three sites with matching ids and roles", Array.isArray(links.sites) && links.sites.length === 3 && EXPECTED_SITES.every(s => { const f = links.sites.find(x => x.id === s.id); return f && f.role === s.role; }), JSON.stringify((links.sites || []).map(s => s.id + ":" + s.role)));
+  check("links", "links points to agent-manifest.json and atelier.network.json", links.manifest === "agent-manifest.json" && links.network === "atelier.network.json", links.manifest + " / " + links.network);
+  check("links", "links validator points to validator.html", links.validator === "validator.html", links.validator);
+
+  // Shop profiles
+  for (const site of EXPECTED_SITES) {
+    const entry = (links.sites || []).find(x => x.id === site.id);
+    const path = entry ? entry.profile : "data/shops/" + site.id + ".json";
+    let shop = null;
+    try { shop = await loadJson(path); shops[site.id] = shop; }
+    catch (e) { check("shop:" + site.id, path + " loads as valid JSON", false, e.message); continue; }
+    check("shop:" + site.id, "id matches the site id", shop.id === site.id, shop.id);
+    check("shop:" + site.id, "type matches the site role (" + site.role + ")", shop.type === site.role, shop.type);
+    check("shop:" + site.id, "currency is EUR and region is DE", shop.currency === "EUR" && shop.region === "DE", shop.currency + " / " + shop.region);
+  }
+  if (shops.hearth) {
+    check("shop:hearth", "return_days is 30 and warranty_years is 2", shops.hearth.return_days === 30 && shops.hearth.warranty_years === 2, shops.hearth.return_days + " days / " + shops.hearth.warranty_years + " years");
+  }
+  if (shops["oak-maker"]) {
+    check("shop:oak-maker", "materials include oak and lead_time_days is present", Array.isArray(shops["oak-maker"].materials) && shops["oak-maker"].materials.includes("oak") && typeof shops["oak-maker"].lead_time_days === "number", JSON.stringify(shops["oak-maker"].materials) + ", " + shops["oak-maker"].lead_time_days + " days");
+  }
+  if (shops["carry-fit"]) {
+    check("shop:carry-fit", "service window is 14 days and slot hold is 10 minutes", shops["carry-fit"].service_days_ahead === 14 && shops["carry-fit"].slot_hold_minutes === 10, shops["carry-fit"].service_days_ahead + " days / " + shops["carry-fit"].slot_hold_minutes + " min");
+  }
+
+  // Cross-consistency
+  check("cross-check", "manifest, network, and links agree on front_man", manifest.front_man === network.front_man, manifest.front_man);
+  check("cross-check", "network peers match the manifest allow list", JSON.stringify([...(network.peers || [])].sort()) === JSON.stringify([...(manifest.policy.allow_list || [])].sort()), JSON.stringify(network.peers));
+
+  render();
+}
+
+function render() {
+  const tbody = document.getElementById("results");
+  tbody.innerHTML = "";
+  for (const c of checks) {
+    const tr = document.createElement("tr");
+    const td = (text, cls) => { const el = document.createElement("td"); el.textContent = text; if (cls) el.className = cls; return el; };
+    tr.append(td(c.group), td(c.name), td(c.pass ? "PASS" : "FAIL", c.pass ? "pass" : "fail"), td(c.detail));
+    tbody.appendChild(tr);
+  }
+  const passed = checks.filter(c => c.pass).length;
+  const overall = document.getElementById("overall");
+  if (checks.length === 0) { overall.className = "pending"; overall.textContent = "Not run yet."; return; }
+  const allPass = passed === checks.length;
+  overall.className = allPass ? "pass" : "fail";
+  overall.textContent = allPass
+    ? "PASS - " + passed + " of " + checks.length + " checks passed. MVP Profile 0.2 skeleton is green."
+    : "FAIL - " + passed + " of " + checks.length + " checks passed. Fix the failed checks above.";
+}
+
+document.getElementById("run").addEventListener("click", run);
+run();
+</script>
+</body>
+</html>
