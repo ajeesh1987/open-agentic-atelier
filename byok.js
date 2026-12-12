@@ -8,6 +8,8 @@
     openai: { label: "OpenAI", endpoint: "https://api.openai.com/v1/chat/completions", defaultModel: "gpt-4o-mini" },
     openrouter: { label: "OpenRouter", endpoint: "https://openrouter.ai/api/v1/chat/completions", defaultModel: "openai/gpt-4o-mini" },
     gemini: { label: "Google Gemini", endpoint: "https://generativelanguage.googleapis.com/v1beta/models", defaultModel: "gemini-2.0-flash" },
+    otari: { label: "Mozilla Otari", endpoint: "https://api.otari.ai/api/v1/chat/completions", defaultModel: "openai:gpt-4o-mini" },
+    otari_eu: { label: "Mozilla Otari (EU)", endpoint: "https://eu.api.otari.ai/api/v1/chat/completions", defaultModel: "openai:gpt-4o-mini" },
     custom: { label: "Custom (OpenAI-compatible)", endpoint: "", defaultModel: "" }
   };
 
@@ -144,10 +146,34 @@
     return JSON.parse(s.slice(start, end + 1));
   }
 
+  /* Mozilla Otari EU keys only work on the EU host. Detect the key
+     prefix and route there instead of failing on the default host. */
+  function resolveProvider(providerId, key) {
+    var id = PROVIDERS[providerId] ? providerId : "openai";
+    var warning = null;
+    if (id === "otari" && /^otk_v1_eu_/.test(String(key || "").trim())) {
+      id = "otari_eu";
+      warning = "Your Otari key looks like an EU-region key, so the EU Otari endpoint was used.";
+    }
+    return { id: id, provider: PROVIDERS[id], warning: warning };
+  }
+
+  function providerError(providerId, status) {
+    if ((providerId === "otari" || providerId === "otari_eu") && status === 421)
+      return new Error("Mozilla Otari returned 421 (wrong region). EU keys (otk_v1_eu_...) need Mozilla Otari (EU); other keys need Mozilla Otari.");
+    if ((providerId === "otari" || providerId === "otari_eu") && status === 401)
+      return new Error("Mozilla Otari returned 401. Check your Otari API key and that its region matches the provider you chose (EU keys need Mozilla Otari (EU)).");
+    if (status === 401)
+      return new Error("Your AI provider returned 401. Check your API key.");
+    return new Error("Your AI provider returned " + status + ".");
+  }
+
   /* Calls the visitor's chosen provider directly from their browser.
      The key is only put in that provider's auth header. */
   async function callModel(opts) {
-    var provider = PROVIDERS[opts.provider] || PROVIDERS.openai;
+    var resolved = resolveProvider(opts.provider, opts.key);
+    var providerId = resolved.id;
+    var provider = resolved.provider;
     var model = String(opts.model || provider.defaultModel || "").trim();
     if (!opts.key) throw new Error("No key provided.");
     if (!model) throw new Error("Please enter a model name.");
@@ -155,19 +181,19 @@
     var prompt = promptFor(opts.text, opts.products);
     var res, data, content;
 
-    if (opts.provider === "gemini") {
+    if (providerId === "gemini") {
       res = await fetchImpl(provider.endpoint + "/" + encodeURIComponent(model) + ":generateContent", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": opts.key },
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
       });
-      if (!res.ok) throw new Error("Your AI provider returned " + res.status + ".");
+      if (!res.ok) throw providerError(providerId, res.status);
       data = await res.json();
       content = data && data.candidates && data.candidates[0] &&
         data.candidates[0].content && data.candidates[0].content.parts &&
         data.candidates[0].content.parts.map(function (p) { return p.text || ""; }).join("");
     } else {
-      var endpoint = opts.provider === "custom" ? String(opts.endpoint || "").trim() : provider.endpoint;
+      var endpoint = providerId === "custom" ? String(opts.endpoint || "").trim() : provider.endpoint;
       if (!/^https:\/\//.test(endpoint)) throw new Error("Please enter an https endpoint for your provider.");
       res = await fetchImpl(endpoint, {
         method: "POST",
@@ -180,16 +206,19 @@
           ]
         })
       });
-      if (!res.ok) throw new Error("Your AI provider returned " + res.status + ".");
+      if (!res.ok) throw providerError(providerId, res.status);
       data = await res.json();
       content = data && data.choices && data.choices[0] && data.choices[0].message &&
         data.choices[0].message.content;
     }
-    return clean(extractJson(content), opts.products);
+    var result = clean(extractJson(content), opts.products);
+    if (resolved.warning) result.notes = [resolved.warning].concat(result.notes || []).slice(0, 4);
+    return result;
   }
 
   var api = { PROVIDERS: PROVIDERS, parseLocally: parseLocally, clean: clean,
-    promptFor: promptFor, extractJson: extractJson, callModel: callModel };
+    promptFor: promptFor, extractJson: extractJson, callModel: callModel,
+    resolveProvider: resolveProvider };
   global.AtelierBYOK = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

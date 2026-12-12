@@ -114,12 +114,33 @@ the same correct maths and a visitor run costs no model tokens.
 ### Optional BYOK (bring your own key)
 
 Visitors may configure their own LLM provider, model and API key
-(OpenAI, OpenRouter, Google Gemini, or a custom OpenAI-compatible
-endpoint). The model only turns free-text words into constraints —
+(OpenAI, OpenRouter, Google Gemini, Mozilla Otari, Mozilla Otari
+(EU), or a custom OpenAI-compatible endpoint). The model only turns free-text words into constraints —
 piece, budget, postcode, door width. It can never set price, discount,
 stock or delivery: those fields are dropped before the deterministic
 agents run. Without a key, simple keyword parsing still works, and the
 full form flow needs no key at all.
+
+#### Mozilla Otari
+
+Mozilla Otari support is built in as a BYOK provider preset. Otari is
+Mozilla's open-source, OpenAI-compatible LLM gateway. To use it, create
+an account and API key at https://otari.ai, open "Use your own AI key"
+on the shop page, choose **Mozilla Otari** (or **Mozilla Otari (EU)**
+if your key starts with `otk_v1_eu_`), keep or edit the model (default
+`openai:gpt-4o-mini`, in `provider:model` format), paste your key, then
+describe your request. The key stays in the browser tab, is sent only
+to Otari (`api.otari.ai`, or `eu.api.otari.ai` for EU keys) in the
+Authorization header, and is never sent to a peer site. An EU key
+pasted with the default preset is detected and switched to the EU
+endpoint, and 401/421 errors explain the region check before falling
+back to keyword parsing.
+
+Honest status: Otari support is implemented and mock-tested, but has
+not yet been tested with a live Otari account. If it is used for the
+Devpost submission, add the Otari account email and a sentence or two
+of real feedback (a problem faced and how Otari could improve) to the
+submission, as the challenge asks.
 
 ### WebMCP tools and registered site actions
 
@@ -277,7 +298,7 @@ is linked from the homepage for merchants and developers.
   Maker, Carry & Fit) where six agents build one complete, checked
   offer and a human approves it before anything is reserved.
 - **Specification:** public Profile 0.3 manifest, Neuro SAN network and
-  links; browser runtime; BYOK optional; WebMCP tools and registered
+  links; browser runtime; BYOK optional including Mozilla Otari presets; WebMCP tools and registered
   site actions; peer loading with consent, exact name match and
   fail-closed validation.
 - **Interoperability:** calls a separate Oak Maker agentic website and

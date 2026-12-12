@@ -33,7 +33,7 @@
       llm_router: {
         default: { type: "deterministic", model: null, requires_key: false,
           note: "Prices, stock and delivery are owned by the shop runtime, never by a model." },
-        byok: { optional: true, providers: ["openai", "openrouter", "gemini", "custom-openai-compatible"],
+        byok: { optional: true, providers: ["openai", "openrouter", "gemini", "mozilla-otari", "mozilla-otari-eu", "custom-openai-compatible"],
           key_storage: "visitor browser tab only (sessionStorage at most)",
           key_sent_to: "only the provider the visitor chooses, in its auth header",
           key_never_sent_to: ["peer sites", "this site", "traces", "manifests"] }

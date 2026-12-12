@@ -38,6 +38,8 @@
         "openai",
         "openrouter",
         "gemini",
+        "mozilla-otari",
+        "mozilla-otari-eu",
         "custom-openai-compatible"
       ],
       "key_storage": "visitor browser tab only (sessionStorage at most)",

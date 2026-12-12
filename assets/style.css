@@ -357,3 +357,10 @@ body.checkout-open .cart-bar,body.checkout-open .compare-bar{display:none!import
  .filters{position:static}
 }
 @media(max-width:400px){.agent-form{grid-template-columns:1fr}.agent-form label{grid-template-rows:18px 48px auto}}
+
+/* Footer alignment: label, links and separators share one baseline */
+.dev-footer{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;line-height:1.4}
+.dev-footer>span,.dev-footer>a{display:inline-flex;align-items:center;line-height:1.4;margin:0}
+.dev-footer>a+a::before{content:"\00B7";margin-right:10px;color:var(--muted);line-height:1}
+@media(max-width:640px){.dev-footer{gap:4px 8px}.dev-footer>a+a::before{margin-right:8px}}
+.cart-bar[hidden],.compare-bar[hidden]{display:none!important}
