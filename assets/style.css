@@ -441,3 +441,19 @@ input,select,button,summary{scroll-margin-bottom:150px}
  .agent-form{grid-template-columns:1fr}
  .agent-form label:first-child{grid-column:auto}
 }
+
+/* Judge rerun: floating cart pill must never obscure labels or peer text */
+html{scroll-padding-bottom:190px}
+section,.card,.offer-card,.agents-section,.agent-panel,.cart,.checkout,.consent-card,input,select,button,summary,label{scroll-margin-bottom:190px}
+body.has-floating-bar{padding-bottom:118px}
+.cart-bar,.compare-bar{bottom:12px;max-width:calc(100vw - 24px);font-size:14px;padding:6px 6px 6px 16px;gap:10px}
+.cart-bar .primary,.compare-bar .primary{padding:8px 16px;font-size:14px}
+.compare-bar .ghost{padding:8px 12px;font-size:14px}
+#peer-expected{font-weight:650}
+@media(max-width:640px){
+ body.has-floating-bar{padding-bottom:132px}
+ html{scroll-padding-bottom:210px}
+ section,.card,.offer-card,.agents-section,.agent-panel,.cart,.checkout,.consent-card,input,select,button,summary,label{scroll-margin-bottom:210px}
+ .cart-bar,.compare-bar{bottom:10px;width:calc(100vw - 20px);justify-content:space-between;font-size:13px;padding:6px 6px 6px 14px}
+ .cart-bar .primary,.compare-bar .primary{padding:8px 14px;font-size:13px;white-space:nowrap}
+}

@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hearth Store — Atelier</title><meta name="description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><link rel="stylesheet" href="assets/style.css?v=20261212-17"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Hearth Store — Atelier"><meta property="og:description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><meta property="og:url" content="https://ajeesh1987.github.io/open-agentic-atelier/shop.html"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hearth Store — Atelier"><meta name="twitter:description" content="Solid-wood furniture agents can shop, with your approval before anything is reserved."><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html" aria-current="page" class="active">Shop</a><a href="orders.html">Orders</a><a href="tools.html">Tools</a><a href="validator.html">Validator</a></div></nav>
+<title>Hearth Store — Atelier</title><meta name="description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><link rel="stylesheet" href="assets/style.css?v=20261212-18"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Hearth Store — Atelier"><meta property="og:description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><meta property="og:url" content="https://ajeesh1987.github.io/open-agentic-atelier/shop.html"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hearth Store — Atelier"><meta name="twitter:description" content="Solid-wood furniture agents can shop, with your approval before anything is reserved."><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html" aria-current="page" class="active">Shop</a><a href="orders.html">Orders</a><a href="tools.html">Tools</a><a href="validator.html">Validator</a></div></nav>
 <header class="hero"><div class="eyebrow">Hearth Store · Solid wood, made to last</div>
 <h1>Furniture that feels <em>calm</em> at home.</h1>
 <p class="lede">Twelve pieces in oak, walnut and pine. Clear prices, honest lead times, and a door-fit check before you fall in love with something that will not fit.</p></header>
@@ -80,8 +80,10 @@
 </select></label>
 <label class="peer-label">Other site's agent address<input id="peer-url" type="url" value="https://ajeesh1987.github.io/open-agentic-atelier/atelier"></label>
 <button class="primary" id="peer-review" type="button">Review and call peer</button>
+<button class="ghost" id="peer-reset" type="button">Reset demo scenario</button>
 </div>
-<ul class="peer-outcomes"><li><strong>Atelier self-peer:</strong> expect a validated network and a 440.10 EUR offer, nothing booked.</li><li><strong>Oak Maker:</strong> expect a maker quote of 386.10 EUR for Oak Desk 140, delivery separate.</li><li><strong>AgentGate:</strong> expect its network to load and validate, or a clear fail-closed error.</li></ul>
+<p class="note" id="peer-expected" aria-live="polite"></p>
+<ul class="peer-outcomes"><li><strong>Atelier self-peer:</strong> runs the current form above and returns a validated offer or a clear no-deal, nothing booked.</li><li><strong>Oak Maker:</strong> returns a maker quote for the selected piece, delivery separate.</li><li><strong>AgentGate:</strong> expect its network to load and validate, or a clear fail-closed error.</li></ul>
 <p class="note">Oak Maker is a separate agentic website with its own manifest and network, live on its own site. Nothing is contacted beyond the address you approved, and the call books nothing on its own.</p>
 <div id="peer-consent" aria-live="polite"></div>
 <ol id="peer-trace" class="trace" aria-live="polite"></ol>
@@ -114,8 +116,8 @@
 <dialog id="compare-dialog" class="compare-dialog" aria-labelledby="compare-title"><div id="compare-body"></div></dialog>
 <div id="cart-bar" class="cart-bar" hidden><span id="cart-bar-text"></span><button class="primary" type="button" onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">View cart</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script src="runtime.js?v=20261212-16"></script>
-<script src="byok.js?v=20261212-18"></script>
+<script src="runtime.js?v=20261212-17"></script>
+<script src="byok.js?v=20261212-19"></script>
 <script src="webmcp.js?v=20261212-10"></script>
 <script src="peer.js?v=20261212-14"></script>
 <script src="identity.js?v=20261212-14"></script>
@@ -138,6 +140,7 @@ const checkoutOpen=!$("checkout").hidden;
 document.body.classList.toggle("checkout-open",checkoutOpen);
 if(compareVisible||checkoutOpen)$("cart-bar").hidden=true;
 else if(cart.size)$("cart-bar").hidden=false;
+document.body.classList.toggle("has-floating-bar",!$("cart-bar").hidden||compareVisible);
 $("toast").classList.toggle("above-bars",compareVisible||cart.size>0)}
 function fits(p,d){return !d||p.door_width_needed_cm<=d}
 function render(){const mat=$("material").value,max=parseFloat($("maxprice").value)||Infinity,door=parseFloat($("door").value)||0;
@@ -607,10 +610,12 @@ const est=p=>{const first=p.price_eur+AtelierRuntime.DELIVERY_EUR+AtelierRuntime
 const floor=Math.round((p.price_eur*0.9+AtelierRuntime.DELIVERY_EUR+AtelierRuntime.ASSEMBLY_EUR)*100)/100;
 return !o.budget_eur||first<=o.budget_eur?first:floor};
 let pool=products.filter(x=>x.id!==current.id&&x.stock>0&&x.door_width_needed_cm<=o.door_width_cm);
-if(reason==="expensive")pool=pool.filter(x=>x.price_eur<current.price_eur).sort((a,b)=>b.price_eur-a.price_eur);
+const catOf=x=>AtelierRuntime.categoryOf?AtelierRuntime.categoryOf(x):x.name.toLowerCase().replace(/^(oak|walnut|pine)\s+/,"").replace(/\s+\d+$/,"");
+const sameCat=x=>catOf(x)===catOf(current)?0:1;
+if(reason==="expensive")pool=pool.filter(x=>x.price_eur<current.price_eur).sort((a,b)=>sameCat(a)-sameCat(b)||b.price_eur-a.price_eur);
 else if(reason==="slow")pool=pool.filter(x=>x.lead_time_days<current.lead_time_days)
-.sort((a,b)=>a.lead_time_days-b.lead_time_days||a.price_eur-b.price_eur);
-else if(reason==="wrong")pool=pool.filter(x=>!o.budget_eur||est(x)<=o.budget_eur).sort((a,b)=>b.price_eur-a.price_eur);
+.sort((a,b)=>sameCat(a)-sameCat(b)||a.lead_time_days-b.lead_time_days||a.price_eur-b.price_eur);
+else if(reason==="wrong")pool=pool.filter(x=>!o.budget_eur||est(x)<=o.budget_eur).sort((a,b)=>sameCat(a)-sameCat(b)||((a.material!==current.material?0:1)-(b.material!==current.material?0:1))||b.price_eur-a.price_eur);
 else return[];
 return pool.slice(0,3).map(x=>Object.assign({},x,{estimated_total_eur:est(x)}))}
 function saveDeclinedOffer(){if(!declinedOffer)return;saveOffer(declinedOffer);
@@ -669,7 +674,7 @@ const head=c.no_match?"no matching piece":(p?p.name:"your piece");
 const capVal=parseFloat($("agent-budget").value)||null;
 return head+", "+minText+(capVal?"budget cap "+eur(capVal):"no upper cap")+
 ", postcode "+$("agent-postcode").value+", door "+$("agent-door").value+" cm"+
-(c.notes&&c.notes.length?". "+c.notes.join(" "):"")}
+(c.notes&&c.notes.length?". "+c.notes.map(n=>String(n).trim().replace(/\.+$/,"")).filter(Boolean).join(". "):"")}
 function chooseAlternative(id,total,keepMinimum){
 const p=products.find(x=>x.id===id);
 if(keepMinimum&&activeMinimum){$("agent-product").value=id;$("agent-budget").value="";
@@ -758,7 +763,7 @@ const text=$("free-request").value.trim();
 if(!text){$("understand-status").textContent="Describe what you are looking for first, or use the form below.";return}
 const key=$("byok-key").value.trim();
 if(!key){const c=AtelierBYOK.parseLocally(text,products,{door_width_cm:parseFloat($("agent-door").value)||null});const summary=applyConstraints(c);
-$("understand-status").textContent="Understood without an AI key: "+summary+(c.no_match?". No matching piece, see alternatives below.":". Check the form, the agents are running.");
+$("understand-status").textContent="Understood without an AI key. "+(c.no_match?"No matching piece, see alternatives below.":"Check the form, the agents are running.");
 flashUnderstood();
 if(c.no_match)showNoMatch(c,"Understood from your words: "+summary);
 else runAgentsFlow("Understood from your words: "+summary+".");return}
@@ -767,7 +772,7 @@ try{const c=await AtelierBYOK.callModel({provider:$("byok-provider").value,
 model:$("byok-model").value,key:key,endpoint:$("byok-endpoint").value,
 text:text,products:products,defaults:{door_width_cm:parseFloat($("agent-door").value)||null}});
 const summary=applyConstraints(c);
-$("understand-status").textContent="Your AI understood: "+summary+(c.no_match?". No matching piece, see alternatives below.":". The shop agents set the price from here.");
+$("understand-status").textContent="Your AI understood. "+(c.no_match?"No matching piece, see alternatives below.":"The shop agents set the price from here.");
 flashUnderstood();
 if(c.no_match)showNoMatch(c,"Understood by your AI model: "+summary);
 else runAgentsFlow("Understood by your AI model: "+summary+". Prices are set by the shop agents.")}
@@ -805,8 +810,29 @@ min_budget_eur:activeMinimum?activeMinimum.amount:null,
 min_exclusive:activeMinimum?activeMinimum.exclusive:false,
 postcode:$("agent-postcode").value,
 door_width_cm:parseFloat($("agent-door").value)||0}}
+function updatePeerExpected(){
+const req=currentRequest();const url=$("peer-url").value;
+const isDemo=req.product_id==="oak-desk-140"&&req.budget_eur===450&&req.postcode==="10115"&&req.door_width_cm===78;
+let expected;
+if(url.indexOf("oak-maker-agent")!==-1)expected="Expected: Oak Maker maker quote for "+req.product_name+(isDemo?" of 386.10 EUR":"")+", delivery and assembly separate, nothing booked.";
+else if(url.indexOf("agentgate")!==-1)expected="Expected: AgentGate network loads and validates, or fails closed with a clear error. No offer is promised and nothing is booked.";
+else if(url.indexOf("open-agentic-atelier")!==-1)expected="Expected: Atelier self-peer validates and runs "+req.product_name+", budget cap "+(req.budget_eur?eur(req.budget_eur):"none stated")+", postcode "+req.postcode+", door "+req.door_width_cm+" cm"+(isDemo?", giving the 440.10 EUR negotiated offer":"")+". Nothing booked.";
+else expected="Expected: the peer at that address is validated first, then run with "+req.product_name+", postcode "+req.postcode+", door "+req.door_width_cm+" cm, or it fails closed. Nothing booked.";
+$("peer-expected").textContent=expected}
+function resetDemoScenario(){
+activeMinimum=null;$("agent-product").value="oak-desk-140";$("agent-budget").value="450";
+$("agent-postcode").value="10115";$("agent-door").value="78";
+$("peer-preset").value="https://ajeesh1987.github.io/open-agentic-atelier/atelier";
+$("peer-url").value=$("peer-preset").value;
+$("peer-consent").innerHTML="";$("peer-trace").innerHTML="";$("peer-result").innerHTML="";
+$("trace").innerHTML="";$("offer").innerHTML="";currentOffer=null;declinedOffer=null;
+updatePeerExpected();showToast("Demo scenario reset: Oak Desk 140, 450 EUR cap, 10115, 78 cm door")}
 function setupPeer(){
-$("peer-preset").addEventListener("change",e=>{if(e.target.value)$("peer-url").value=e.target.value});
+updatePeerExpected();
+$("peer-preset").addEventListener("change",e=>{if(e.target.value)$("peer-url").value=e.target.value;updatePeerExpected()});
+$("peer-url").addEventListener("input",updatePeerExpected);
+$("peer-reset").addEventListener("click",resetDemoScenario);
+["agent-product","agent-budget","agent-postcode","agent-door"].forEach(id=>{$(id).addEventListener("input",updatePeerExpected);$(id).addEventListener("change",updatePeerExpected)});
 $("peer-review").addEventListener("click",()=>{
 let parsed;try{parsed=AtelierPeer.parsePeerUrl($("peer-url").value)}
 catch(e){$("peer-consent").innerHTML=`<p class="offer-msg">${e.message}</p>`;return}

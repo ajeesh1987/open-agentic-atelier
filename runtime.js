@@ -130,6 +130,13 @@
     if (!budget || first <= budget) return first;
     return floor;
   }
+  function categoryOf(product) {
+    var name = String((product && product.name) || "").toLowerCase()
+      .replace(/^(?:oak|walnut|pine)\s+/, "").replace(/\s+\d+$/, "").trim();
+    if (name === "shelving unit") return "bookshelf";
+    if (name === "bed frame") return "bed";
+    return name;
+  }
   function alternativesFor(reason, offer, products) {
     if (!offer || reason === "browsing") return [];
     var current = (products || []).find(function (x) { return x.id === offer.product_id; });
@@ -137,26 +144,26 @@
     var pool = (products || []).filter(function (x) {
       return x.id !== current.id && x.stock > 0 && x.door_width_needed_cm <= offer.door_width_cm;
     });
+    var cat = categoryOf(current);
+    function sameCat(x) { return categoryOf(x) === cat ? 0 : 1; }
     if (reason === "expensive") {
       pool = pool.filter(function (x) { return x.price_eur < current.price_eur; })
-        .sort(function (a, b) { return b.price_eur - a.price_eur; });
+        .sort(function (a, b) { return sameCat(a) - sameCat(b) || b.price_eur - a.price_eur; });
     } else if (reason === "slow") {
       pool = pool.filter(function (x) { return x.lead_time_days < current.lead_time_days; })
-        .sort(function (a, b) { return a.lead_time_days - b.lead_time_days || a.price_eur - b.price_eur; });
+        .sort(function (a, b) { return sameCat(a) - sameCat(b) || a.lead_time_days - b.lead_time_days || a.price_eur - b.price_eur; });
     } else if (reason === "wrong") {
-      var type = current.name.split(" ")[1] || "";
       pool = pool.filter(function (x) {
-        return (x.material !== current.material || x.name.indexOf(type) === -1) &&
-          (!offer.budget_eur || estimateTotal(x, offer.budget_eur) <= offer.budget_eur);
+        return (!offer.budget_eur || estimateTotal(x, offer.budget_eur) <= offer.budget_eur);
       }).sort(function (a, b) {
         var am = a.material !== current.material ? 0 : 1, bm = b.material !== current.material ? 0 : 1;
-        return am - bm || b.price_eur - a.price_eur;
+        return sameCat(a) - sameCat(b) || am - bm || b.price_eur - a.price_eur;
       });
     } else return [];
     return pool.slice(0, 3).map(function (x) {
       return Object.assign({}, x, { estimated_total_eur: estimateTotal(x, offer.budget_eur) });
     });
   }
-  global.AtelierRuntime = { runAgents: runAgents, alternativesFor: alternativesFor, estimateTotal: estimateTotal, DELIVERY_EUR: DELIVERY_EUR, ASSEMBLY_EUR: ASSEMBLY_EUR };
+  global.AtelierRuntime = { runAgents: runAgents, alternativesFor: alternativesFor, categoryOf: categoryOf, estimateTotal: estimateTotal, DELIVERY_EUR: DELIVERY_EUR, ASSEMBLY_EUR: ASSEMBLY_EUR };
   if (typeof module !== "undefined" && module.exports) module.exports = global.AtelierRuntime;
 })(typeof window !== "undefined" ? window : globalThis);

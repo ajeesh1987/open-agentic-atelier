@@ -129,19 +129,35 @@
      never silently fall back to a default when the user stated one. */
   function parseDoorWidth(text) {
     var t = " " + String(text || "").toLowerCase().replace(/,/g, " ") + " ";
+    var unit = "(?:\\s*(?:cm|centimetres?|centimeters?))?";
     var patterns = [
-      /\bdoor(?:way| opening| width)?\s*(?:is|measures|of|:|=)?\s*(\d{2,3})\s*(?:cm|centimetres?|centimeters?)\b/,
-      /\b(\d{2,3})\s*(?:cm|centimetres?|centimeters?)\s+(?:wide\s+)?(?:door|doorway|opening|entrance)\b/,
-      /\bfits?\s+through\s+(?:a\s+|my\s+|the\s+)?(\d{2,3})\s*(?:cm|centimetres?|centimeters?)\b/,
-      /\bthrough\s+(?:a\s+|my\s+|the\s+)?(\d{2,3})\s*(?:cm|centimetres?|centimeters?)\s+(?:door|doorway|opening)\b/,
-      /\b(?:doorway|opening|entrance)\s*(?:is|measures|of|:|=)?\s*(\d{2,3})\s*(?:cm|centimetres?|centimeters?)\b/,
-      /\bdoor\s+width\s*(?:is|of|:|=)?\s*(\d{2,3})\b/
+      new RegExp("\\bdoor(?:way| opening| width)?\\s*(?:is|measures|of|:|=)?\\s*(\\d{2,3})" + unit + "(?:\\s+wide)?\\b"),
+      new RegExp("\\b(\\d{2,3})" + unit + "\\s+(?:wide\\s+)?(?:door|doorway|opening|entrance)\\b"),
+      new RegExp("\\bfits?\\s+through\\s+(?:a\\s+|my\\s+|the\\s+)?(\\d{2,3})" + unit + "(?:\\s+(?:wide\\s+)?(?:door|doorway|opening))?\\b"),
+      new RegExp("\\bthrough\\s+(?:a\\s+|my\\s+|the\\s+)?(\\d{2,3})" + unit + "\\s+(?:wide\\s+)?(?:door|doorway|opening)\\b"),
+      new RegExp("\\b(?:doorway|opening|entrance)\\s*(?:is|measures|of|:|=)?\\s*(\\d{2,3})" + unit + "(?:\\s+wide)?\\b")
     ];
     for (var i = 0; i < patterns.length; i++) {
       var m = t.match(patterns[i]);
       if (m) { var n = Number(m[1]); if (n >= 30 && n <= 300) return n; }
     }
+    /* Bare "width 72" counts as door width unless it clearly describes
+       the piece itself (for example "desk width 140"). */
+    var wm = t.match(/\bwidth\s*(?:is|of|:|=)?\s*(\d{2,3})(?:\s*(?:cm|centimetres?|centimeters?))?\b/);
+    if (wm) {
+      var before = t.slice(Math.max(0, wm.index - 32), wm.index);
+      if (!/(?:desk|table|bench|bed|wardrobe|sideboard|bookshelf|shelving|piece|product)\s*$/.test(before)) {
+        var wn = Number(wm[1]); if (wn >= 30 && wn <= 300) return wn;
+      }
+    }
     return null;
+  }
+  /* Never silently default a door the user mentioned but we could not read. */
+  function doorWarning(text) {
+    var t = String(text || "").toLowerCase();
+    if (!/\b(?:door|doorway|entrance|opening)\b/.test(t)) return null;
+    if (parseDoorWidth(text)) return null;
+    return "You mentioned a door but I could not read its width, so please check Door width cm in the form before approving.";
   }
 
   /* Simple keyword fallback. Used with no key, and if a model call fails.
@@ -169,6 +185,7 @@
     excluded.forEach(function (m) { notes.push("Excluded " + m + " as requested."); });
     if (minBudget && !budget) notes.push((minExclusive ? "Over" : "At least") + " \u20ac" + minBudget + " treated as a minimum total, not a maximum. No upper cap stated.");
     if (budget) notes.push("Budget cap \u20ac" + budget + ".");
+    var dw = doorWarning(text); if (dw) notes.push(dw);
     return clean({
       product_id: null, width_cm: widthMatch ? Number(widthMatch[1]) : null,
       material: material, excluded_materials: excluded, product_type: type,
@@ -275,7 +292,7 @@
       "product_id, material, excluded_materials, product_type, width_cm, budget_eur, min_budget_eur, min_exclusive, postcode, door_width_cm. " +
       "Honour negation: non/not/no/without oak means excluded_materials includes oak and material is not oak. " +
       "Under/below/up to X is budget_eur X; over/above/more than X is min_budget_eur X with min_exclusive true, at least X is min_budget_eur X with min_exclusive false, never budget_eur. " +
-      "Door phrasings like 'my door is 72 cm wide', '72 cm wide door', 'doorway 72 cm' and 'fits through 72 cm' all mean door_width_cm 72; never default it. " +
+      "Door phrasings like 'my door is 72 cm wide', '72 cm wide door', 'doorway 72 cm', 'door 72 wide', '72 door' and 'fits through 72 cm' all mean door_width_cm 72; never default it. " +
       "Use null for anything not stated. Never include prices, discounts, stock, delivery or totals; " +
       "the shop sets those. Catalog: " + catalog + ". Request: " + String(text || "");
   }
@@ -397,13 +414,15 @@
     var statedDoor = parseDoorWidth(opts.text);
     if (statedDoor) raw.door_width_cm = statedDoor;
     var result = clean(raw, opts.products, opts.defaults);
-    if (resolved.warning) result.notes = [resolved.warning].concat(result.notes || []).slice(0, 4);
+    var dwarn = doorWarning(opts.text);
+    if (dwarn && !statedDoor) result.notes = [dwarn].concat(result.notes || []).slice(0, 5);
+    if (resolved.warning) result.notes = [resolved.warning].concat(result.notes || []).slice(0, 5);
     return result;
   }
 
   var api = { PROVIDERS: PROVIDERS, parseLocally: parseLocally, clean: clean, selectProduct: selectProduct,
     promptFor: promptFor, extractJson: extractJson, callModel: callModel, listModels: listModels,
-    providerError: providerError, parseDoorWidth: parseDoorWidth,
+    providerError: providerError, parseDoorWidth: parseDoorWidth, doorWarning: doorWarning,
     resolveProvider: resolveProvider };
   global.AtelierBYOK = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
