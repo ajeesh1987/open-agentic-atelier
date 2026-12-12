@@ -90,6 +90,28 @@ You can also describe the request in your own words, for example
 "a calm oak desk for a small room, under 450, fits a 78 cm door,
 delivered to 10115".
 
+## Negotiation
+
+Negotiation is explicit in the trace, not hidden in the maths. When the
+first total is over the stated budget cap, the arbiter opens
+**Negotiation round 1** and counters the maker at a named piece price.
+The maker then answers in the trace: **Maker accepted counter**, with the
+piece price drop and the saving (demo: Oak Desk 140 list €429.00 to
+€386.10, saving €42.90, final total €440.10 against a €450 cap), or
+**Negotiation failed**, with the maker floor total, how far over the cap
+it still is, and alternatives that fit the cap and the door. The offer
+card repeats the negotiated price with the list price struck through and
+a Negotiation saving line.
+
+Rules: at most one counter round, the maker discount limit is owned by
+the maker agent, delivery and assembly never move, and a counter that
+would drop the total below a stated minimum is blocked. If the first
+total already fits the cap, or no cap was stated, the trace says
+**No negotiation needed** and the list price stands. Declining an offer
+offers **Renegotiate with a new budget**, a slider that re-runs the
+agents at the new cap. Nothing is reserved during negotiation; the
+human still approves the final offer.
+
 ## Architecture
 
 ### Six agents, deterministic pricing

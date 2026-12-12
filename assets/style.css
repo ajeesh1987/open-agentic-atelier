@@ -379,3 +379,9 @@ body.checkout-open .cart-bar,body.checkout-open .compare-bar{display:none!import
 #understand-status.flash-highlight{padding:10px 14px;font-weight:700;color:#7c2d12}
 .trace li.understood-note{border-color:#d9b45b}
 @media(prefers-reduced-motion:reduce){.flash-highlight{transition:none}}
+
+/* Negotiation labelling */
+.negotiation-badge{display:inline-block;background:#2f5d3a;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;vertical-align:middle}
+.negotiation-badge.failed{background:#9c3b2e}
+.breakdown .saving{color:#2f5d3a;font-weight:800}
+.breakdown s{color:var(--muted)}

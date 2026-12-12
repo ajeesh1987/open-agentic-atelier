@@ -1,14 +1,14 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hearth Store — Atelier</title><meta name="description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><link rel="stylesheet" href="assets/style.css?v=20261212-13"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Hearth Store — Atelier"><meta property="og:description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><meta property="og:url" content="https://ajeesh1987.github.io/open-agentic-atelier/shop.html"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hearth Store — Atelier"><meta name="twitter:description" content="Solid-wood furniture agents can shop, with your approval before anything is reserved."><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html" aria-current="page" class="active">Shop</a><a href="orders.html">Orders</a><a href="tools.html">Tools</a><a href="validator.html">Validator</a></div></nav>
+<title>Hearth Store — Atelier</title><meta name="description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><link rel="stylesheet" href="assets/style.css?v=20261212-14"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Hearth Store — Atelier"><meta property="og:description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><meta property="og:url" content="https://ajeesh1987.github.io/open-agentic-atelier/shop.html"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hearth Store — Atelier"><meta name="twitter:description" content="Solid-wood furniture agents can shop, with your approval before anything is reserved."><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html" aria-current="page" class="active">Shop</a><a href="orders.html">Orders</a><a href="tools.html">Tools</a><a href="validator.html">Validator</a></div></nav>
 <header class="hero"><div class="eyebrow">Hearth Store · Solid wood, made to last</div>
 <h1>Furniture that feels <em>calm</em> at home.</h1>
 <p class="lede">Twelve pieces in oak, walnut and pine. Clear prices, honest lead times, and a door-fit check before you fall in love with something that will not fit.</p></header>
-<div class="judge-strip" aria-label="Open agentic web proof"><span>✓ Profile 0.3</span><a href="validator.html">Validator 41/41</a><a href="agent-manifest.json">Manifest</a><a href="#peer-panel">Peer demo</a><a href="tools.html">Community tool</a><a href="#agent-offer">Otari BYOK</a><a href="https://github.com/ajeesh1987/open-agentic-atelier">GitHub</a></div>
+<div class="judge-strip" aria-label="Open agentic web proof"><span>✓ Profile 0.3</span><a href="validator.html">Validator 41/41</a><a href="agent-manifest.json">Manifest</a><a href="#peer-panel">Peer demo</a><a href="tools.html">Community tool</a><a href="#agent-offer">Negotiation demo</a><a href="#agent-offer">Otari BYOK</a><a href="https://github.com/ajeesh1987/open-agentic-atelier">GitHub</a></div>
 
 <section class="agent-panel" id="agent-offer" aria-label="Agent offer">
 <div class="eyebrow">Agents, working for you</div>
 <h2>Let agents build your offer.</h2>
-<p class="note">Tell them the piece, your budget, postcode and door width. They check stock, price, delivery and fit, then bring you one offer to approve. Nothing is reserved until you say yes.</p>
+<p class="note">Tell them the piece, your budget, postcode and door width. They check stock, price, delivery and fit, negotiate with the maker if the first total is over your budget cap, then bring you one offer to approve. Nothing is reserved until you say yes.</p>
 <div class="free-text">
 <label class="free-label">Or describe it in your own words
 <input id="free-request" type="text" placeholder="A calm oak desk for a small room, under 450, fits a 78 cm door, delivered to 10115"></label>
@@ -114,7 +114,7 @@
 <dialog id="compare-dialog" class="compare-dialog" aria-labelledby="compare-title"><div id="compare-body"></div></dialog>
 <div id="cart-bar" class="cart-bar" hidden><span id="cart-bar-text"></span><button class="primary" type="button" onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">View cart</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script src="runtime.js?v=20261212-14"></script>
+<script src="runtime.js?v=20261212-15"></script>
 <script src="byok.js?v=20261212-14"></script>
 <script src="webmcp.js?v=20261212-10"></script>
 <script src="peer.js?v=20261212-13"></script>
@@ -199,8 +199,9 @@ $("offer").innerHTML="";$("trace").innerHTML="";
 if(preNote){const li=document.createElement("li");li.className="understood-note flash-highlight";li.innerHTML=`<strong>Your request</strong><span>${preNote}</span>`;$("trace").appendChild(li);setTimeout(()=>li.classList.remove("flash-highlight"),2600)}
 $("run-agents").disabled=true;$("run-agents").textContent="Agents working…";
 result.trace.forEach((s,i)=>setTimeout(()=>{
-const li=document.createElement("li");const counter=/counter/i.test(s.message);
-li.innerHTML=`<strong><span class="trace-check" aria-hidden="true">✓</span> ${s.label}${counter?' <span class="counter-badge">Counter</span>':""}</strong><span>${s.message} <small class="trace-time">${((performance.now()-runStarted)/1000).toFixed(1)}s</small></span>`;
+const li=document.createElement("li");const badge=s.badge||(/counter/i.test(s.message)?"Counter":"");
+const badgeClass=/failed/i.test(badge)?"negotiation-badge failed":/negotiation|maker accepted/i.test(badge)?"negotiation-badge":"counter-badge";
+li.innerHTML=`<strong><span class="trace-check" aria-hidden="true">✓</span> ${s.label}${badge?' <span class="'+badgeClass+'">'+badge+'</span>':""}</strong><span>${s.message} <small class="trace-time">${((performance.now()-runStarted)/1000).toFixed(1)}s</small></span>`;
 $("trace").appendChild(li);
 if(i===result.trace.length-1){$("run-agents").disabled=false;$("run-agents").textContent="Run agents";showOffer(result)}
 },350*(i+1)))}
@@ -244,10 +245,15 @@ ${alts.length?`<h4>${activeMinimum?"Fitting options above your minimum":"Pieces 
 <p class="note">Or change the piece, door width or budget above and run the agents again.</p></div>`;
 focusOfferCard();return}
 const o=result.offer,deal=result.status==="deal",belowMin=result.status==="below-minimum";
+const saving=Math.round(((o.list_price_eur||o.product_price_eur)-o.product_price_eur)*100)/100;
+const negFailed=!deal&&!belowMin;
+const negAlts=negFailed?noOfferAlternatives(o.product_id):[];
+const doorNow=parseFloat($("agent-door").value)||o.door_width_cm||0;
 const capText=o.budget_eur?" and within your "+eur(o.budget_eur)+" budget cap":", no upper cap stated";
-$("offer").innerHTML=`<div class="offer-card${deal?"":" no-offer-card"}"${deal?"":' role="alert"'}><h3 tabindex="-1">${deal?"Your offer":belowMin?"⚠ Below your minimum, not a deal":"⚠ Best possible, still over budget"}</h3>
+$("offer").innerHTML=`<div class="offer-card${deal?"":" no-offer-card"}"${deal?"":' role="alert"'}><h3 tabindex="-1">${deal?"Your offer":belowMin?"⚠ Below your minimum, not a deal":"⚠ Negotiation failed: best possible is still over budget"}</h3>
 <div class="breakdown">
-<p><span>${o.product_name}${o.countered?" (maker counter, was "+eur(o.list_price_eur)+")":""}</span><span>${eur(o.product_price_eur)}</span></p>
+<p><span>${o.product_name}${saving>0?' · negotiated price, list <s>'+eur(o.list_price_eur)+'</s>':""}</span><span>${eur(o.product_price_eur)}</span></p>
+${saving>0?`<p class="saving"><span>Negotiation saving</span><span>−${eur(saving)}</span></p>`:""}
 <p><span>Delivery to ${o.postcode}, next week</span><span>${eur(o.delivery_eur)}</span></p>
 <p><span>Assembly</span><span>${eur(o.assembly_eur)}</span></p>
 <p class="grand"><span>Total${deal&&o.min_budget_eur?", "+(o.min_exclusive?"over":"at least")+" your "+eur(o.min_budget_eur)+" minimum"+capText:deal&&o.budget_eur?", within your "+eur(o.budget_eur)+" budget cap":deal?", no upper cap stated":belowMin?", below your "+(o.min_exclusive?"over ":"at least ")+eur(o.min_budget_eur)+" minimum":""}</span><span>${eur(o.total_eur)}</span></p></div>
@@ -255,7 +261,8 @@ $("offer").innerHTML=`<div class="offer-card${deal?"":" no-offer-card"}"${deal?"
 ${deal?`<div class="offer-actions"><button class="primary" type="button" onclick="approveOffer()">Approve offer</button>
 <button class="ghost" type="button" onclick="declineOffer()">Decline</button></div>`
 :belowMin?`<p class="offer-msg">This total does not clear your minimum, so it cannot be approved as a deal. Choose a piece that clears the minimum, lower the minimum, or describe the request again.</p>`
-:`<p class="offer-msg">Raise the budget cap to ${eur(o.total_eur)} or choose another piece, then run the agents again.</p>`}</div>`;
+ :`<p class="offer-msg">Negotiation failed at the maker floor total of ${eur(o.total_eur)}. Raise the budget cap to ${eur(o.total_eur)}, renegotiate with a new budget, or choose an alternative that fits your cap and door below.</p>
+${negAlts.length?`<h4>Alternatives within your budget cap</h4>`+negAlts.map(a=>alternativeRow(a,doorNow)).join(""):""}`}</div>`;
 focusOfferCard()}
 function approveOffer(){if(!currentOffer)return;openCheckout("offer")}
 function openCartCheckout(){if(!cart.size)return;openCheckout("cart")}
@@ -578,10 +585,10 @@ $("offer").innerHTML=`<div class="decline-card"><h3>No problem. What put you off
 <div class="decline-save-row"><button class="ghost" id="decline-save" type="button" onclick="saveDeclinedOffer()">Save offer for later</button>
 <span class="note">Saving is not a reservation.</span></div>
 <div id="decline-next" aria-live="polite"></div>
-<div class="budget-adjust"><label>Or adjust your budget
+<div class="budget-adjust"><label>Renegotiate with a new budget
 <span class="budget-row"><input id="decline-budget" type="range" min="200" max="1000" step="10" value="${o.budget_eur||Math.min(1000,Math.max(200,Math.round(o.total_eur/10)*10))}">
 <strong id="decline-budget-out">${eur(o.budget_eur||o.total_eur)}</strong></span></label>
-<button class="primary" type="button" onclick="rerunWithBudget()">Re-run agents with this budget</button></div></div>`;
+<button class="primary" type="button" onclick="rerunWithBudget()">Renegotiate and re-run agents</button></div></div>`;
 const slider=$("decline-budget");
 slider.addEventListener("input",()=>$("decline-budget-out").textContent=eur(slider.value));
 $("offer").scrollIntoView({behavior:"smooth",block:"nearest"})}

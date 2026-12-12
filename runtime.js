@@ -9,7 +9,11 @@
 
   function runAgents(request, products) {
     var trace = [];
-    function step(agent, label, message) { trace.push({ agent: agent, label: label, message: message }); }
+    function step(agent, label, message, badge) {
+      var s = { agent: agent, label: label, message: message };
+      if (badge) s.badge = badge;
+      trace.push(s);
+    }
     /* Blank / absent budget means no upper cap. A cap applies only
        when the user stated one; a minimum never invents a cap. */
     var budget = Number(request.budget_eur);
@@ -61,12 +65,17 @@
     var floorPrice = round2(product.price_eur * (1 - MAX_DISCOUNT_PERCENT / 100));
     var floorTotal = round2(floorPrice + DELIVERY_EUR + ASSEMBLY_EUR);
     var offer;
-    function makeOffer(price, total, countered) {
+    function makeOffer(price, total, countered, negotiationStatus) {
+      var saving = round2(product.price_eur - price);
       return { product_id: product.id, product_name: product.name, list_price_eur: product.price_eur,
         product_price_eur: price, delivery_eur: DELIVERY_EUR, assembly_eur: ASSEMBLY_EUR,
         total_eur: total, budget_eur: budget, min_budget_eur: minBudget, min_exclusive: minExclusive,
         postcode: postcode, door_width_cm: door,
-        lead_time_days: product.lead_time_days, countered: countered };
+        lead_time_days: product.lead_time_days, countered: countered,
+        negotiation: { status: negotiationStatus || (countered ? "accepted" : "not-needed"),
+          rounds: countered ? 1 : 0, list_price_eur: product.price_eur,
+          negotiated_price_eur: price, saving_eur: saving,
+          first_total_eur: firstTotal, floor_total_eur: floorTotal } };
     }
     if (minBudget && !meetsMinimum(firstTotal)) {
       step("arbiter_agent", "Arbiter Agent",
@@ -76,41 +85,42 @@
     }
     if (!budget || firstTotal <= budget) {
       step("arbiter_agent", "Arbiter Agent",
-        "First total " + eur(firstTotal) + " is " +
+        "No negotiation needed: first total " + eur(firstTotal) + " is " +
         (minBudget ? minText + (budget ? " and within your " + eur(budget) + " budget cap" : ", and no upper cap was stated")
-          : budget ? "within your " + eur(budget) + " budget cap" : "presented with no upper cap stated") + ". Deal.");
-      offer = { product_id: product.id, product_name: product.name, list_price_eur: product.price_eur,
-        product_price_eur: product.price_eur, delivery_eur: DELIVERY_EUR, assembly_eur: ASSEMBLY_EUR,
-        total_eur: firstTotal, budget_eur: budget, min_budget_eur: minBudget, min_exclusive: minExclusive, postcode: postcode, door_width_cm: door,
-        lead_time_days: product.lead_time_days, countered: false };
-      return { trace: trace, offer: offer, status: "deal" };
+          : budget ? "within your " + eur(budget) + " budget cap" : "presented with no upper cap stated") +
+        ", so the list price stands. Deal.", "No negotiation needed");
+      return { trace: trace, offer: makeOffer(product.price_eur, firstTotal, false, "not-needed"), status: "deal" };
     }
     if (budget && budget >= floorTotal && minBudget && !meetsMinimum(floorTotal)) {
-      step("arbiter_agent", "Arbiter Agent",
-        "First total " + eur(firstTotal) + " clears your " + minText + " minimum, but the maker counter " +
+      step("arbiter_agent", "Arbiter Agent · Negotiation round 1",
+        "Negotiation round 1 stopped: first total " + eur(firstTotal) + " clears your " + minText + " minimum, but the maker counter " +
         eur(floorTotal) + " would drop below it. No deal at a " + eur(budget) +
         " budget cap; raise the cap to " + eur(firstTotal) + " to keep the total above your minimum.");
-      return { trace: trace, offer: makeOffer(floorPrice, floorTotal, true), status: "below-minimum" };
+      return { trace: trace, offer: makeOffer(floorPrice, floorTotal, true, "blocked-by-minimum"), status: "below-minimum" };
     }
     if (budget && budget >= floorTotal) {
-      step("arbiter_agent", "Arbiter Agent",
-        "First total " + eur(firstTotal) + " is over your " + eur(budget) +
-        " budget. One counter from the maker brings it to " + eur(floorTotal) +
-        (minBudget ? ", still " + minText : "") + ". Deal.");
-      offer = { product_id: product.id, product_name: product.name, list_price_eur: product.price_eur,
-        product_price_eur: floorPrice, delivery_eur: DELIVERY_EUR, assembly_eur: ASSEMBLY_EUR,
-        total_eur: floorTotal, budget_eur: budget, min_budget_eur: minBudget, min_exclusive: minExclusive, postcode: postcode, door_width_cm: door,
-        lead_time_days: product.lead_time_days, countered: true };
-      return { trace: trace, offer: offer, status: "deal" };
+      step("arbiter_agent", "Arbiter Agent · Negotiation round 1",
+        "Negotiation round 1: first total " + eur(firstTotal) + " is over your " + eur(budget) +
+        " budget cap, so I counter the maker at " + eur(floorPrice) + " for the piece, " +
+        eur(floorTotal) + " delivered and assembled.", "Negotiation round 1");
+      step("maker_agent", "Maker Agent · Maker accepted counter",
+        "Maker accepted counter: piece price drops from " + eur(product.price_eur) + " to " +
+        eur(floorPrice) + ", a negotiation saving of " + eur(round2(product.price_eur - floorPrice)) +
+        ". Final total " + eur(floorTotal) + (minBudget ? ", still " + minText : "") +
+        ", within your " + eur(budget) + " budget cap. Deal.", "Maker accepted counter");
+      return { trace: trace, offer: makeOffer(floorPrice, floorTotal, true, "accepted"), status: "deal" };
     }
-    step("arbiter_agent", "Arbiter Agent",
-      "First total " + eur(firstTotal) + " is over your " + eur(budget) +
-      " budget, and the best the maker can do is " + eur(floorTotal) + ". No deal at this budget.");
-    offer = { product_id: product.id, product_name: product.name, list_price_eur: product.price_eur,
-      product_price_eur: floorPrice, delivery_eur: DELIVERY_EUR, assembly_eur: ASSEMBLY_EUR,
-      total_eur: floorTotal, budget_eur: budget, min_budget_eur: minBudget, min_exclusive: minExclusive, postcode: postcode, door_width_cm: door,
-      lead_time_days: product.lead_time_days, countered: true };
-    return { trace: trace, offer: offer, status: "no-deal" };
+    step("arbiter_agent", "Arbiter Agent · Negotiation round 1",
+      "Negotiation round 1: first total " + eur(firstTotal) + " is over your " + eur(budget) +
+      " budget cap, so I counter the maker at " + eur(floorPrice) + " for the piece, " +
+      eur(floorTotal) + " delivered and assembled.", "Negotiation round 1");
+    step("maker_agent", "Maker Agent · Negotiation failed",
+      "Negotiation failed: " + eur(floorPrice) + " is the best piece price the maker can do, so the " +
+      "floor total is " + eur(floorTotal) + ", still " + eur(round2(floorTotal - budget)) +
+      " over your " + eur(budget) + " budget cap. No deal at this budget. " +
+      "Raise the cap to " + eur(floorTotal) + " or pick an alternative below.",
+      "Negotiation failed");
+    return { trace: trace, offer: makeOffer(floorPrice, floorTotal, true, "failed"), status: "no-deal" };
   }
 
 
