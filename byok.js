@@ -163,6 +163,32 @@
   /* Simple keyword fallback. Used with no key, and if a model call fails.
      Negation and comparators are honoured: "non oak" excludes oak, and
      "over 450" is a minimum, never silently inverted into a maximum. */
+  /* German postcodes are exactly 5 digits. An explicitly mentioned
+     postcode that is not 5 digits is an error to surface and block on,
+     never something to silently ignore while keeping an old postcode. */
+  function parsePostcode(text) {
+    var t = String(text || "");
+    var explicit = /\b(?:postcode|post\s*code|zip(?:\s*code)?|plz|delivered\s+to|delivery\s+to|ship(?:ped)?\s+to|send\s+to)\s*[:#]?\s*([A-Za-z0-9-]{3,10})\b/gi;
+    var m, found = null;
+    while ((m = explicit.exec(t)) !== null) found = m[1];
+    if (found !== null) {
+      return /^\d{5}$/.test(found)
+        ? { postcode: found, invalid_postcode: null }
+        : { postcode: null, invalid_postcode: found };
+    }
+    var loose = t.match(/\b(?:delivered|delivery|shipped|send)\s+([A-Za-z0-9-]{3,10})\b/i) ||
+      t.match(/\bto\s+(\d{3,6})\b/);
+    if (loose) return /^\d{5}$/.test(loose[1])
+      ? { postcode: loose[1], invalid_postcode: null }
+      : { postcode: null, invalid_postcode: loose[1] };
+    var bare = t.match(/\b(\d{5})\b/);
+    return { postcode: bare ? bare[1] : null, invalid_postcode: null };
+  }
+  function invalidPostcodeNote(v) {
+    return "\u26a0 Invalid German postcode \u201c" + v + "\u201d: it must be exactly 5 digits, " +
+      "for example 10115. The agents are blocked and nothing can be approved until you fix it.";
+  }
+
   function parseLocally(text, products, defaults) {
     var t = " " + String(text || "").toLowerCase().replace(/,/g, " ") + " ";
     var excluded = negatedMaterials(t);
@@ -178,19 +204,22 @@
     var minBudget = minMatch ? Number(minMatch[1]) : null;
     var minExclusive = !!(minMatch && /^(?:over|above|more than)/.test(minMatch[0].trim()));
     var budget = maxMatch ? Number(maxMatch[1]) : (plainMatch ? Number(plainMatch[1]) : null);
-    var postcodeMatch = t.match(/\b(\d{5})\b/);
+    var pc = parsePostcode(text);
     var doorWidth = parseDoorWidth(text);
     var widthMatch = type ? t.match(new RegExp(type.replace(" ", "\\s+") + "\\s*(\d{2,3})\\b")) : null;
     var notes = [];
     excluded.forEach(function (m) { notes.push("Excluded " + m + " as requested."); });
     if (minBudget && !budget) notes.push((minExclusive ? "Over" : "At least") + " \u20ac" + minBudget + " treated as a minimum total, not a maximum. No upper cap stated.");
     if (budget) notes.push("Budget cap \u20ac" + budget + ".");
+    if (pc.invalid_postcode) notes.push(invalidPostcodeNote(pc.invalid_postcode));
     var dw = doorWarning(text); if (dw) notes.push(dw);
     return clean({
       product_id: null, width_cm: widthMatch ? Number(widthMatch[1]) : null,
       material: material, excluded_materials: excluded, product_type: type,
+      requested_label: (excluded.length ? "non-" + excluded.join("/") + " " : "") +
+        (material ? material + " " : "") + (type || "piece"),
       budget_eur: budget, min_budget_eur: minBudget, min_exclusive: minExclusive,
-      postcode: postcodeMatch ? postcodeMatch[1] : null,
+      postcode: pc.postcode, invalid_postcode: pc.invalid_postcode,
       door_width_cm: doorWidth,
       notes: notes
     }, products, defaults);
@@ -268,18 +297,43 @@
         "Pick a closest alternative below or adjust the request.");
       budget = budget || null;
     }
-    var postcode = /^\d{4,5}$/.test(String(raw.postcode || "").trim())
-      ? String(raw.postcode).trim() : null;
+    if (!minBudget && selection.noMatch) {
+      var what2 = (excluded.length ? "non-" + excluded.join("/") + " " : "") +
+        (material ? material + " " : "") + (type || "piece");
+      if (budget) {
+        notes.push("No " + what2 + " fits" +
+          (doorWidthCm ? " your " + doorWidthCm + " cm door" : "") +
+          " within your \u20ac" + budget + " budget cap: the closest piece is over your cap" +
+          (doorWidthCm ? " and/or will not fit your door" : "") +
+          ", so there is no honest deal to show. Raise the cap" +
+          (doorWidthCm ? ", check the door width," : "") + " or pick an alternative below.");
+      } else if (doorWidthCm) {
+        notes.push("No " + what2 + " fits your " + doorWidthCm +
+          " cm door, so there is no honest deal to show. Check the door width or pick an alternative below.");
+      }
+    }
+    var rawPostcode = String(raw.postcode == null ? "" : raw.postcode).trim();
+    var postcode = /^\d{5}$/.test(rawPostcode) ? rawPostcode : null;
+    var invalidPostcode = raw.invalid_postcode != null && String(raw.invalid_postcode).trim() !== ""
+      ? String(raw.invalid_postcode).trim()
+      : (rawPostcode && !postcode ? rawPostcode : null);
+    if (invalidPostcode) {
+      postcode = null;
+      if (!notes.some(function (n) { return /invalid german postcode/i.test(n); }))
+        notes.unshift(invalidPostcodeNote(invalidPostcode));
+    }
     return {
       product_id: product ? product.id : null,
       product_name: product ? product.name : null,
       material: material, excluded_materials: excluded, product_type: type,
+      requested_label: (excluded.length ? "non-" + excluded.join("/") + " " : "") +
+        (material ? material + " " : "") + (type || "piece"),
       budget_eur: budget, min_budget_eur: minBudget, min_exclusive: minExclusive,
       no_match: !!selection.noMatch,
       alternatives: selection.alternatives || [],
       broader_alternatives: selection.broaderAlternatives || [],
-      postcode: postcode,
-      door_width_cm: doorWidthCm, notes: notes.slice(0, 5)
+      postcode: postcode, invalid_postcode: invalidPostcode,
+      door_width_cm: doorWidthCm, notes: notes.slice(0, 6)
     };
   }
 
@@ -293,6 +347,7 @@
       "Honour negation: non/not/no/without oak means excluded_materials includes oak and material is not oak. " +
       "Under/below/up to X is budget_eur X; over/above/more than X is min_budget_eur X with min_exclusive true, at least X is min_budget_eur X with min_exclusive false, never budget_eur. " +
       "Door phrasings like 'my door is 72 cm wide', '72 cm wide door', 'doorway 72 cm', 'door 72 wide', '72 door' and 'fits through 72 cm' all mean door_width_cm 72; never default it. " +
+      "Postcode is German and must be exactly 5 digits; copy it exactly as stated even if it looks invalid, never invent or correct one. " +
       "Use null for anything not stated. Never include prices, discounts, stock, delivery or totals; " +
       "the shop sets those. Catalog: " + catalog + ". Request: " + String(text || "");
   }
@@ -413,6 +468,9 @@
     var raw = extractJson(content);
     var statedDoor = parseDoorWidth(opts.text);
     if (statedDoor) raw.door_width_cm = statedDoor;
+    var statedPc = parsePostcode(opts.text);
+    if (statedPc.invalid_postcode) { raw.postcode = null; raw.invalid_postcode = statedPc.invalid_postcode; }
+    else if (statedPc.postcode) { raw.postcode = statedPc.postcode; raw.invalid_postcode = null; }
     var result = clean(raw, opts.products, opts.defaults);
     var dwarn = doorWarning(opts.text);
     if (dwarn && !statedDoor) result.notes = [dwarn].concat(result.notes || []).slice(0, 5);
@@ -423,6 +481,7 @@
   var api = { PROVIDERS: PROVIDERS, parseLocally: parseLocally, clean: clean, selectProduct: selectProduct,
     promptFor: promptFor, extractJson: extractJson, callModel: callModel, listModels: listModels,
     providerError: providerError, parseDoorWidth: parseDoorWidth, doorWarning: doorWarning,
+    parsePostcode: parsePostcode,
     resolveProvider: resolveProvider };
   global.AtelierBYOK = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

@@ -117,8 +117,8 @@
 <dialog id="compare-dialog" class="compare-dialog" aria-labelledby="compare-title"><div id="compare-body"></div></dialog>
 <div id="cart-bar" class="cart-bar" hidden><span id="cart-bar-text"></span><button class="primary" type="button" onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">View cart</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script src="runtime.js?v=20261212-18"></script>
-<script src="byok.js?v=20261212-19"></script>
+<script src="runtime.js?v=20261212-19"></script>
+<script src="byok.js?v=20261212-20"></script>
 <script src="webmcp.js?v=20261212-10"></script>
 <script src="peer.js?v=20261212-14"></script>
 <script src="identity.js?v=20261212-14"></script>
@@ -131,7 +131,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const PAYMENT_LABELS={cod:"Cash on delivery (COD)",bank_transfer:"Bank transfer after invoice",pay_in_store:"Pay in store / offline"};
 async function load(){const r=await fetch("data/products.json");if(!r.ok)throw new Error();products=(await r.json()).products;
-$("agent-product").innerHTML=products.map(p=>`<option value="${p.id}">${p.name} · ${eur(p.price_eur)}</option>`).join("");
+$("agent-product").innerHTML=`<option value="" id="agent-product-nomatch" disabled hidden>No matching piece: choose a piece</option>`+products.map(p=>`<option value="${p.id}">${p.name} · ${eur(p.price_eur)}</option>`).join("");$("agent-product").value=products[0].id;
 loadCart();loadCompare();if(location.hash==="#peer-panel")$("peer-panel").open=true;render();renderCart();renderSavedOffers();renderCompareBar();setupBYOK();setupWebMCP();setupPeer();setupIdentity();renderSiteActions()}
 function loadCart(){try{const rows=JSON.parse(localStorage.getItem("atelier_cart")||"[]");
 cart=new Map((Array.isArray(rows)?rows:[]).filter(([id,q])=>products.some(p=>p.id===id)&&q>0))}catch(e){cart=new Map()}}
@@ -186,11 +186,18 @@ $("apply").addEventListener("click",render);
 ["material","maxprice","door"].forEach(id=>$(id).addEventListener("input",render));
 
 function validGermanPostcode(v){return /^[0-9]{5}$/.test(String(v||"").trim())}
-function checkPostcode(){const el=$("agent-postcode"),ok=validGermanPostcode(el.value);
-$("postcode-error").textContent=ok?"":"Enter a valid German postcode: 5 digits, for example 10115.";
-el.setAttribute("aria-invalid",ok?"false":"true");if(!ok){el.focus();showToast("Please enter a valid German postcode (5 digits)")}return ok}
-function runAgentsFlow(preNote){if(!checkPostcode())return;
+function checkPostcode(focus=true){const el=$("agent-postcode"),ok=validGermanPostcode(el.value);
+$("postcode-error").textContent=ok?"":"⚠ Invalid German postcode \u201c"+el.value.trim()+"\u201d: exactly 5 digits, for example 10115. Agents are blocked until this is fixed.";
+el.setAttribute("aria-invalid",ok?"false":"true");if(!ok){if(focus)el.focus();showToast("Invalid German postcode: exactly 5 digits")}return ok}
+function setNoMatchPiece(c){const sel=$("agent-product"),opt=$("agent-product-nomatch");
+const label=(c&&c.requested_label)||"requested piece";
+if(opt)opt.textContent="No match: "+label+", choose a piece";
+sel.value="";sel.setAttribute("aria-invalid","true")}
+function clearNoMatchPiece(){const sel=$("agent-product");if(sel.value)sel.setAttribute("aria-invalid","false")}
+function runAgentsFlow(preNote){if(!checkPostcode()){currentOffer=null;return}
 const sel=$("agent-product"),p=products.find(x=>x.id===sel.value);
+if(!p){currentOffer=null;sel.focus();showToast("No matching piece selected: choose a piece first");return}
+clearNoMatchPiece();
 const runStarted=performance.now();
 const result=AtelierRuntime.runAgents({product_id:sel.value,product_name:p?p.name:sel.value,
 budget_eur:parseFloat($("agent-budget").value)||null,
@@ -210,7 +217,7 @@ $("trace").appendChild(li);
 if(i===result.trace.length-1){$("run-agents").disabled=false;$("run-agents").textContent="Run agents";showOffer(result)}
 },350*(i+1)))}
 $("run-agents").addEventListener("click",()=>runAgentsFlow());
-["agent-product","agent-budget"].forEach(id=>$(id).addEventListener("change",()=>{activeMinimum=null}));
+["agent-product","agent-budget"].forEach(id=>$(id).addEventListener("change",()=>{activeMinimum=null;clearNoMatchPiece()}));
 $("agent-postcode").addEventListener("input",e=>{if(validGermanPostcode(e.target.value)){$("postcode-error").textContent="";e.target.setAttribute("aria-invalid","false")}});
 function focusOfferCard(){const card=$("offer").querySelector(".offer-card");if(!card)return;
 card.scrollIntoView({behavior:"smooth",block:"center"});
@@ -268,7 +275,7 @@ ${deal?`<div class="offer-actions"><button class="primary" type="button" onclick
  :`<p class="offer-msg">Negotiation failed at the maker floor total of ${eur(o.total_eur)}. Raise the budget cap to ${eur(o.total_eur)}, renegotiate with a new budget, or choose an alternative that fits your cap and door below.</p>
 ${negAlts.length?`<h4>Alternatives within your budget cap</h4>`+negAlts.map(a=>alternativeRow(a,doorNow)).join(""):""}`}</div>`;
 focusOfferCard()}
-function approveOffer(){if(!currentOffer)return;openCheckout("offer")}
+function approveOffer(){if(!currentOffer)return;if(!checkPostcode()){currentOffer=null;return}openCheckout("offer")}
 function openCartCheckout(){if(!cart.size)return;openCheckout("cart")}
 let checkoutDraft={},checkoutProcessing=false,confirmedOrderId=null;
 function deliveryDateFor(lead){const d=new Date();d.setDate(d.getDate()+Number(lead||0));
@@ -664,25 +671,27 @@ localStorage.setItem("atelier_saved_offers",JSON.stringify(list));renderSavedOff
 
 function applyConstraints(c){
 activeMinimum=c.min_budget_eur?{amount:c.min_budget_eur,exclusive:!!c.min_exclusive}:null;
-if(c.product_id)$("agent-product").value=c.product_id;
+if(c.no_match||!c.product_id)setNoMatchPiece(c);
+else{$("agent-product").value=c.product_id;clearNoMatchPiece()}
 if(c.budget_eur)$("agent-budget").value=c.budget_eur;
 else if(c.min_budget_eur)$("agent-budget").value="";
-if(c.postcode)$("agent-postcode").value=c.postcode;
+if(c.invalid_postcode){$("agent-postcode").value=c.invalid_postcode;checkPostcode(false)}
+else if(c.postcode){$("agent-postcode").value=c.postcode;$("postcode-error").textContent="";$("agent-postcode").setAttribute("aria-invalid","false")}
 if(c.door_width_cm)$("agent-door").value=c.door_width_cm;
 notifyAgentFormChanged();
 const p=products.find(x=>x.id===$("agent-product").value);
 const minText=c.min_budget_eur?"minimum "+(c.min_exclusive?"over ":"at least ")+eur(c.min_budget_eur)+", ":"";
-const head=c.no_match?"no matching piece":(p?p.name:"your piece");
+const head=c.no_match?"no matching piece ("+((c.requested_label)||"requested piece")+")":(p?p.name:"your piece");
 const capVal=parseFloat($("agent-budget").value)||null;
 return head+", "+minText+(capVal?"budget cap "+eur(capVal):"no upper cap")+
-", postcode "+$("agent-postcode").value+", door "+$("agent-door").value+" cm"+
+", postcode "+$("agent-postcode").value+(c.invalid_postcode?" (invalid, must be exactly 5 digits)":"")+", door "+$("agent-door").value+" cm"+
 (c.notes&&c.notes.length?". "+c.notes.map(n=>String(n).trim().replace(/\.+$/,"")).filter(Boolean).join(". "):"")}
 function chooseAlternative(id,total,keepMinimum){
 const p=products.find(x=>x.id===id);
 if(keepMinimum&&activeMinimum){$("agent-product").value=id;$("agent-budget").value="";notifyAgentFormChanged();
 runAgentsFlow("You picked "+(p?p.name:id)+", which still clears your minimum. No upper cap stated.")}
-else{activeMinimum=null;$("agent-product").value=id;$("agent-budget").value=Math.ceil(total);notifyAgentFormChanged();
-runAgentsFlow("You picked "+(p?p.name:id)+" instead, so the earlier minimum no longer applies.")}}
+else{const hadMinimum=!!activeMinimum;activeMinimum=null;$("agent-product").value=id;$("agent-budget").value=Math.ceil(total);notifyAgentFormChanged();
+runAgentsFlow("You picked "+(p?p.name:id)+" instead"+(hadMinimum?", so the earlier minimum no longer applies":", with the budget cap set to "+eur(Math.ceil(total))+" so the agents can check it against your door")+".")}}
 function showNoMatch(c,summary){
 currentOffer=null;$("trace").innerHTML="";$("offer").innerHTML="";
 const li=document.createElement("li");li.className="understood-note flash-highlight";
@@ -691,15 +700,42 @@ setTimeout(()=>li.classList.remove("flash-highlight"),2600);
 const door=parseFloat($("agent-door").value)||0;
 const alts=(c.alternatives||[]).map(a=>Object.assign({},a,{keep_minimum:false}));
 const broader=(c.broader_alternatives||[]).map(a=>Object.assign({},a,{keep_minimum:!!activeMinimum}));
+const requested=esc(c.requested_label||"piece");
+let detail,altsHead,broaderHead,note;
+if(c.min_budget_eur){
+detail=`Nothing that fits your ${door} cm door clears your minimum in that category, so the agents will not present an under-minimum or door-blocked piece as a deal. Nothing is reserved or charged.`;
+altsHead="Closest in the category";
+broaderHead="Fitting options above your minimum, not the category you asked for";
+note="Picking a closest alternative drops the minimum. Picking a fitting option above your minimum keeps it, with no upper cap unless you state one. Or describe the request again.";
+}else if(c.budget_eur){
+detail=`No ${requested} fits your ${door} cm door within your ${eur(c.budget_eur)} budget cap: the closest piece is over your cap and/or will not fit your door, so the agents will not present it as a deal. Nothing is reserved or charged. Raise the budget cap, check the door width, or pick an alternative below.`;
+altsHead="Closest in the category, over your cap or door-blocked, not a deal";
+broaderHead="Other pieces to consider";
+note="Picking an alternative sets the budget cap to its total so the agents can check it against your door. Or raise the cap or describe the request again.";
+}else{
+detail=`No ${requested} fits your ${door} cm door, so the agents will not present a door-blocked piece as a deal. Nothing is reserved or charged. Check the door width or pick an alternative below.`;
+altsHead="Closest in the category, door-blocked, not a deal";
+broaderHead="Other pieces to consider";
+note="Picking an alternative runs the agents on that piece and checks it against your door. Or describe the request again.";
+}
 let html=`<div class="offer-card no-offer-card" role="alert"><h3 tabindex="-1">⚠ No match for that request</h3>
-<p class="no-offer-detail">Nothing that fits your ${door} cm door clears your minimum in that category, so the agents will not present an under-minimum or door-blocked piece as a deal. Nothing is reserved or charged.</p>`;
+<p class="no-offer-detail">${detail}</p>`;
 if(alts.length)
-html+=`<h4>Closest in the category</h4>`+alts.map(a=>alternativeRow(a,door)).join("");
+html+=`<h4>${altsHead}</h4>`+alts.map(a=>alternativeRow(a,door)).join("");
 if(broader.length)
-html+=`<h4>Fitting options above your minimum, not the category you asked for</h4>`+broader.map(a=>alternativeRow(a,door)).join("");
-html+=`<p class="note">Picking a closest alternative drops the minimum. Picking a fitting option above your minimum keeps it, with no upper cap unless you state one. Or describe the request again.</p></div>`;
+html+=`<h4>${broaderHead}</h4>`+broader.map(a=>alternativeRow(a,door)).join("");
+html+=`<p class="note">${note}</p></div>`;
 $("offer").innerHTML=html;
 focusOfferCard()}
+function showBlockedPostcode(c,summary){
+currentOffer=null;$("trace").innerHTML="";$("offer").innerHTML="";
+const li=document.createElement("li");li.className="understood-note flash-highlight";
+li.innerHTML=`<strong>Your request</strong><span>${esc(summary)}.</span>`;$("trace").appendChild(li);
+setTimeout(()=>li.classList.remove("flash-highlight"),2600);
+$("offer").innerHTML=`<div class="offer-card no-offer-card" role="alert"><h3 tabindex="-1">⚠ Invalid German postcode \u201c${esc(c.invalid_postcode)}\u201d</h3>
+<p class="no-offer-detail">A German postcode must be exactly 5 digits, for example 10115. Your old postcode was not kept, the agents have not run, and nothing can be approved or reserved until you fix the postcode in the form above.${c.no_match?" There is also no matching piece for that request yet.":""}</p>
+<p class="note">Fix the postcode, then run the agents or describe the request again.</p></div>`;
+checkPostcode(false);focusOfferCard();$("agent-postcode").focus({preventScroll:true})}
 function setupBYOK(){
 try{const k=sessionStorage.getItem("atelier_byok_key");if(k)$("byok-key").value=k;
 const prov=sessionStorage.getItem("atelier_byok_provider");if(prov)$("byok-provider").value=prov;
@@ -760,29 +796,32 @@ else sessionStorage.removeItem("atelier_byok_key")}catch(e){}}
 function flashUnderstood(){const el=$("understand-status");el.classList.add("flash-highlight");
 el.scrollIntoView({behavior:"smooth",block:"nearest"});
 setTimeout(()=>el.classList.remove("flash-highlight"),2600)}
+function handleConstraints(c,summary,sourceLabel){
+if(c.invalid_postcode){
+$("understand-status").textContent="⚠ Invalid German postcode \u201c"+c.invalid_postcode+"\u201d: exactly 5 digits. Agents blocked, nothing can be approved until you fix it.";
+flashUnderstood();showBlockedPostcode(c,sourceLabel+summary);return}
+if(c.no_match)showNoMatch(c,sourceLabel+summary);
+else runAgentsFlow(sourceLabel+summary+".")}
 async function understandRequest(){
 const text=$("free-request").value.trim();
 if(!text){$("understand-status").textContent="Describe what you are looking for first, or use the form below.";return}
 const key=$("byok-key").value.trim();
 if(!key){const c=AtelierBYOK.parseLocally(text,products,{door_width_cm:parseFloat($("agent-door").value)||null});const summary=applyConstraints(c);
-$("understand-status").textContent="Understood without an AI key. "+(c.no_match?"No matching piece, see alternatives below.":"Check the form, the agents are running.");
+$("understand-status").textContent="Understood without an AI key. "+(c.invalid_postcode?"":c.no_match?"No matching piece, see alternatives below.":"Check the form, the agents are running.");
 flashUnderstood();
-if(c.no_match)showNoMatch(c,"Understood from your words: "+summary);
-else runAgentsFlow("Understood from your words: "+summary+".");return}
+handleConstraints(c,summary,"Understood from your words: ");return}
 $("understand").disabled=true;$("understand").textContent="Your AI is reading…";
 try{const c=await AtelierBYOK.callModel({provider:$("byok-provider").value,
 model:$("byok-model").value,key:key,endpoint:$("byok-endpoint").value,
 text:text,products:products,defaults:{door_width_cm:parseFloat($("agent-door").value)||null}});
 const summary=applyConstraints(c);
-$("understand-status").textContent="Your AI understood. "+(c.no_match?"No matching piece, see alternatives below.":"The shop agents set the price from here.");
+$("understand-status").textContent="Your AI understood. "+(c.invalid_postcode?"":c.no_match?"No matching piece, see alternatives below.":"The shop agents set the price from here.");
 flashUnderstood();
-if(c.no_match)showNoMatch(c,"Understood by your AI model: "+summary);
-else runAgentsFlow("Understood by your AI model: "+summary+". Prices are set by the shop agents.")}
+handleConstraints(c,summary,"Understood by your AI model: ")}
 catch(err){const c=AtelierBYOK.parseLocally(text,products,{door_width_cm:parseFloat($("agent-door").value)||null});const summary=applyConstraints(c);
 $("understand-status").textContent="Your AI could not be reached ("+err.message+"), so we read it the simple way instead: "+summary+".";
 flashUnderstood();
-if(c.no_match)showNoMatch(c,"Understood from your words: "+summary);
-else runAgentsFlow("Understood from your words: "+summary+".")}
+handleConstraints(c,summary,"Understood from your words: ")}
 finally{$("understand").disabled=false;$("understand").textContent="Understand my request"}}
 function setupWebMCP(){
 const tools=AtelierWebMCP.createTools({
@@ -807,7 +846,7 @@ function renderSiteActions(){const el=$("site-actions");if(!el||typeof AtelierAc
 el.innerHTML=AtelierActions.CATALOG.map(a=>`<li><strong>${a.name} <span class="effect-badge ${a.effect}">${a.effect==="read"?"Read":"Write"}</span></strong><span>${a.purpose}.${a.requires_confirmation?" Needs your confirmation.":""}</span></li>`).join("")}
 function notifyAgentFormChanged(){["agent-product","agent-budget","agent-postcode","agent-door"].forEach(id=>{const el=$(id);if(el){el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}))}});if(typeof updatePeerExpected==="function")updatePeerExpected()}
 function currentRequest(){const sel=$("agent-product"),p=products.find(x=>x.id===sel.value);
-return{product_id:sel.value,product_name:p?p.name:sel.value,
+return{product_id:sel.value,product_name:p?p.name:"no matching piece (choose a piece first)",
 budget_eur:parseFloat($("agent-budget").value)||null,
 min_budget_eur:activeMinimum?activeMinimum.amount:null,
 min_exclusive:activeMinimum?activeMinimum.exclusive:false,
@@ -826,7 +865,7 @@ function resetDemoScenario(){
 activeMinimum=null;$("free-request").value="A calm oak desk for a small room, under 450, fits a 78 cm door, delivered to 10115";
 $("understand-status").textContent="";
 $("agent-product").value="oak-desk-140";$("agent-budget").value="450";
-$("agent-postcode").value="10115";$("agent-door").value="78";
+$("agent-postcode").value="10115";$("agent-door").value="78";$("postcode-error").textContent="";$("agent-postcode").setAttribute("aria-invalid","false");clearNoMatchPiece();
 $("peer-preset").value="https://ajeesh1987.github.io/open-agentic-atelier/atelier";
 $("peer-url").value=$("peer-preset").value;
 $("peer-consent").innerHTML="";$("peer-trace").innerHTML="";$("peer-result").innerHTML="";
@@ -844,6 +883,8 @@ $("peer-url").addEventListener("input",updatePeerExpected);
 $("peer-reset").addEventListener("click",resetDemoScenario);
 ["agent-product","agent-budget","agent-postcode","agent-door"].forEach(id=>{$(id).addEventListener("input",updatePeerExpected);$(id).addEventListener("change",updatePeerExpected)});
 $("peer-review").addEventListener("click",()=>{
+if(!checkPostcode()){currentOffer=null;$("peer-consent").innerHTML=`<p class="offer-msg">⚠ Fix the German postcode above (exactly 5 digits) before calling a peer. Nothing was contacted.</p>`;return}
+if(!$("agent-product").value){$("peer-consent").innerHTML=`<p class="offer-msg">⚠ No matching piece is selected. Choose a piece above before calling a peer. Nothing was contacted.</p>`;$("agent-product").focus();return}
 let parsed;try{parsed=AtelierPeer.parsePeerUrl($("peer-url").value)}
 catch(e){$("peer-consent").innerHTML=`<p class="offer-msg">${e.message}</p>`;return}
 $("peer-trace").innerHTML="";$("peer-result").innerHTML="";
@@ -883,6 +924,8 @@ catch(e){agentIdentity=null;agentMandate=null;$("id-sign-run").disabled=true;
 $("id-status").textContent=e.message}});
 $("id-sign-run").addEventListener("click",async()=>{
 if(!agentIdentity||!agentMandate)return;
+if(!checkPostcode()){$("id-status").textContent="⚠ Fix the German postcode above (exactly 5 digits) before signing. Nothing was sent.";return}
+if(!$("agent-product").value){$("id-status").textContent="⚠ No matching piece is selected. Choose a piece above before signing. Nothing was sent.";$("agent-product").focus();return}
 try{const req=currentRequest();
 signedRequest=await AtelierIdentity.signRequest(agentIdentity,agentMandate,req);
 const verified=await AtelierIdentity.verifySigned(signedRequest,agentIdentity);

@@ -49,15 +49,20 @@
       ". Ready in " + product.lead_time_days + " days.");
 
     var fits = door >= product.door_width_needed_cm;
+    var postcodeOk = /^\d{5}$/.test(postcode);
     step("delivery_agent", "Delivery Agent",
-      "Carry & Fit can deliver to " + postcode + " next week, morning or afternoon. Delivery " +
+      (postcodeOk ? "Carry & Fit can deliver to " + postcode + " next week, morning or afternoon. Delivery "
+        : "Carry & Fit cannot quote delivery to \u201c" + (postcode || "no postcode") +
+          "\u201d: a German postcode must be exactly 5 digits. Delivery ") +
       eur(DELIVERY_EUR) + ", assembly " + eur(ASSEMBLY_EUR) + ". Door fit: " +
       (fits ? "yes, " + door + " cm is enough." : "no, needs " + product.door_width_needed_cm + " cm."));
 
     var problems = [];
     if (!(product.stock > 0)) problems.push("out of stock");
     if (!fits) problems.push("door too narrow");
-    if (!postcode) problems.push("postcode missing");
+    if (!postcodeOk) problems.push(postcode
+      ? "invalid German postcode \u201c" + postcode + "\u201d (must be exactly 5 digits)"
+      : "postcode missing");
     step("trust_agent", "Trust Agent", problems.length
       ? "Check failed: " + problems.join(", ") + ". No offer shown."
       : "Checked price, stock, door fit and delivery slot. Everything matches.");
