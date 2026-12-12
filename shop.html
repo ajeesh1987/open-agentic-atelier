@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hearth Store — Atelier</title><meta name="description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><link rel="stylesheet" href="assets/style.css?v=20261212-12"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Hearth Store — Atelier"><meta property="og:description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><meta property="og:url" content="https://ajeesh1987.github.io/open-agentic-atelier/shop.html"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hearth Store — Atelier"><meta name="twitter:description" content="Solid-wood furniture agents can shop, with your approval before anything is reserved."><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html" aria-current="page" class="active">Shop</a><a href="orders.html">Orders</a><a href="tools.html">Tools</a><a href="validator.html">Validator</a></div></nav>
+<title>Hearth Store — Atelier</title><meta name="description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><link rel="stylesheet" href="assets/style.css?v=20261212-13"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Hearth Store — Atelier"><meta property="og:description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><meta property="og:url" content="https://ajeesh1987.github.io/open-agentic-atelier/shop.html"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hearth Store — Atelier"><meta name="twitter:description" content="Solid-wood furniture agents can shop, with your approval before anything is reserved."><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html" aria-current="page" class="active">Shop</a><a href="orders.html">Orders</a><a href="tools.html">Tools</a><a href="validator.html">Validator</a></div></nav>
 <header class="hero"><div class="eyebrow">Hearth Store · Solid wood, made to last</div>
 <h1>Furniture that feels <em>calm</em> at home.</h1>
 <p class="lede">Twelve pieces in oak, walnut and pine. Clear prices, honest lead times, and a door-fit check before you fall in love with something that will not fit.</p></header>
@@ -37,14 +37,14 @@
 </details>
 <div class="agent-form">
 <label>Piece<select id="agent-product"></select></label>
-<label>Budget €<input id="agent-budget" type="number" min="0" value="450"></label>
+<label>Budget cap € (blank = no cap)<input id="agent-budget" type="number" min="0" value="450" placeholder="No cap"></label>
 <label class="country-field">Country<span class="country-chip" id="agent-country" aria-label="Country: Germany">Germany</span></label>
 <label>Postcode (Germany)<input id="agent-postcode" type="text" value="10115" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" title="German postcode: 5 digits, for example 10115" aria-describedby="postcode-error"><span id="postcode-error" class="field-error" role="alert"></span></label>
 <label>Door width cm<input id="agent-door" type="number" min="0" value="78"></label>
 <button class="primary" id="run-agents" type="button">Run agents</button>
 </div>
 <ol id="trace" class="trace" aria-live="polite"></ol>
-<div id="offer"></div>
+<div id="offer" aria-live="polite"></div>
 <div id="saved-offers"></div>
 </section>
 
@@ -114,11 +114,11 @@
 <dialog id="compare-dialog" class="compare-dialog" aria-labelledby="compare-title"><div id="compare-body"></div></dialog>
 <div id="cart-bar" class="cart-bar" hidden><span id="cart-bar-text"></span><button class="primary" type="button" onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">View cart</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script src="runtime.js?v=20261212-13"></script>
-<script src="byok.js?v=20261212-13"></script>
+<script src="runtime.js?v=20261212-14"></script>
+<script src="byok.js?v=20261212-14"></script>
 <script src="webmcp.js?v=20261212-10"></script>
 <script src="peer.js?v=20261212-13"></script>
-<script src="identity.js?v=20261212-10"></script>
+<script src="identity.js?v=20261212-14"></script>
 <script src="actions.js?v=20261212-10"></script>
 <script>
 let products=[],cart=new Map(),currentOffer=null,activeMinimum=null,checkoutState=null,declinedOffer=null,toastTimer=null,agentIdentity=null,agentMandate=null,signedRequest=null;
@@ -189,14 +189,14 @@ function runAgentsFlow(preNote){if(!checkPostcode())return;
 const sel=$("agent-product"),p=products.find(x=>x.id===sel.value);
 const runStarted=performance.now();
 const result=AtelierRuntime.runAgents({product_id:sel.value,product_name:p?p.name:sel.value,
-budget_eur:parseFloat($("agent-budget").value)||0,
+budget_eur:parseFloat($("agent-budget").value)||null,
 min_budget_eur:activeMinimum?activeMinimum.amount:null,
 min_exclusive:activeMinimum?activeMinimum.exclusive:false,
 postcode:$("agent-postcode").value,
 door_width_cm:parseFloat($("agent-door").value)||0},products);
 currentOffer=result.status==="deal"?result.offer:null;
 $("offer").innerHTML="";$("trace").innerHTML="";
-if(preNote){const li=document.createElement("li");li.innerHTML=`<strong>Your request</strong><span>${preNote}</span>`;$("trace").appendChild(li)}
+if(preNote){const li=document.createElement("li");li.className="understood-note flash-highlight";li.innerHTML=`<strong>Your request</strong><span>${preNote}</span>`;$("trace").appendChild(li);setTimeout(()=>li.classList.remove("flash-highlight"),2600)}
 $("run-agents").disabled=true;$("run-agents").textContent="Agents working…";
 result.trace.forEach((s,i)=>setTimeout(()=>{
 const li=document.createElement("li");const counter=/counter/i.test(s.message);
@@ -207,21 +207,56 @@ if(i===result.trace.length-1){$("run-agents").disabled=false;$("run-agents").tex
 $("run-agents").addEventListener("click",()=>runAgentsFlow());
 ["agent-product","agent-budget"].forEach(id=>$(id).addEventListener("change",()=>{activeMinimum=null}));
 $("agent-postcode").addEventListener("input",e=>{if(validGermanPostcode(e.target.value)){$("postcode-error").textContent="";e.target.setAttribute("aria-invalid","false")}});
+function focusOfferCard(){const card=$("offer").querySelector(".offer-card");if(!card)return;
+card.scrollIntoView({behavior:"smooth",block:"center"});
+const h=card.querySelector("h3");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true})}}
+function noOfferAlternatives(currentId){
+const door=parseFloat($("agent-door").value)||0;
+const cap=parseFloat($("agent-budget").value)||null;
+const total=p=>Math.round((p.price_eur+AtelierRuntime.DELIVERY_EUR+AtelierRuntime.ASSEMBLY_EUR)*100)/100;
+const floor=p=>Math.round((p.price_eur*0.9+AtelierRuntime.DELIVERY_EUR+AtelierRuntime.ASSEMBLY_EUR)*100)/100;
+let pool=products.filter(x=>x.id!==currentId&&x.stock>0&&(!door||x.door_width_needed_cm<=door));
+if(activeMinimum){const m=activeMinimum;
+pool=pool.filter(x=>m.exclusive?total(x)>m.amount:total(x)>=m.amount).sort((a,b)=>total(a)-total(b))}
+else if(cap){pool=pool.filter(x=>floor(x)<=cap).sort((a,b)=>b.price_eur-a.price_eur)}
+else pool=pool.sort((a,b)=>a.price_eur-b.price_eur);
+return pool.slice(0,3).map(x=>({product_id:x.id,product_name:x.name,total_eur:total(x),
+door_width_needed_cm:x.door_width_needed_cm,
+keep_minimum:!!(activeMinimum&&(activeMinimum.exclusive?total(x)>activeMinimum.amount:total(x)>=activeMinimum.amount))}))}
+function alternativeRow(a,door){
+const keep=a.keep_minimum?"true":"false";
+return `<div class="saved-row"><div><strong>${esc(a.product_name)}</strong>
+<span>${eur(a.total_eur)} delivered and assembled${a.door_blocked||a.door_width_needed_cm>door?" · ⚠ needs a "+a.door_width_needed_cm+" cm door, yours is "+door+" cm, so it will not fit":" · fits your "+door+" cm door"}</span></div>
+<div class="saved-actions"><button class="primary" type="button" onclick="chooseAlternative('${a.product_id}',${a.total_eur},${keep})">Run agents on this</button></div></div>`}
 function showOffer(result){
-if(!result.offer){$("offer").innerHTML=`<p class="offer-msg">No offer this time. Adjust the request and run the agents again.</p>`;return}
+if(!result.offer){
+const door=parseFloat($("agent-door").value)||0;
+const current=products.find(x=>x.id===$("agent-product").value);
+const problems=result.problems||[];
+const doorBlocked=problems.indexOf("door too narrow")!==-1;
+const heading=doorBlocked?"⚠ No offer: this piece will not fit your "+door+" cm door":"⚠ No offer this time";
+const detail=doorBlocked&&current?current.name+" needs a "+current.door_width_needed_cm+" cm door, yours is "+door+" cm, so the agents stopped before making an offer. Nothing is reserved or charged."
+:"The agents could not make an offer"+(problems.length?" ("+problems.join(", ")+")":"")+". Nothing is reserved or charged. Adjust the request and run the agents again.";
+const alts=noOfferAlternatives(current?current.id:null);
+$("offer").innerHTML=`<div class="offer-card no-offer-card" role="alert"><h3 tabindex="-1">${heading}</h3>
+<p class="no-offer-detail">${esc(detail)}</p>
+${alts.length?`<h4>${activeMinimum?"Fitting options above your minimum":"Pieces that fit your "+door+" cm door"}</h4>`+alts.map(a=>alternativeRow(a,door)).join(""):""}
+<p class="note">Or change the piece, door width or budget above and run the agents again.</p></div>`;
+focusOfferCard();return}
 const o=result.offer,deal=result.status==="deal",belowMin=result.status==="below-minimum";
-$("offer").innerHTML=`<div class="offer-card"><h3>${deal?"Your offer":belowMin?"Below your minimum, not a deal":"Best possible, still over budget"}</h3>
+const capText=o.budget_eur?" and within your "+eur(o.budget_eur)+" budget cap":", no upper cap stated";
+$("offer").innerHTML=`<div class="offer-card${deal?"":" no-offer-card"}"${deal?"":' role="alert"'}><h3 tabindex="-1">${deal?"Your offer":belowMin?"⚠ Below your minimum, not a deal":"⚠ Best possible, still over budget"}</h3>
 <div class="breakdown">
 <p><span>${o.product_name}${o.countered?" (maker counter, was "+eur(o.list_price_eur)+")":""}</span><span>${eur(o.product_price_eur)}</span></p>
 <p><span>Delivery to ${o.postcode}, next week</span><span>${eur(o.delivery_eur)}</span></p>
 <p><span>Assembly</span><span>${eur(o.assembly_eur)}</span></p>
-<p class="grand"><span>Total${deal&&o.min_budget_eur?", "+(o.min_exclusive?"over":"at least")+" your "+eur(o.min_budget_eur)+" minimum and within your "+eur(o.budget_eur)+" budget cap":deal?", within your "+eur(o.budget_eur)+" budget":belowMin?", below your "+(o.min_exclusive?"over ":"at least ")+eur(o.min_budget_eur)+" minimum":""}</span><span>${eur(o.total_eur)}</span></p></div>
+<p class="grand"><span>Total${deal&&o.min_budget_eur?", "+(o.min_exclusive?"over":"at least")+" your "+eur(o.min_budget_eur)+" minimum"+capText:deal&&o.budget_eur?", within your "+eur(o.budget_eur)+" budget cap":deal?", no upper cap stated":belowMin?", below your "+(o.min_exclusive?"over ":"at least ")+eur(o.min_budget_eur)+" minimum":""}</span><span>${eur(o.total_eur)}</span></p></div>
 <p class="note">Ready in ${o.lead_time_days} days. Nothing is reserved or charged until you approve.</p>
 ${deal?`<div class="offer-actions"><button class="primary" type="button" onclick="approveOffer()">Approve offer</button>
 <button class="ghost" type="button" onclick="declineOffer()">Decline</button></div>`
 :belowMin?`<p class="offer-msg">This total does not clear your minimum, so it cannot be approved as a deal. Choose a piece that clears the minimum, lower the minimum, or describe the request again.</p>`
-:`<p class="offer-msg">Raise the budget to ${eur(o.total_eur)} or choose another piece, then run the agents again.</p>`}</div>`;
-$("offer").scrollIntoView({behavior:"smooth",block:"nearest"})}
+:`<p class="offer-msg">Raise the budget cap to ${eur(o.total_eur)} or choose another piece, then run the agents again.</p>`}</div>`;
+focusOfferCard()}
 function approveOffer(){if(!currentOffer)return;openCheckout("offer")}
 function openCartCheckout(){if(!cart.size)return;openCheckout("cart")}
 let checkoutDraft={},checkoutProcessing=false,confirmedOrderId=null;
@@ -544,8 +579,8 @@ $("offer").innerHTML=`<div class="decline-card"><h3>No problem. What put you off
 <span class="note">Saving is not a reservation.</span></div>
 <div id="decline-next" aria-live="polite"></div>
 <div class="budget-adjust"><label>Or adjust your budget
-<span class="budget-row"><input id="decline-budget" type="range" min="200" max="1000" step="10" value="${o.budget_eur}">
-<strong id="decline-budget-out">${eur(o.budget_eur)}</strong></span></label>
+<span class="budget-row"><input id="decline-budget" type="range" min="200" max="1000" step="10" value="${o.budget_eur||Math.min(1000,Math.max(200,Math.round(o.total_eur/10)*10))}">
+<strong id="decline-budget-out">${eur(o.budget_eur||o.total_eur)}</strong></span></label>
 <button class="primary" type="button" onclick="rerunWithBudget()">Re-run agents with this budget</button></div></div>`;
 const slider=$("decline-budget");
 slider.addEventListener("input",()=>$("decline-budget-out").textContent=eur(slider.value));
@@ -563,12 +598,12 @@ try{if(AtelierRuntime.alternativesFor)return AtelierRuntime.alternativesFor(reas
 const current=products.find(x=>x.id===o.product_id);if(!current||reason==="browsing")return[];
 const est=p=>{const first=p.price_eur+AtelierRuntime.DELIVERY_EUR+AtelierRuntime.ASSEMBLY_EUR;
 const floor=Math.round((p.price_eur*0.9+AtelierRuntime.DELIVERY_EUR+AtelierRuntime.ASSEMBLY_EUR)*100)/100;
-return first<=o.budget_eur?first:floor};
+return !o.budget_eur||first<=o.budget_eur?first:floor};
 let pool=products.filter(x=>x.id!==current.id&&x.stock>0&&x.door_width_needed_cm<=o.door_width_cm);
 if(reason==="expensive")pool=pool.filter(x=>x.price_eur<current.price_eur).sort((a,b)=>b.price_eur-a.price_eur);
 else if(reason==="slow")pool=pool.filter(x=>x.lead_time_days<current.lead_time_days)
 .sort((a,b)=>a.lead_time_days-b.lead_time_days||a.price_eur-b.price_eur);
-else if(reason==="wrong")pool=pool.filter(x=>est(x)<=o.budget_eur).sort((a,b)=>b.price_eur-a.price_eur);
+else if(reason==="wrong")pool=pool.filter(x=>!o.budget_eur||est(x)<=o.budget_eur).sort((a,b)=>b.price_eur-a.price_eur);
 else return[];
 return pool.slice(0,3).map(x=>Object.assign({},x,{estimated_total_eur:est(x)}))}
 function saveDeclinedOffer(){if(!declinedOffer)return;saveOffer(declinedOffer);
@@ -584,7 +619,7 @@ if(reason==="expensive")html=`<h4>Cheaper pieces that fit your ${o.door_width_cm
 altCards(alts,"No cheaper piece fits that door. Try raising the budget below.");
 else if(reason==="slow")html=`<h4>In stock and ready sooner than ${o.lead_time_days} days</h4>`+
 altCards(alts,"Nothing in stock is ready sooner and fits that door.");
-else if(reason==="wrong")html=`<h4>Different pieces within your ${eur(o.budget_eur)} budget</h4>`+
+else if(reason==="wrong")html=`<h4>${o.budget_eur?"Different pieces within your "+eur(o.budget_eur)+" budget cap":"Different pieces that fit your door"}</h4>`+
 altCards(alts,"No alternative fits that door and budget together. Try adjusting the budget below.");
 else if(reason==="browsing"){saveOffer(o);
 const b=$("decline-save");if(b){b.textContent="Saved for later ✓";b.disabled=true}
@@ -618,35 +653,39 @@ function applyConstraints(c){
 activeMinimum=c.min_budget_eur?{amount:c.min_budget_eur,exclusive:!!c.min_exclusive}:null;
 if(c.product_id)$("agent-product").value=c.product_id;
 if(c.budget_eur)$("agent-budget").value=c.budget_eur;
+else if(c.min_budget_eur)$("agent-budget").value="";
 if(c.postcode)$("agent-postcode").value=c.postcode;
 if(c.door_width_cm)$("agent-door").value=c.door_width_cm;
 const p=products.find(x=>x.id===$("agent-product").value);
 const minText=c.min_budget_eur?"minimum "+(c.min_exclusive?"over ":"at least ")+eur(c.min_budget_eur)+", ":"";
 const head=c.no_match?"no matching piece":(p?p.name:"your piece");
-return head+", "+minText+"budget cap "+eur(parseFloat($("agent-budget").value)||0)+
+const capVal=parseFloat($("agent-budget").value)||null;
+return head+", "+minText+(capVal?"budget cap "+eur(capVal):"no upper cap")+
 ", postcode "+$("agent-postcode").value+", door "+$("agent-door").value+" cm"+
 (c.notes&&c.notes.length?". "+c.notes.join(" "):"")}
-function chooseAlternative(id,total){
-activeMinimum=null;$("agent-product").value=id;$("agent-budget").value=Math.ceil(total);
+function chooseAlternative(id,total,keepMinimum){
 const p=products.find(x=>x.id===id);
-runAgentsFlow("You picked "+(p?p.name:id)+" instead, so the earlier minimum no longer applies.")}
+if(keepMinimum&&activeMinimum){$("agent-product").value=id;$("agent-budget").value="";
+runAgentsFlow("You picked "+(p?p.name:id)+", which still clears your minimum. No upper cap stated.")}
+else{activeMinimum=null;$("agent-product").value=id;$("agent-budget").value=Math.ceil(total);
+runAgentsFlow("You picked "+(p?p.name:id)+" instead, so the earlier minimum no longer applies.")}}
 function showNoMatch(c,summary){
 currentOffer=null;$("trace").innerHTML="";$("offer").innerHTML="";
-const li=document.createElement("li");
+const li=document.createElement("li");li.className="understood-note flash-highlight";
 li.innerHTML=`<strong>Your request</strong><span>${esc(summary)}.</span>`;$("trace").appendChild(li);
+setTimeout(()=>li.classList.remove("flash-highlight"),2600);
 const door=parseFloat($("agent-door").value)||0;
-const row=a=>`<div class="saved-row"><div><strong>${esc(a.product_name)}</strong>
-<span>${eur(a.total_eur)} delivered and assembled${a.door_width_needed_cm>door?" · needs a "+a.door_width_needed_cm+" cm door, yours is "+door+" cm":""}</span></div>
-<div class="saved-actions"><button class="primary" type="button" onclick="chooseAlternative('${a.product_id}',${a.total_eur})">Run agents on this</button></div></div>`;
-let html=`<div class="offer-card"><h3>No match for that request</h3>
-<p class="note">Nothing in that category clears your minimum, so the agents will not present an under-minimum total as a deal. Picking an alternative below drops the minimum, or describe the request again with a lower minimum.</p>`;
-if(c.alternatives&&c.alternatives.length)
-html+=`<h4>Closest in the category, below your minimum</h4>`+c.alternatives.map(row).join("");
-if(c.broader_alternatives&&c.broader_alternatives.length)
-html+=`<h4>Broader options above your minimum, not the category you asked for</h4>`+c.broader_alternatives.map(row).join("");
-html+=`</div>`;
+const alts=(c.alternatives||[]).map(a=>Object.assign({},a,{keep_minimum:false}));
+const broader=(c.broader_alternatives||[]).map(a=>Object.assign({},a,{keep_minimum:!!activeMinimum}));
+let html=`<div class="offer-card no-offer-card" role="alert"><h3 tabindex="-1">⚠ No match for that request</h3>
+<p class="no-offer-detail">Nothing that fits your ${door} cm door clears your minimum in that category, so the agents will not present an under-minimum or door-blocked piece as a deal. Nothing is reserved or charged.</p>`;
+if(alts.length)
+html+=`<h4>Closest in the category</h4>`+alts.map(a=>alternativeRow(a,door)).join("");
+if(broader.length)
+html+=`<h4>Fitting options above your minimum, not the category you asked for</h4>`+broader.map(a=>alternativeRow(a,door)).join("");
+html+=`<p class="note">Picking a closest alternative drops the minimum. Picking a fitting option above your minimum keeps it, with no upper cap unless you state one. Or describe the request again.</p></div>`;
 $("offer").innerHTML=html;
-$("offer").scrollIntoView({behavior:"smooth",block:"nearest"})}
+focusOfferCard()}
 function setupBYOK(){
 try{const k=sessionStorage.getItem("atelier_byok_key");if(k)$("byok-key").value=k;
 const prov=sessionStorage.getItem("atelier_byok_provider");if(prov)$("byok-provider").value=prov;
@@ -676,24 +715,30 @@ sessionStorage.setItem("atelier_byok_model",$("byok-model").value);
 sessionStorage.setItem("atelier_byok_endpoint",$("byok-endpoint").value);
 if($("byok-key").value)sessionStorage.setItem("atelier_byok_key",$("byok-key").value);
 else sessionStorage.removeItem("atelier_byok_key")}catch(e){}}
+function flashUnderstood(){const el=$("understand-status");el.classList.add("flash-highlight");
+el.scrollIntoView({behavior:"smooth",block:"nearest"});
+setTimeout(()=>el.classList.remove("flash-highlight"),2600)}
 async function understandRequest(){
 const text=$("free-request").value.trim();
 if(!text){$("understand-status").textContent="Describe what you are looking for first, or use the form below.";return}
 const key=$("byok-key").value.trim();
-if(!key){const c=AtelierBYOK.parseLocally(text,products);const summary=applyConstraints(c);
+if(!key){const c=AtelierBYOK.parseLocally(text,products,{door_width_cm:parseFloat($("agent-door").value)||null});const summary=applyConstraints(c);
 $("understand-status").textContent="Understood without an AI key: "+summary+(c.no_match?". No matching piece, see alternatives below.":". Check the form, the agents are running.");
+flashUnderstood();
 if(c.no_match)showNoMatch(c,"Understood from your words: "+summary);
 else runAgentsFlow("Understood from your words: "+summary+".");return}
 $("understand").disabled=true;$("understand").textContent="Your AI is reading…";
 try{const c=await AtelierBYOK.callModel({provider:$("byok-provider").value,
 model:$("byok-model").value,key:key,endpoint:$("byok-endpoint").value,
-text:text,products:products});
+text:text,products:products,defaults:{door_width_cm:parseFloat($("agent-door").value)||null}});
 const summary=applyConstraints(c);
 $("understand-status").textContent="Your AI understood: "+summary+(c.no_match?". No matching piece, see alternatives below.":". The shop agents set the price from here.");
+flashUnderstood();
 if(c.no_match)showNoMatch(c,"Understood by your AI model: "+summary);
 else runAgentsFlow("Understood by your AI model: "+summary+". Prices are set by the shop agents.")}
-catch(err){const c=AtelierBYOK.parseLocally(text,products);const summary=applyConstraints(c);
+catch(err){const c=AtelierBYOK.parseLocally(text,products,{door_width_cm:parseFloat($("agent-door").value)||null});const summary=applyConstraints(c);
 $("understand-status").textContent="Your AI could not be reached ("+err.message+"), so we read it the simple way instead: "+summary+".";
+flashUnderstood();
 if(c.no_match)showNoMatch(c,"Understood from your words: "+summary);
 else runAgentsFlow("Understood from your words: "+summary+".")}
 finally{$("understand").disabled=false;$("understand").textContent="Understand my request"}}
@@ -720,7 +765,7 @@ function renderSiteActions(){const el=$("site-actions");if(!el||typeof AtelierAc
 el.innerHTML=AtelierActions.CATALOG.map(a=>`<li><strong>${a.name} <span class="effect-badge ${a.effect}">${a.effect==="read"?"Read":"Write"}</span></strong><span>${a.purpose}.${a.requires_confirmation?" Needs your confirmation.":""}</span></li>`).join("")}
 function currentRequest(){const sel=$("agent-product"),p=products.find(x=>x.id===sel.value);
 return{product_id:sel.value,product_name:p?p.name:sel.value,
-budget_eur:parseFloat($("agent-budget").value)||0,
+budget_eur:parseFloat($("agent-budget").value)||null,
 min_budget_eur:activeMinimum?activeMinimum.amount:null,
 min_exclusive:activeMinimum?activeMinimum.exclusive:false,
 postcode:$("agent-postcode").value,

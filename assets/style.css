@@ -369,3 +369,13 @@ body.checkout-open .cart-bar,body.checkout-open .compare-bar{display:none!import
 /* Cart bar: one clean pill, no double-pill look */
 .cart-bar{background:#fffdf9;color:var(--ink);border:1px solid var(--line);padding:8px 8px 8px 20px;gap:14px;box-shadow:0 16px 40px rgba(58,38,22,.22)}
 .cart-bar .primary{padding:11px 20px}
+
+/* No-offer / no-match: impossible to miss */
+.no-offer-card{border:3px solid #b45309;background:#fff7e6;box-shadow:0 18px 45px rgba(180,83,9,.25)}
+.no-offer-card h3{color:#92400e}
+.no-offer-card h3:focus{outline:3px solid #b45309;outline-offset:4px;border-radius:8px}
+.no-offer-detail{font-size:17px;font-weight:650;color:#7c2d12;background:#ffedd5;border:1px solid #fdba74;border-radius:16px;padding:16px 18px}
+.flash-highlight{outline:3px solid #b45309;outline-offset:3px;background:#ffedd5!important;border-radius:12px;transition:background .3s,outline-color .3s}
+#understand-status.flash-highlight{padding:10px 14px;font-weight:700;color:#7c2d12}
+.trace li.understood-note{border-color:#d9b45b}
+@media(prefers-reduced-motion:reduce){.flash-highlight{transition:none}}

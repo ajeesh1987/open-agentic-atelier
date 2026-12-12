@@ -142,7 +142,7 @@
       agent_id: identity.agent_id, agent_name: identity.agent_name,
       operator: identity.operator, purpose: identity.purpose,
       budget_limit_eur: mandate.budget_limit_eur, expires_at: mandate.expires_at,
-      request: { product_id: request.product_id, budget_eur: Number(request.budget_eur),
+      request: { product_id: request.product_id, budget_eur: request.budget_eur==null?null:Number(request.budget_eur),
         postcode: String(request.postcode || ""), door_width_cm: Number(request.door_width_cm) },
       timestamp: new Date().toISOString()
     });

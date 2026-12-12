@@ -10,7 +10,10 @@
   function runAgents(request, products) {
     var trace = [];
     function step(agent, label, message) { trace.push({ agent: agent, label: label, message: message }); }
+    /* Blank / absent budget means no upper cap. A cap applies only
+       when the user stated one; a minimum never invents a cap. */
     var budget = Number(request.budget_eur);
+    if (!(budget > 0)) budget = null;
     var minBudget = Number(request.min_budget_eur) || null;
     var minExclusive = request.min_exclusive === true;
     function meetsMinimum(total) {
@@ -22,7 +25,8 @@
 
     step("front_man", "Shopper Agent",
       "Request received: " + request.product_name + ", " +
-      (minBudget ? "minimum " + minText + ", budget cap " + eur(budget) : "budget " + eur(budget)) +
+      (minBudget ? "minimum " + minText + (budget ? ", budget cap " + eur(budget) : ", no upper cap")
+        : budget ? "budget cap " + eur(budget) : "no upper cap") +
       ", postcode " + postcode + ", door " + door + " cm, delivered and assembled.");
 
     var product = (products || []).find(function (p) { return p.id === request.product_id; }) ||
@@ -48,7 +52,6 @@
     if (!(product.stock > 0)) problems.push("out of stock");
     if (!fits) problems.push("door too narrow");
     if (!postcode) problems.push("postcode missing");
-    if (!(budget > 0)) problems.push("budget missing");
     step("trust_agent", "Trust Agent", problems.length
       ? "Check failed: " + problems.join(", ") + ". No offer shown."
       : "Checked price, stock, door fit and delivery slot. Everything matches.");
@@ -71,25 +74,25 @@
         " minimum, so this is not a deal. Choose a piece that clears the minimum or adjust the request.");
       return { trace: trace, offer: makeOffer(product.price_eur, firstTotal, false), status: "below-minimum" };
     }
-    if (firstTotal <= budget) {
+    if (!budget || firstTotal <= budget) {
       step("arbiter_agent", "Arbiter Agent",
         "First total " + eur(firstTotal) + " is " +
-        (minBudget ? minText + " and within your " + eur(budget) + " budget cap" :
-          "within your " + eur(budget) + " budget") + ". Deal.");
+        (minBudget ? minText + (budget ? " and within your " + eur(budget) + " budget cap" : ", and no upper cap was stated")
+          : budget ? "within your " + eur(budget) + " budget cap" : "presented with no upper cap stated") + ". Deal.");
       offer = { product_id: product.id, product_name: product.name, list_price_eur: product.price_eur,
         product_price_eur: product.price_eur, delivery_eur: DELIVERY_EUR, assembly_eur: ASSEMBLY_EUR,
         total_eur: firstTotal, budget_eur: budget, min_budget_eur: minBudget, min_exclusive: minExclusive, postcode: postcode, door_width_cm: door,
         lead_time_days: product.lead_time_days, countered: false };
       return { trace: trace, offer: offer, status: "deal" };
     }
-    if (budget >= floorTotal && minBudget && !meetsMinimum(floorTotal)) {
+    if (budget && budget >= floorTotal && minBudget && !meetsMinimum(floorTotal)) {
       step("arbiter_agent", "Arbiter Agent",
         "First total " + eur(firstTotal) + " clears your " + minText + " minimum, but the maker counter " +
         eur(floorTotal) + " would drop below it. No deal at a " + eur(budget) +
         " budget cap; raise the cap to " + eur(firstTotal) + " to keep the total above your minimum.");
       return { trace: trace, offer: makeOffer(floorPrice, floorTotal, true), status: "below-minimum" };
     }
-    if (budget >= floorTotal) {
+    if (budget && budget >= floorTotal) {
       step("arbiter_agent", "Arbiter Agent",
         "First total " + eur(firstTotal) + " is over your " + eur(budget) +
         " budget. One counter from the maker brings it to " + eur(floorTotal) +
@@ -114,7 +117,7 @@
   function estimateTotal(product, budget) {
     var first = round2(product.price_eur + DELIVERY_EUR + ASSEMBLY_EUR);
     var floor = round2(product.price_eur * (1 - MAX_DISCOUNT_PERCENT / 100) + DELIVERY_EUR + ASSEMBLY_EUR);
-    if (first <= budget) return first;
+    if (!budget || first <= budget) return first;
     return floor;
   }
   function alternativesFor(reason, offer, products) {
@@ -134,7 +137,7 @@
       var type = current.name.split(" ")[1] || "";
       pool = pool.filter(function (x) {
         return (x.material !== current.material || x.name.indexOf(type) === -1) &&
-          estimateTotal(x, offer.budget_eur) <= offer.budget_eur;
+          (!offer.budget_eur || estimateTotal(x, offer.budget_eur) <= offer.budget_eur);
       }).sort(function (a, b) {
         var am = a.material !== current.material ? 0 : 1, bm = b.material !== current.material ? 0 : 1;
         return am - bm || b.price_eur - a.price_eur;

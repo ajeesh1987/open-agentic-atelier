@@ -30,15 +30,22 @@
     if (type === "shelving") return name.indexOf("shelving") !== -1 || name.indexOf("bookshelf") !== -1;
     return name.indexOf(type) !== -1;
   }
-  function alt(p) {
+  function alt(p, doorWidthCm) {
+    var blocked = !!(doorWidthCm && p.door_width_needed_cm > doorWidthCm);
     return { product_id: p.id, product_name: p.name, material: p.material,
-      total_eur: listTotal(p), door_width_needed_cm: p.door_width_needed_cm };
+      total_eur: listTotal(p), door_width_needed_cm: p.door_width_needed_cm,
+      door_blocked: blocked,
+      reason: blocked ? "needs a " + p.door_width_needed_cm + " cm door, yours is " + doorWidthCm + " cm" : null };
   }
 
   /* Selection owns the minimum. A piece is only eligible for an
      "over X" request if its delivered and assembled total can meet X.
-     The budget cap is then set to that piece's list total, so the maker
-     counter (which could drop the total back under X) is not triggered.
+     "Over X" is a minimum only: no upper cap is invented. A cap applies
+     only when the user states one ("under Y" / "up to Y").
+     Door fit is a hard filter when a door width is known (stated in the
+     request or taken from the form): a piece that cannot get through
+     the door is never selected, only shown as an alternative with the
+     door reason, and the next fitting piece above the minimum wins.
      If nothing in the requested category meets X, this returns a clear
      no-match with the closest pieces below and broader options above,
      instead of presenting an under-minimum piece as a deal. */
@@ -50,7 +57,7 @@
     });
     var fitting = opts.doorWidthCm
       ? base.filter(function (p) { return p.door_width_needed_cm <= opts.doorWidthCm; }) : base;
-    var pool = fitting.length ? fitting : base;
+    var pool = fitting;
     if (opts.widthCm) {
       var exact = pool.filter(function (p) { return p.width_cm === opts.widthCm; });
       if (exact.length) pool = exact;
@@ -66,30 +73,47 @@
           meetsMinimum(finalTotal, opts.minBudget, opts.minExclusive);
       }).sort(function (a, b) { return listTotal(a) - listTotal(b); });
       if (eligible.length) return { product: eligible[0], noMatch: false };
+      var doorBlockedAbove = opts.doorWidthCm ? base.filter(function (p) {
+          return p.door_width_needed_cm > opts.doorWidthCm &&
+            meetsMinimum(listTotal(p), opts.minBudget, opts.minExclusive);
+        }).sort(function (a, b) { return listTotal(a) - listTotal(b); }) : [];
       var closestBelow = base.slice()
-        .sort(function (a, b) { return listTotal(b) - listTotal(a); })
-        .filter(function (p) { return !meetsMinimum(listTotal(p), opts.minBudget, opts.minExclusive); })
-        .slice(0, 3).map(alt);
+        .sort(function (a, b) {
+          var af = !opts.doorWidthCm || a.door_width_needed_cm <= opts.doorWidthCm ? 0 : 1;
+          var bf = !opts.doorWidthCm || b.door_width_needed_cm <= opts.doorWidthCm ? 0 : 1;
+          return af - bf || listTotal(b) - listTotal(a);
+        })
+        .filter(function (p) { return !meetsMinimum(listTotal(p), opts.minBudget, opts.minExclusive); });
+      var closest = doorBlockedAbove.concat(closestBelow).slice(0, 3)
+        .map(function (p) { return alt(p, opts.doorWidthCm); });
       var broader = (products || []).filter(function (p) {
         return p.stock > 0 && excluded.indexOf(p.material) === -1 &&
           (!opts.material || p.material === opts.material) &&
           (!opts.doorWidthCm || p.door_width_needed_cm <= opts.doorWidthCm) &&
           meetsMinimum(listTotal(p), opts.minBudget, opts.minExclusive) &&
           base.indexOf(p) === -1;
-      }).sort(function (a, b) { return listTotal(a) - listTotal(b); }).slice(0, 3).map(alt);
-      return { product: null, noMatch: true, alternatives: closestBelow, broaderAlternatives: broader };
+      }).sort(function (a, b) { return listTotal(a) - listTotal(b); }).slice(0, 3)
+        .map(function (p) { return alt(p, opts.doorWidthCm); });
+      return { product: null, noMatch: true, alternatives: closest, broaderAlternatives: broader };
     }
     if (opts.budget) {
       var within = pool.filter(function (p) { return floorTotal(p) <= opts.budget; })
         .sort(function (a, b) { return a.price_eur - b.price_eur; });
       if (within.length) return { product: within[0], noMatch: false };
       return { product: null, noMatch: true,
-        alternatives: base.slice().sort(function (a, b) { return listTotal(a) - listTotal(b); }).slice(0, 3).map(alt),
+        alternatives: base.slice().sort(function (a, b) {
+          var af = !opts.doorWidthCm || a.door_width_needed_cm <= opts.doorWidthCm ? 0 : 1;
+          var bf = !opts.doorWidthCm || b.door_width_needed_cm <= opts.doorWidthCm ? 0 : 1;
+          return af - bf || listTotal(a) - listTotal(b);
+        }).slice(0, 3).map(function (p) { return alt(p, opts.doorWidthCm); }),
         broaderAlternatives: [] };
     }
     var sorted = pool.slice().sort(function (a, b) { return a.price_eur - b.price_eur; });
-    return { product: sorted.length ? sorted[0] : null, noMatch: !sorted.length,
-      alternatives: [], broaderAlternatives: [] };
+    if (sorted.length) return { product: sorted[0], noMatch: false, alternatives: [], broaderAlternatives: [] };
+    return { product: null, noMatch: true,
+      alternatives: base.slice().sort(function (a, b) { return listTotal(a) - listTotal(b); })
+        .slice(0, 3).map(function (p) { return alt(p, opts.doorWidthCm); }),
+      broaderAlternatives: [] };
   }
 
   function negatedMaterials(t) {
@@ -104,7 +128,7 @@
   /* Simple keyword fallback. Used with no key, and if a model call fails.
      Negation and comparators are honoured: "non oak" excludes oak, and
      "over 450" is a minimum, never silently inverted into a maximum. */
-  function parseLocally(text, products) {
+  function parseLocally(text, products, defaults) {
     var t = " " + String(text || "").toLowerCase().replace(/,/g, " ") + " ";
     var excluded = negatedMaterials(t);
     var material = MATERIALS.find(function (m) {
@@ -124,7 +148,7 @@
     var widthMatch = type ? t.match(new RegExp(type.replace(" ", "\\s+") + "\\s*(\d{2,3})\\b")) : null;
     var notes = [];
     excluded.forEach(function (m) { notes.push("Excluded " + m + " as requested."); });
-    if (minBudget && !budget) notes.push((minExclusive ? "Over" : "At least") + " \u20ac" + minBudget + " treated as a minimum total, not a maximum.");
+    if (minBudget && !budget) notes.push((minExclusive ? "Over" : "At least") + " \u20ac" + minBudget + " treated as a minimum total, not a maximum. No upper cap stated.");
     if (budget) notes.push("Budget cap \u20ac" + budget + ".");
     return clean({
       product_id: null, width_cm: widthMatch ? Number(widthMatch[1]) : null,
@@ -133,12 +157,13 @@
       postcode: postcodeMatch ? postcodeMatch[1] : null,
       door_width_cm: doorMatch ? Number(doorMatch[1]) : null,
       notes: notes
-    }, products);
+    }, products, defaults);
   }
 
   /* Allowlist only. Anything a model says about price, discount, stock,
      delivery or totals is dropped here, before the agents ever see it. */
-  function clean(raw, products) {
+  function clean(raw, products, defaults) {
+    defaults = defaults || {};
     raw = raw || {};
     function num(v, min, max) {
       var n = Number(v);
@@ -157,7 +182,7 @@
       .filter(function (n) { return typeof n === "string" && n.length < 200; }).slice(0, 4);
     if (material && excluded.indexOf(material) !== -1) material = null;
     var minExclusive = raw.min_exclusive === true;
-    var doorWidthCm = num(raw.door_width_cm, 30, 300);
+    var doorWidthCm = num(raw.door_width_cm, 30, 300) || num(defaults.door_width_cm, 30, 300);
     var suggested = (products || []).find(function (p) { return p.id === raw.product_id; }) || null;
     if (suggested && excluded.indexOf(suggested.material) !== -1) {
       notes.push("Ignored a suggested " + suggested.material + " piece because you excluded " + suggested.material + ".");
@@ -166,28 +191,33 @@
     /* A suggested piece never overrides the stated constraints. With a
        minimum, always re-pick the closest piece that can meet it. */
     var selection = { product: null, noMatch: false, alternatives: [], broaderAlternatives: [] };
-    if (minBudget || material || type || excluded.length || budget) {
+    var suggestedBlocked = !!(suggested && doorWidthCm && suggested.door_width_needed_cm > doorWidthCm);
+    if (minBudget || material || type || excluded.length || budget || suggestedBlocked) {
       selection = selectProduct(products, {
-        material: material, type: type, widthCm: num(raw.width_cm, 30, 400),
+        material: material || (suggestedBlocked && !type && !minBudget && !budget && !excluded.length ? suggested.material : null),
+        type: type, widthCm: num(raw.width_cm, 30, 400),
         budget: budget, minBudget: minBudget, minExclusive: minExclusive,
         excluded: excluded, doorWidthCm: doorWidthCm
       });
     }
     var product = selection.product;
-    if (!product && suggested && !minBudget && !selection.noMatch &&
+    if (suggestedBlocked && product && product.id !== suggested.id) {
+      notes.push(suggested.name + " needs a " + suggested.door_width_needed_cm +
+        " cm door, so it cannot fit your " + doorWidthCm + " cm door.");
+    }
+    if (!product && suggested && !suggestedBlocked && !minBudget && !selection.noMatch &&
         (!material || suggested.material === material) && matchesType(suggested, type)) {
       product = suggested;
     }
     if (minBudget && product && !budget) {
-      /* Separate the two numbers: minimum is the floor the total must
-         clear, budget cap is what the form allows. Setting the cap to
-         the selected piece's list total lets the agents present that
-         total without a maker counter dropping it under the minimum. */
-      budget = Math.ceil(listTotal(product));
-      notes.push("Closest match above your minimum: " + product.name + " at \u20ac" +
-        listTotal(product).toFixed(2) + " delivered and assembled. Budget cap set to \u20ac" +
-        budget + " so the agents can present it; your minimum stays " +
-        (minExclusive ? "over" : "at least") + " \u20ac" + minBudget + ".");
+      /* Minimum only: budget stays null (no upper cap). The arbiter
+         checks the total clears the minimum and, only if a cap was
+         stated, that it also sits under that cap. */
+      notes.push("Closest match above your minimum" +
+        (doorWidthCm ? " that fits your " + doorWidthCm + " cm door" : "") + ": " +
+        product.name + " at \u20ac" + listTotal(product).toFixed(2) +
+        " delivered and assembled. Minimum " + (minExclusive ? "over" : "at least") +
+        " \u20ac" + minBudget + ", no upper cap stated.");
     } else if (minBudget && product && budget) {
       notes.push("Minimum " + (minExclusive ? "over" : "at least") + " \u20ac" + minBudget +
         ", budget cap \u20ac" + budget + ".");
@@ -196,7 +226,9 @@
       var what = (excluded.length ? "non-" + excluded.join("/") + " " : "") +
         (material ? material + " " : "") + (type || "piece");
       notes.push("No " + what + " comes to " + (minExclusive ? "over" : "at least") +
-        " \u20ac" + minBudget + " delivered and assembled, so there is no honest deal to show. " +
+        " \u20ac" + minBudget + " delivered and assembled" +
+        (doorWidthCm ? " and fits your " + doorWidthCm + " cm door" : "") +
+        ", so there is no honest deal to show. " +
         "Pick a closest alternative below or adjust the request.");
       budget = budget || null;
     }
@@ -300,12 +332,12 @@
       content = data && data.choices && data.choices[0] && data.choices[0].message &&
         data.choices[0].message.content;
     }
-    var result = clean(extractJson(content), opts.products);
+    var result = clean(extractJson(content), opts.products, opts.defaults);
     if (resolved.warning) result.notes = [resolved.warning].concat(result.notes || []).slice(0, 4);
     return result;
   }
 
-  var api = { PROVIDERS: PROVIDERS, parseLocally: parseLocally, clean: clean,
+  var api = { PROVIDERS: PROVIDERS, parseLocally: parseLocally, clean: clean, selectProduct: selectProduct,
     promptFor: promptFor, extractJson: extractJson, callModel: callModel,
     resolveProvider: resolveProvider };
   global.AtelierBYOK = api;
