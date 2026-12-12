@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hearth Store — Atelier</title><meta name="description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><link rel="stylesheet" href="assets/style.css?v=20261212-16"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Hearth Store — Atelier"><meta property="og:description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><meta property="og:url" content="https://ajeesh1987.github.io/open-agentic-atelier/shop.html"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hearth Store — Atelier"><meta name="twitter:description" content="Solid-wood furniture agents can shop, with your approval before anything is reserved."><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html" aria-current="page" class="active">Shop</a><a href="orders.html">Orders</a><a href="tools.html">Tools</a><a href="validator.html">Validator</a></div></nav>
+<title>Hearth Store — Atelier</title><meta name="description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><link rel="stylesheet" href="assets/style.css?v=20261212-17"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Hearth Store — Atelier"><meta property="og:description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><meta property="og:url" content="https://ajeesh1987.github.io/open-agentic-atelier/shop.html"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hearth Store — Atelier"><meta name="twitter:description" content="Solid-wood furniture agents can shop, with your approval before anything is reserved."><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html" aria-current="page" class="active">Shop</a><a href="orders.html">Orders</a><a href="tools.html">Tools</a><a href="validator.html">Validator</a></div></nav>
 <header class="hero"><div class="eyebrow">Hearth Store · Solid wood, made to last</div>
 <h1>Furniture that feels <em>calm</em> at home.</h1>
 <p class="lede">Twelve pieces in oak, walnut and pine. Clear prices, honest lead times, and a door-fit check before you fall in love with something that will not fit.</p></header>
@@ -17,7 +17,7 @@
 <p class="note" id="understand-status" aria-live="polite"></p>
 <details class="byok">
 <summary>Use your own AI key (optional)</summary>
-<p class="note">With your own key, your AI model reads your words above and turns them into a piece, budget, postcode and door width. The shop agents still set every price. Your key stays in this browser tab, is sent only to the provider you choose, and is never saved on our side. Without a key, everything below still works.</p>
+<p class="note">Your model reads your words into constraints. Shop agents still set every price. Key stays in this tab, sent only to your provider. No key? Everything still works.</p>
 <div class="byok-form">
 <label>Provider<select id="byok-provider">
 <option value="openai">OpenAI</option>
@@ -28,17 +28,16 @@
 <option value="custom">Custom (OpenAI-compatible)</option>
 </select></label>
 <label>Model<input id="byok-model" type="text" value="gpt-4o-mini" autocomplete="off" list="byok-model-list"><datalist id="byok-model-list"></datalist></label>
-<label id="byok-endpoint-wrap" style="flex:1 1 340px">Endpoint<input id="byok-endpoint" type="url" value="https://api.openai.com/v1/chat/completions" placeholder="https://your-provider.example/v1/chat/completions" autocomplete="off" style="width:100%"></label>
+<label class="byok-endpoint-field" id="byok-endpoint-wrap">Endpoint<input id="byok-endpoint" type="url" value="https://api.openai.com/v1/chat/completions" placeholder="https://your-provider.example/v1/chat/completions" autocomplete="off"></label>
 <label>Your API key<input id="byok-key" type="password" placeholder="Paste your key" autocomplete="off"></label>
-<button class="ghost" id="byok-load-models" type="button" hidden>Load models</button>
-<button class="ghost" id="byok-clear" type="button">Clear key</button>
+<div class="byok-actions"><button class="ghost" id="byok-load-models" type="button" hidden>Load models</button><button class="ghost" id="byok-clear" type="button">Clear key</button></div>
 </div>
 <p class="note" id="byok-help"></p>
 <p class="note" id="byok-status" aria-live="polite"></p>
 </details>
 <div class="agent-form">
 <label>Piece<select id="agent-product"></select></label>
-<label>Budget cap € (blank = no cap)<input id="agent-budget" type="number" min="0" value="450" placeholder="No cap"></label>
+<label>Budget cap €<input id="agent-budget" type="number" min="0" value="450" placeholder="No cap"><span class="field-hint">Blank = no cap</span></label>
 <label class="country-field">Country<span class="country-chip" id="agent-country" aria-label="Country: Germany">Germany</span></label>
 <label>Postcode (Germany)<input id="agent-postcode" type="text" value="10115" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" title="German postcode: 5 digits, for example 10115" aria-describedby="postcode-error"><span id="postcode-error" class="field-error" role="alert"></span></label>
 <label>Door width cm<input id="agent-door" type="number" min="0" value="78"></label>
@@ -116,7 +115,7 @@
 <div id="cart-bar" class="cart-bar" hidden><span id="cart-bar-text"></span><button class="primary" type="button" onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">View cart</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script src="runtime.js?v=20261212-16"></script>
-<script src="byok.js?v=20261212-17"></script>
+<script src="byok.js?v=20261212-18"></script>
 <script src="webmcp.js?v=20261212-10"></script>
 <script src="peer.js?v=20261212-14"></script>
 <script src="identity.js?v=20261212-14"></script>
@@ -740,10 +739,10 @@ $("byok-endpoint").value=prov.endpoint||"";
 const model=$("byok-model").value.trim();
 if(forceDefaults||!model||(knownModels.includes(model)&&model!==prov.defaultModel))
 $("byok-model").value=prov.defaultModel||"";
-const next="Paste your key, then click \u201cUnderstand my request\u201d above. Endpoint and model fill in for the provider you choose; edit them only if your provider gave you different ones. ";
+const next="Paste key, then click \u201cUnderstand my request\u201d above. ";
 $("byok-help").innerHTML=next+((v==="otari"||v==="otari_eu")
-?"Mozilla Otari is an OpenAI-compatible LLM gateway. Get a key at <a href=\"https://otari.ai\" target=\"_blank\" rel=\"noopener\">otari.ai</a>, openai:gpt-4o-mini is only an example and works only if the openai provider is configured in your Otari organisation \u2014 click Load models to see models your org can actually use. Choose Mozilla Otari (EU) if your key starts with otk_v1_eu_. Your key stays in this tab and is sent only to Otari."
-:v==="custom"?"For a custom provider, enter its https OpenAI-compatible endpoint and model name. Your key stays in this tab and is sent only to that endpoint."
+?"Otari: click Load models and pick a chat model your org can use (openai:gpt-4o-mini needs OpenAI configured). EU keys (otk_v1_eu_) need Mozilla Otari (EU). Get a key at <a href=\"https://otari.ai\" target=\"_blank\" rel=\"noopener\">otari.ai</a>."
+:v==="custom"?"Enter the https OpenAI-compatible endpoint and model name."
 :"Your key stays in this browser tab and is sent only to the provider you choose.")}
 function saveBYOK(){try{
 sessionStorage.setItem("atelier_byok_provider",$("byok-provider").value);
@@ -812,10 +811,11 @@ $("peer-review").addEventListener("click",()=>{
 let parsed;try{parsed=AtelierPeer.parsePeerUrl($("peer-url").value)}
 catch(e){$("peer-consent").innerHTML=`<p class="offer-msg">${e.message}</p>`;return}
 $("peer-trace").innerHTML="";$("peer-result").innerHTML="";
-$("peer-consent").innerHTML=`<div class="consent-card"><h3>Contact ${parsed.origin}?</h3>
+$("peer-consent").innerHTML=`<div class="consent-card"><h3 id="peer-consent-heading" tabindex="-1">Contact ${parsed.origin}?</h3>
 <p class="note">Purpose: load its '${parsed.networkName}' agent network and run it here in your browser, using the piece, budget, postcode and door width from the form above. Your AI key and private details are not sent. Nothing is booked without your approval.</p>
 <div class="offer-actions"><button class="primary" id="peer-approve" type="button">Approve contact</button>
 <button class="ghost" id="peer-cancel" type="button">Cancel</button></div></div>`;
+requestAnimationFrame(()=>{const h=$("peer-consent-heading");if(h){h.scrollIntoView({behavior:"smooth",block:"center"});h.focus({preventScroll:true})}});
 $("peer-cancel").addEventListener("click",()=>{$("peer-consent").innerHTML=
 `<p class="offer-msg">Cancelled. The other site was not contacted.</p>`});
 $("peer-approve").addEventListener("click",async()=>{

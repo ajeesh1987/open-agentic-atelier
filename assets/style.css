@@ -400,3 +400,44 @@ pre.preview{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;ov
 .trace-check{flex:none}
 .negotiation-badge,.counter-badge{display:inline-flex;align-items:center;flex:none;white-space:nowrap;font-size:10px;font-weight:900;line-height:1.3;padding:2px 7px;letter-spacing:.04em}
 @media(max-width:760px){.trace li{grid-template-columns:1fr}.trace li>strong{flex-wrap:wrap}}
+
+/* Judge parser/layout pass: clean BYOK grid, unclipped labels, no sticky occlusion */
+html{scroll-padding-top:24px;scroll-padding-bottom:150px}
+section,.card,.offer-card,.agents-section,.agent-panel,.cart,.checkout,.consent-card{scroll-margin-top:24px;scroll-margin-bottom:150px}
+input,select,button,summary{scroll-margin-bottom:150px}
+.filters{position:static}
+.byok{padding:18px 22px}
+.byok .note{max-width:900px}
+.byok-form{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;align-items:end;margin-top:16px}
+.byok-form label{display:grid;grid-template-rows:18px 48px;gap:7px;align-content:start;min-width:0}
+.byok-form input,.byok-form select{width:100%;min-width:0;height:48px}
+.byok-endpoint-field{grid-column:1/-1}
+.byok-actions{display:flex;gap:12px;align-items:center;height:48px}
+.byok-actions .ghost{height:48px;white-space:nowrap}
+#byok-help{margin:14px 0 0;font-size:14px}
+#byok-status{margin:8px 0 0;font-size:14px}
+.agent-form{grid-template-columns:1.55fr .8fr .7fr 1fr .8fr auto;align-items:start}
+.agent-form label{grid-template-rows:18px 48px auto}
+.agent-form label,.byok-form label{line-height:1.25;white-space:nowrap}
+.field-hint{font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--muted);min-height:18px}
+.toast{bottom:168px}
+.consent-card h3:focus{outline:3px solid var(--accent);outline-offset:4px;border-radius:8px}
+@media(max-width:900px){
+ .agent-form{grid-template-columns:1fr 1fr}
+ .agent-form .primary{grid-column:1/-1;margin-top:0}
+}
+@media(max-width:640px){
+ .byok{padding:16px}
+ .byok-form{grid-template-columns:1fr;gap:14px}
+ .byok-endpoint-field{grid-column:auto}
+ .byok-actions{height:auto}
+ .byok-actions .ghost{flex:1}
+ .agent-form{grid-template-columns:1fr 1fr;gap:14px 12px}
+ .agent-form label:first-child{grid-column:1/-1}
+ .agent-form label{white-space:normal}
+ .toast{bottom:150px}
+}
+@media(max-width:400px){
+ .agent-form{grid-template-columns:1fr}
+ .agent-form label:first-child{grid-column:auto}
+}

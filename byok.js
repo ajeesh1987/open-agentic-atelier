@@ -125,6 +125,25 @@
     return out;
   }
 
+  /* Door width is safety-critical: honour every common phrasing and
+     never silently fall back to a default when the user stated one. */
+  function parseDoorWidth(text) {
+    var t = " " + String(text || "").toLowerCase().replace(/,/g, " ") + " ";
+    var patterns = [
+      /\bdoor(?:way| opening| width)?\s*(?:is|measures|of|:|=)?\s*(\d{2,3})\s*(?:cm|centimetres?|centimeters?)\b/,
+      /\b(\d{2,3})\s*(?:cm|centimetres?|centimeters?)\s+(?:wide\s+)?(?:door|doorway|opening|entrance)\b/,
+      /\bfits?\s+through\s+(?:a\s+|my\s+|the\s+)?(\d{2,3})\s*(?:cm|centimetres?|centimeters?)\b/,
+      /\bthrough\s+(?:a\s+|my\s+|the\s+)?(\d{2,3})\s*(?:cm|centimetres?|centimeters?)\s+(?:door|doorway|opening)\b/,
+      /\b(?:doorway|opening|entrance)\s*(?:is|measures|of|:|=)?\s*(\d{2,3})\s*(?:cm|centimetres?|centimeters?)\b/,
+      /\bdoor\s+width\s*(?:is|of|:|=)?\s*(\d{2,3})\b/
+    ];
+    for (var i = 0; i < patterns.length; i++) {
+      var m = t.match(patterns[i]);
+      if (m) { var n = Number(m[1]); if (n >= 30 && n <= 300) return n; }
+    }
+    return null;
+  }
+
   /* Simple keyword fallback. Used with no key, and if a model call fails.
      Negation and comparators are honoured: "non oak" excludes oak, and
      "over 450" is a minimum, never silently inverted into a maximum. */
@@ -144,7 +163,7 @@
     var minExclusive = !!(minMatch && /^(?:over|above|more than)/.test(minMatch[0].trim()));
     var budget = maxMatch ? Number(maxMatch[1]) : (plainMatch ? Number(plainMatch[1]) : null);
     var postcodeMatch = t.match(/\b(\d{5})\b/);
-    var doorMatch = t.match(/(\d{2,3})\s*cm\s*door/) || t.match(/door(?: width)?\s*(?:of\s*)?(\d{2,3})\s*cm/);
+    var doorWidth = parseDoorWidth(text);
     var widthMatch = type ? t.match(new RegExp(type.replace(" ", "\\s+") + "\\s*(\d{2,3})\\b")) : null;
     var notes = [];
     excluded.forEach(function (m) { notes.push("Excluded " + m + " as requested."); });
@@ -155,7 +174,7 @@
       material: material, excluded_materials: excluded, product_type: type,
       budget_eur: budget, min_budget_eur: minBudget, min_exclusive: minExclusive,
       postcode: postcodeMatch ? postcodeMatch[1] : null,
-      door_width_cm: doorMatch ? Number(doorMatch[1]) : null,
+      door_width_cm: doorWidth,
       notes: notes
     }, products, defaults);
   }
@@ -256,6 +275,7 @@
       "product_id, material, excluded_materials, product_type, width_cm, budget_eur, min_budget_eur, min_exclusive, postcode, door_width_cm. " +
       "Honour negation: non/not/no/without oak means excluded_materials includes oak and material is not oak. " +
       "Under/below/up to X is budget_eur X; over/above/more than X is min_budget_eur X with min_exclusive true, at least X is min_budget_eur X with min_exclusive false, never budget_eur. " +
+      "Door phrasings like 'my door is 72 cm wide', '72 cm wide door', 'doorway 72 cm' and 'fits through 72 cm' all mean door_width_cm 72; never default it. " +
       "Use null for anything not stated. Never include prices, discounts, stock, delivery or totals; " +
       "the shop sets those. Catalog: " + catalog + ". Request: " + String(text || "");
   }
@@ -373,14 +393,17 @@
       content = data && data.choices && data.choices[0] && data.choices[0].message &&
         data.choices[0].message.content;
     }
-    var result = clean(extractJson(content), opts.products, opts.defaults);
+    var raw = extractJson(content);
+    var statedDoor = parseDoorWidth(opts.text);
+    if (statedDoor) raw.door_width_cm = statedDoor;
+    var result = clean(raw, opts.products, opts.defaults);
     if (resolved.warning) result.notes = [resolved.warning].concat(result.notes || []).slice(0, 4);
     return result;
   }
 
   var api = { PROVIDERS: PROVIDERS, parseLocally: parseLocally, clean: clean, selectProduct: selectProduct,
     promptFor: promptFor, extractJson: extractJson, callModel: callModel, listModels: listModels,
-    providerError: providerError,
+    providerError: providerError, parseDoorWidth: parseDoorWidth,
     resolveProvider: resolveProvider };
   global.AtelierBYOK = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
