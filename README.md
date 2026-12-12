@@ -170,18 +170,41 @@ Mozilla Otari support is built in as a BYOK provider preset. Otari is
 Mozilla's open-source, OpenAI-compatible LLM gateway. To use it, create
 an account and API key at https://otari.ai, open "Use your own AI key"
 on the shop page, choose **Mozilla Otari** (or **Mozilla Otari (EU)**
-if your key starts with `otk_v1_eu_`), keep or edit the model (default
-`openai:gpt-4o-mini`, in `provider:model` format), paste your key, then
-describe your request. The key stays in the browser tab, is sent only
-to Otari (`api.otari.ai`, or `eu.api.otari.ai` for EU keys) in the
-Authorization header, and is never sent to a peer site. An EU key
-pasted with the default preset is detected and switched to the EU
-endpoint, and 401/421 errors explain the region check before falling
-back to keyword parsing.
+if your key starts with `otk_v1_eu_`), paste your key, click
+**Load models**, pick a chat or instruct model your organisation can
+use, then describe your request and click "Understand my request". The
+endpoint fills automatically and stays editable. The key stays in the
+browser tab, is sent only to Otari (`api.otari.ai`, or
+`eu.api.otari.ai` for EU keys) in the Authorization header, and is
+never sent to a peer site. An EU key pasted with the default preset is
+detected and switched to the EU endpoint, and 401/421 errors explain
+the region check before falling back to keyword parsing.
 
-Honest status: Otari support is implemented and mock-tested, with a
-live account test still pending. No live Otari usage is claimed here.
-The core shop, negotiation and peer flows work without any key.
+Live tested on 2026-12-12 by Ajeesh with Mozilla Otari (EU) and model
+`mistralai/mistral-small-3`. The request "non oak desk over 450
+delivered to 10115" was understood by the AI model as Walnut Desk 140,
+minimum over 450 EUR, no upper cap, postcode 10115, door 78 cm. The
+deterministic shop agents then set the price: 529 EUR piece plus 29 EUR
+delivery plus 25 EUR assembly, total 583 EUR. The model understood the
+words only. It did not set the price.
+
+Feedback from that live test, and fixes made from it:
+
+- The endpoint field was initially hidden unless Custom was chosen, so
+  it did not appear to auto-fill. It is now always visible, editable
+  and filled when a provider is chosen.
+- An EU key used with the default provider returns 401. Region must
+  match the key, so EU keys need Mozilla Otari (EU).
+- The default example model `openai:gpt-4o-mini` returned 424
+  `provider_not_configured` because no credential was configured for
+  provider `openai` in the test organisation. A model name is only
+  usable if that provider is configured or enabled for the account.
+- A moderation model is not suitable for this chat understanding task.
+  Pick a chat or instruct model instead.
+- **Load models** helps because it lists models the key can actually
+  use, instead of guessing a provider and model name.
+
+The core shop, negotiation and peer flows still work without any key.
 
 ### WebMCP tools and registered site actions
 
