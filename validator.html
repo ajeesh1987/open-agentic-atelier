@@ -105,8 +105,9 @@ async function run() {
   // Links, spec shape
   check("links","links.json is version 1 with a networks map", links.version === 1 && links.networks && typeof links.networks === "object", "version " + links.version);
   const peerMap = (links.networks && links.networks.atelier) || {};
-  check("links","atelier peer map has the three businesses as peer URLs", ["hearth_store","oak_maker","carry_fit"].every(k => /^https:\/\//.test(peerMap[k]||"") && peerMap[k].endsWith("/atelier")), JSON.stringify(peerMap));
-  check("links","external peer slot is empty, not a fake peer", peerMap.external_peer === null || peerMap.external_peer === "", String(peerMap.external_peer));
+  check("links","atelier peer map has the three businesses as peer URLs", /^https:\/\//.test(peerMap.hearth_store||"") && peerMap.hearth_store.endsWith("/atelier") && /^https:\/\//.test(peerMap.carry_fit||"") && peerMap.carry_fit.endsWith("/atelier") && /^https:\/\//.test(peerMap.oak_maker||"") && peerMap.oak_maker.endsWith("/oak_maker"), JSON.stringify(peerMap));
+  check("links","external peer points at the separate Oak Maker site", peerMap.external_peer === peerMap.oak_maker && /\/oak_maker$/.test(peerMap.external_peer||""), String(peerMap.external_peer));
+  check("links","a real third-party challenge peer is listed", /^https:\/\//.test(peerMap.agentgate_peer||"") && peerMap.agentgate_peer.endsWith("/agent_gate_commerce"), String(peerMap.agentgate_peer));
 
   // Shop profiles
   for (const site of EXPECTED_SITES) {

@@ -3,9 +3,10 @@
   "networks": {
     "atelier": {
       "hearth_store": "https://ajeesh1987.github.io/open-agentic-atelier/atelier",
-      "oak_maker": "https://ajeesh1987.github.io/open-agentic-atelier/atelier",
+      "oak_maker": "https://ajeesh1987.github.io/oak-maker-agent/oak_maker",
       "carry_fit": "https://ajeesh1987.github.io/open-agentic-atelier/atelier",
-      "external_peer": null
+      "external_peer": "https://ajeesh1987.github.io/oak-maker-agent/oak_maker",
+      "agentgate_peer": "https://daohuutrong2404.github.io/agentgate-agentic-web/agent_gate_commerce"
     }
   }
 }

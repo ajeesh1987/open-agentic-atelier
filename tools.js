@@ -1,0 +1,128 @@
+/* Agentify your shop: a free community tool.
+   Generates Profile 0.3 shaped agent-manifest.json, network.json
+   and links.json for another merchant, and validates a peer URL.
+   Static only: generation and downloads happen in the browser. */
+(function (global) {
+  "use strict";
+  function slugify(text) {
+    var s = String(text || "my-shop").toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "").slice(0, 40);
+    return s || "my_shop";
+  }
+  function num(v, fallback) { var n = Number(v); return isFinite(n) && n >= 0 ? n : fallback; }
+  function buildBundle(input) {
+    input = input || {};
+    var shopName = String(input.shop_name || "My Shop").trim() || "My Shop";
+    var networkName = slugify(input.network_name || shopName);
+    var productType = String(input.product_type || "products").trim() || "products";
+    var delivery = num(input.delivery_eur, 29), assembly = num(input.assembly_eur, 25);
+    var lead = Math.round(num(input.lead_time_days, 7)) || 7;
+    var maxBudget = num(input.max_budget_eur, 1000) || 1000;
+    var siteUrl = String(input.site_url || "").trim().replace(/\/?$/, "/");
+    var manifest = {
+      profile: "open-agentic-web-mvp", profile_version: "0.3",
+      name: shopName,
+      description: shopName + " sells " + productType + " that agents can find, quote and buy from, with human approval.",
+      brand: { name: shopName, theme: { mode: "light", background: "#f6f1ea", accent: "#a85d3b" } },
+      networks: [{ name: networkName, front_man: "front_man",
+        hocon: networkName + ".network.json",
+        description: "Catalog, delivery and trust agents build one complete " + productType + " offer for human approval.",
+        runtime: "runtime.js", interface: "index.html" }],
+      front_man: "front_man", hocon: networkName + ".network.json", links: "links.json",
+      llm_router: {
+        default: { type: "deterministic", model: null, requires_key: false,
+          note: "Prices, stock and delivery are owned by the shop runtime, never by a model." },
+        byok: { optional: true, providers: ["openai", "openrouter", "gemini", "custom-openai-compatible"],
+          key_storage: "visitor browser tab only (sessionStorage at most)",
+          key_sent_to: "only the provider the visitor chooses, in its auth header",
+          key_never_sent_to: ["peer sites", "this site", "traces", "manifests"] }
+      },
+      peer_policy: { consent_before_third_party_contact: true, fail_closed: true,
+        private_context: "deny_by_default",
+        allowed_private_fields_with_consent: ["product_id", "budget_eur", "postcode", "door_width_cm"],
+        never_forward: ["byok_api_key", "api_key", "credentials", "session"],
+        execution_limits: { max_steps: 12, max_calls_per_agent: 3, timeout_seconds_per_call: 20 },
+        human_approval_required_for_writes: true },
+      requires_human_approval: true, currency: "EUR", version: "0.1.0"
+    };
+    function agent(name, desc, instructions, tools, props, required) {
+      return { name: name, function: { description: desc,
+        parameters: { type: "object", properties: props || {}, required: required || [] } },
+        instructions: instructions, tools: tools || [] };
+    }
+    var network = {
+      metadata: { name: networkName, profile_version: "0.3", front_man: "front_man",
+        description: shopName + " agent network for " + productType + ".",
+        external_networks: ["external_peer"],
+        offer_rules: { delivery_eur: delivery, assembly_eur: assembly,
+          lead_time_days: lead, max_budget_eur: maxBudget } },
+      tools: [
+        agent("front_man", "Greets the shopper or visiting agent, understands the request and delegates.",
+          "Understand the request for " + productType + ". Delegate to catalog, delivery and trust agents. Never invent a price. Show one complete offer and wait for human approval.",
+          ["catalog_agent", "delivery_agent", "trust_agent"],
+          { user_text: { type: "string" }, budget_eur: { type: "number" } }, ["user_text"]),
+        agent("catalog_agent", "Searches the " + productType + " catalogue by words, price and availability. Read only.",
+          "Return only real catalogue items with list prices. Say clearly when nothing matches.",
+          [], { query: { type: "string" }, max_price_eur: { type: "number" } }, []),
+        agent("delivery_agent", "Quotes delivery and assembly and checks fit for a postcode.",
+          "Delivery is " + delivery + " EUR and assembly is " + assembly + " EUR unless the shop runtime says otherwise. Typical lead time " + lead + " days.",
+          [], { postcode: { type: "string" }, door_width_cm: { type: "number" } }, ["postcode"]),
+        agent("trust_agent", "Checks price, availability, budget and policy before an offer is shown.",
+          "Fail closed when numbers disagree, the budget is exceeded, or approval is missing. A visiting agent must identify as an agent with a human-approved mandate.",
+          [], { offer_draft: { type: "object" } }, ["offer_draft"])
+      ],
+      private_context: { default: "deny", sly_data: { default: "deny",
+        allow: ["product_id", "budget_eur", "postcode", "door_width_cm"].map(function (f) {
+          return { field: f, requires_consent: true }; }),
+        never: ["byok_api_key", "api_key", "credentials", "session"] } },
+      execution: { max_steps: 12, max_calls_per_agent: 3, timeout_seconds_per_call: 20, fail_closed: true }
+    };
+    var links = { version: 1, networks: {} };
+    links.networks[networkName] = {
+      self: (siteUrl || "https://example.github.io/my-shop/") + networkName,
+      external_peer: null
+    };
+    return { manifest: manifest, network: network, links: links, network_name: networkName,
+      filenames: { manifest: "agent-manifest.json",
+        network: networkName + ".network.json", links: "links.json" } };
+  }
+  function validateManifestData(manifest, networkName) {
+    var checks = [];
+    function add(name, pass, detail) { checks.push({ name: name, pass: !!pass, detail: detail || "" }); }
+    var nets = manifest && Array.isArray(manifest.networks) ? manifest.networks : [];
+    add("manifest has a networks array", nets.length >= 1, nets.length + " network(s)");
+    var entry = networkName ? nets.find(function (n) { return n && n.name === networkName; }) : nets[0];
+    add("network '" + (networkName || (entry && entry.name) || "?") + "' found by exact name", !!entry,
+      entry ? entry.name : "no exact match, failing closed");
+    if (entry) {
+      add("network declares front_man", !!entry.front_man, entry.front_man || "");
+      add("network declares hocon definition", !!entry.hocon, entry.hocon || "");
+    }
+    return { checks: checks, entry: entry || null, pass: checks.every(function (c) { return c.pass; }) };
+  }
+  async function validatePeer(peerUrl, deps) {
+    deps = deps || {};
+    var peerApi = deps.peerApi || global.AtelierPeer;
+    if (!peerApi) throw new Error("Peer validator is not loaded.");
+    var checks = [];
+    function add(name, pass, detail) { checks.push({ name: name, pass: !!pass, detail: detail || "" }); }
+    var parsed = peerApi.parsePeerUrl(peerUrl);
+    add("peer URL ends with a network name", true, parsed.networkName + " at " + parsed.origin);
+    var peer = await peerApi.loadPeer(peerUrl, {
+      fetchImpl: deps.fetchImpl, consent: async function () { return true; },
+      onTrace: function () {} });
+    add("agent-manifest.json fetched", true, parsed.manifestUrl);
+    add("exact network match with front_man and hocon", true,
+      peer.entry.name + " / " + peer.entry.front_man + " / " + peer.entry.hocon);
+    add("network definition fetched and validated", true,
+      peer.network.tools.length + " agents: " + peer.network.tools.map(function (t) { return t.name; }).join(", "));
+    add("front agent exists in the network", peer.network.tools.some(function (t) {
+      return t.name === peer.entry.front_man; }), peer.entry.front_man);
+    return { checks: checks, peer: peer, pass: checks.every(function (c) { return c.pass; }) };
+  }
+  var api = { slugify: slugify, buildBundle: buildBundle,
+    validateManifestData: validateManifestData, validatePeer: validatePeer };
+  global.AgentifyTool = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : globalThis);

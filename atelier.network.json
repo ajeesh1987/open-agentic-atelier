@@ -9,7 +9,9 @@
     "external_networks": [
       "hearth_store",
       "oak_maker",
-      "carry_fit"
+      "carry_fit",
+      "external_peer",
+      "agentgate_peer"
     ]
   },
   "private_context": {

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "networks": {
+    "oak_maker": {
+      "atelier": "https://ajeesh1987.github.io/open-agentic-atelier/atelier",
+      "external_peer": null
+    }
+  }
+}

@@ -155,6 +155,18 @@
       return { status: result.status, offer: result.offer, trace: trace, booked: false,
         human_approval_required: true };
     }
+    var rules = peer.network.metadata && peer.network.metadata.quote_rules;
+    if (rules && request && rules.prices_eur && rules.prices_eur[request.product_id] != null) {
+      var list = Number(rules.prices_eur[request.product_id]);
+      var discount = Math.min(Math.max(Number(rules.max_discount_percent) || 0, 0), 90);
+      var quote = Math.round(list * (1 - discount / 100) * 100) / 100;
+      trace.push({ label: "Peer maker quote",
+        message: peer.parsed.origin + " quotes " + quote.toFixed(2) + " EUR for " + request.product_id +
+          " (list " + list.toFixed(2) + " EUR, maker counter applied). Delivery and assembly are quoted by the delivery business. Nothing is booked." });
+      return { status: "quoted", offer: null, quote_eur: quote, list_price_eur: list,
+        lead_time_days: rules.lead_time_days || null, trace: trace, booked: false,
+        human_approval_required: true };
+    }
     trace.push({ label: "Peer result",
       message: "The peer network loaded and validated. Its front agent is " + peer.entry.front_man +
         ". No offer was made and nothing was booked." });

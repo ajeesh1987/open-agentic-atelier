@@ -152,6 +152,52 @@ python3 -m http.server 8000
 # then open http://localhost:8000/
 ```
 
+## Cross-site peers
+
+The shop peer panel has three presets, all behind the same consent step:
+
+- **Atelier self-peer** — `https://ajeesh1987.github.io/open-agentic-atelier/atelier`
+- **Oak Maker** — a separate workshop agentic website in
+  [`peer-site/oak-maker/`](peer-site/oak-maker/), deployable as its own
+  GitHub Pages site at `https://ajeesh1987.github.io/oak-maker-agent/`
+  with peer address `.../oak_maker`. It publishes its own manifest,
+  Neuro SAN network, links, runtime and validator, and returns a maker
+  quote (Oak Desk 140: list 429 EUR, quote 386.10 EUR) that the calling
+  shop combines with delivery and assembly. Until that second site is
+  deployed, choosing it stops with a clear error and books nothing.
+- **AgentGate** — another public challenge entry,
+  `https://daohuutrong2404.github.io/agentgate-agentic-web/agent_gate_commerce`.
+  Our runtime was tested loading and validating its live manifest and
+  network cross-origin (exact name match, front agent
+  `front_desk_coordinator`, three agents validated, nothing booked).
+
+`links.json` maps `oak_maker` and `external_peer` to the Oak Maker peer
+address and `agentgate_peer` to the AgentGate address.
+
+## Community tool: Agentify your shop
+
+[`tools.html`](tools.html) is a free tool shared for other merchants and
+developers, built while creating this project:
+
+- **Generate your agent files** — a short form (shop name, what you sell,
+  site address, delivery and assembly fees, lead time, budget cap)
+  produces downloadable `agent-manifest.json`, `<network>.network.json`
+  (Neuro SAN shape) and `links.json`, made entirely in the browser.
+- **Validate an agentic website** — paste a peer agent address and get a
+  pass/fail report on its public manifest, exact network match, front
+  agent, hocon definition and agent references. Only public files are
+  fetched; no key or private details are sent.
+
+Small shops should not need a platform to be agent-ready. This lowers the
+first step to a form and three downloads, which is the potential-impact
+case: a real problem (agent shoppers cannot discover or transact with
+small merchants), a real audience (independent shops and their
+developers), and a working tool they can use today.
+
+Product imagery is generated catalogue photography in a consistent light
+room, compressed for static hosting (about 660 KB for all twelve pieces),
+with no baked-in text and no licensed stock.
+
 ## Privacy and security
 
 - The BYOK key stays in the visitor's browser tab, is sent only to the
@@ -176,8 +222,8 @@ python3 -m http.server 8000
   needs a browser that supports it. Both are optional — the core flow
   works without either.
 - A peer network that is not Atelier-shaped will load, validate and be
-  summarised locally; only Atelier-shaped networks produce a priced
-  offer, because pricing rules are site-owned.
+  summarised locally; Atelier-shaped networks produce a priced offer and Oak Maker-shaped
+  networks produce a maker quote, because pricing rules are site-owned.
 - Agent identity keys are tab-scoped and not persisted; the signed
   receipt and public key are stored with the order for verification.
 

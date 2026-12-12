@@ -1,0 +1,79 @@
+{
+  "profile": "open-agentic-web-mvp",
+  "profile_version": "0.3",
+  "name": "Oak Maker",
+  "description": "A workshop that makes solid wood furniture to order. Agents can request a maker quote here; nothing is reserved without human approval.",
+  "brand": {
+    "name": "Oak Maker",
+    "theme": {
+      "mode": "light",
+      "background": "#f6f1ea",
+      "accent": "#a85d3b"
+    }
+  },
+  "networks": [
+    {
+      "name": "oak_maker",
+      "front_man": "maker_front",
+      "hocon": "oak-maker.network.json",
+      "description": "Maker, quote and stock agents return a workshop quote and lead time for human approval.",
+      "runtime": "runtime.js",
+      "interface": "index.html"
+    }
+  ],
+  "front_man": "maker_front",
+  "hocon": "oak-maker.network.json",
+  "links": "links.json",
+  "llm_router": {
+    "default": {
+      "type": "deterministic",
+      "model": null,
+      "requires_key": false,
+      "note": "Quotes are owned by the workshop runtime, never by a model."
+    },
+    "byok": {
+      "optional": true,
+      "providers": [
+        "openai",
+        "openrouter",
+        "gemini",
+        "custom-openai-compatible"
+      ],
+      "key_storage": "visitor browser tab only (sessionStorage at most)",
+      "key_sent_to": "only the provider the visitor chooses, in its auth header",
+      "key_never_sent_to": [
+        "peer sites",
+        "this site",
+        "traces",
+        "manifests"
+      ]
+    }
+  },
+  "peer_policy": {
+    "consent_before_third_party_contact": true,
+    "fail_closed": true,
+    "private_context": "deny_by_default",
+    "allowed_private_fields_with_consent": [
+      "product_id",
+      "budget_eur",
+      "postcode",
+      "door_width_cm"
+    ],
+    "never_forward": [
+      "byok_api_key",
+      "api_key",
+      "credentials",
+      "session"
+    ],
+    "execution_limits": {
+      "max_steps": 12,
+      "max_calls_per_agent": 3,
+      "timeout_seconds_per_call": 20
+    },
+    "human_approval_required_for_writes": true
+  },
+  "requires_human_approval": true,
+  "currency": "EUR",
+  "region": "DE",
+  "version": "0.1.0"
+}

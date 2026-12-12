@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hearth Store — Atelier</title><meta name="description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><link rel="stylesheet" href="assets/style.css?v=20261212-6"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="shop.html">Shop</a><a href="orders.html">Orders</a></div></nav>
+<title>Hearth Store — Atelier</title><meta name="description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><link rel="stylesheet" href="assets/style.css?v=20261212-7"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="shop.html">Shop</a><a href="orders.html">Orders</a></div></nav>
 <header class="hero"><div class="eyebrow">Hearth Store · Solid wood, made to last</div>
 <h1>Furniture that feels <em>calm</em> at home.</h1>
 <p class="lede">Twelve pieces in oak, walnut and pine. Clear prices, honest lead times, and a door-fit check before you fall in love with something that will not fit.</p></header>
@@ -57,7 +57,7 @@
 <h3 class="actions-heading">Registered site actions</h3>
 <p class="note">Every action declares its purpose, inputs and whether it only reads or also writes. Write actions that change your cart or order need your confirmation first.</p>
 <ul class="tool-list" id="site-actions"></ul>
-<p class="note">Open files for agents: <a href="agent-manifest.json">agent-manifest.json</a> · <a href="atelier.network.json">atelier.network.json</a> · <a href="links.json">links.json</a> · <a href="validator.html">validator</a></p>
+<p class="note">Open files for agents: <a href="agent-manifest.json">agent-manifest.json</a> · <a href="atelier.network.json">atelier.network.json</a> · <a href="links.json">links.json</a> · <a href="validator.html">validator</a> · <a href="tools.html">Agentify your shop (free tool)</a></p>
 </section>
 
 <section class="agents-section" aria-label="Call another agentic website">
@@ -65,9 +65,16 @@
 <h2>Call another agentic website.</h2>
 <p class="note">Enter another shop's agent address. We ask your permission before contacting it, load its published agent network, check it, and run it here in your browser. Your AI key and private details are never sent to the other site, and nothing is booked without your approval.</p>
 <div class="agent-form">
+<label>Choose a peer<select id="peer-preset">
+<option value="https://ajeesh1987.github.io/open-agentic-atelier/atelier">Atelier (this site, self-peer demo)</option>
+<option value="https://ajeesh1987.github.io/oak-maker-agent/oak_maker">Oak Maker (separate workshop site)</option>
+<option value="https://daohuutrong2404.github.io/agentgate-agentic-web/agent_gate_commerce">AgentGate (another challenge entry)</option>
+<option value="">Custom address…</option>
+</select></label>
 <label class="peer-label">Other site's agent address<input id="peer-url" type="url" value="https://ajeesh1987.github.io/open-agentic-atelier/atelier"></label>
 <button class="primary" id="peer-review" type="button">Review and call peer</button>
 </div>
+<p class="note">Oak Maker is a separate agentic website with its own manifest and network. If it is not deployed yet, the call stops with a clear error and nothing is contacted beyond the address you approved.</p>
 <div id="peer-consent" aria-live="polite"></div>
 <ol id="peer-trace" class="trace" aria-live="polite"></ol>
 <div id="peer-result"></div>
@@ -103,12 +110,12 @@
 </main>
 <div id="cart-bar" class="cart-bar" hidden><span id="cart-bar-text"></span><button class="primary" type="button" onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">View cart</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script src="runtime.js?v=20261212-6"></script>
-<script src="byok.js?v=20261212-6"></script>
-<script src="webmcp.js?v=20261212-6"></script>
-<script src="peer.js?v=20261212-6"></script>
-<script src="identity.js?v=20261212-6"></script>
-<script src="actions.js?v=20261212-6"></script>
+<script src="runtime.js?v=20261212-7"></script>
+<script src="byok.js?v=20261212-7"></script>
+<script src="webmcp.js?v=20261212-7"></script>
+<script src="peer.js?v=20261212-7"></script>
+<script src="identity.js?v=20261212-7"></script>
+<script src="actions.js?v=20261212-7"></script>
 <script>
 let products=[],cart=new Map(),currentOffer=null,declinedOffer=null,toastTimer=null,agentIdentity=null,agentMandate=null,signedRequest=null;
 const eur=n=>"€"+Number(n).toLocaleString("en-IE",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -356,6 +363,7 @@ return{product_id:sel.value,product_name:p?p.name:sel.value,
 budget_eur:parseFloat($("agent-budget").value)||0,postcode:$("agent-postcode").value,
 door_width_cm:parseFloat($("agent-door").value)||0}}
 function setupPeer(){
+$("peer-preset").addEventListener("change",e=>{if(e.target.value)$("peer-url").value=e.target.value});
 $("peer-review").addEventListener("click",()=>{
 let parsed;try{parsed=AtelierPeer.parsePeerUrl($("peer-url").value)}
 catch(e){$("peer-consent").innerHTML=`<p class="offer-msg">${e.message}</p>`;return}
@@ -376,8 +384,10 @@ const result=AtelierPeer.runPeer(peer,currentRequest(),{runtime:AtelierRuntime,p
 $("peer-trace").innerHTML=result.trace.map(s=>`<li><strong>${s.label}</strong><span>${s.message}</span></li>`).join("");
 $("peer-result").innerHTML=result.offer?`<div class="offer-card"><h3>Peer offer: ${eur(result.offer.total_eur)}</h3>
 <p class="note">${result.offer.product_name}, delivered and assembled to ${result.offer.postcode}. Status: ${result.status}. Nothing is booked. Use the offer panel above to approve an offer yourself.</p></div>`
+:result.quote_eur!=null?`<div class="offer-card"><h3>Peer maker quote: ${eur(result.quote_eur)}</h3>
+<p class="note">Maker quote only, list ${eur(result.list_price_eur)}${result.lead_time_days?`, ready in ${result.lead_time_days} days`:""}. Delivery and assembly are separate. Nothing is booked.</p></div>`
 :`<p class="offer-msg">Peer network loaded and validated. No offer was made and nothing was booked.</p>`}
-catch(e){$("peer-result").innerHTML=`<p class="offer-msg">Peer call stopped: ${e.message}</p>`}
+catch(e){$("peer-result").innerHTML=`<p class="offer-msg">Peer call stopped: ${e.message} If this peer is not deployed yet, or it does not allow cross-origin access, try the Atelier self-peer preset. Nothing was booked.</p>`}
 finally{$("peer-review").disabled=false;$("peer-review").textContent="Review and call peer"}})})}
 function setupIdentity(){
 $("id-create").addEventListener("click",async()=>{

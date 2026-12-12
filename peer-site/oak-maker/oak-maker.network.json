@@ -1,0 +1,130 @@
+{
+  "metadata": {
+    "name": "oak_maker",
+    "profile_version": "0.3",
+    "front_man": "maker_front",
+    "description": "Oak Maker workshop network: quote, stock and lead time for solid wood pieces.",
+    "external_networks": [
+      "atelier"
+    ],
+    "quote_rules": {
+      "max_discount_percent": 10,
+      "lead_time_days": 7,
+      "prices_eur": {
+        "oak-desk-140": 429,
+        "oak-desk-160": 489,
+        "walnut-desk-140": 529,
+        "pine-table-180": 399,
+        "oak-dining-200": 749,
+        "walnut-sideboard": 899,
+        "oak-bookshelf": 349,
+        "pine-bed-160": 649,
+        "oak-wardrobe": 1099,
+        "walnut-coffee": 279,
+        "oak-bench": 229,
+        "pine-shelving": 179
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "maker_front",
+      "function": {
+        "description": "Greets shoppers and visiting agents and delegates to quote and stock agents.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "product_id": {
+              "type": "string"
+            },
+            "budget_eur": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "product_id"
+          ]
+        }
+      },
+      "instructions": "Understand the piece requested. Delegate to quote_agent and stock_agent. Never invent a price. Return one maker quote and wait for human approval before anything is reserved.",
+      "tools": [
+        "quote_agent",
+        "stock_agent"
+      ]
+    },
+    {
+      "name": "quote_agent",
+      "function": {
+        "description": "Returns the workshop quote and lead time. The discount floor is never revealed.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "product_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "product_id"
+          ]
+        }
+      },
+      "instructions": "Quote from the published price list only. Apply at most the maker counter allowed by the runtime. Delivery and assembly are quoted by the delivery business, not here.",
+      "tools": []
+    },
+    {
+      "name": "stock_agent",
+      "function": {
+        "description": "Checks material stock and workshop capacity. Read only.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "product_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "product_id"
+          ]
+        }
+      },
+      "instructions": "Report stock and lead time honestly. Say clearly when a piece cannot be made in time.",
+      "tools": []
+    }
+  ],
+  "private_context": {
+    "default": "deny",
+    "sly_data": {
+      "default": "deny",
+      "allow": [
+        {
+          "field": "product_id",
+          "requires_consent": true
+        },
+        {
+          "field": "budget_eur",
+          "requires_consent": true
+        },
+        {
+          "field": "postcode",
+          "requires_consent": true
+        },
+        {
+          "field": "door_width_cm",
+          "requires_consent": true
+        }
+      ],
+      "never": [
+        "byok_api_key",
+        "api_key",
+        "credentials",
+        "session"
+      ]
+    }
+  },
+  "execution": {
+    "max_steps": 12,
+    "max_calls_per_agent": 3,
+    "timeout_seconds_per_call": 20,
+    "fail_closed": true
+  }
+}

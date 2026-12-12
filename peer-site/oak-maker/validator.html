@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oak Maker Validator - MVP Profile 0.3</title>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#222}
+#overall{border-radius:8px;padding:1rem;margin:1rem 0;font-weight:bold}.pass{background:#e6f4e6;border:1px solid #4a8a4a}.fail{background:#fdecea;border:1px solid #b04a4a}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:.4rem .6rem;text-align:left;font-size:.9rem}code{background:#f0f0f0;padding:.1em .3em;border-radius:4px}</style>
+</head><body><h1>Oak Maker Validator</h1>
+<p>Checks <code>agent-manifest.json</code>, <code>oak-maker.network.json</code> and <code>links.json</code> against Open Agentic Web MVP Profile 0.3. Serve over HTTP or GitHub Pages, not file://.</p>
+<div id="overall">Running...</div><table><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody id="results"></tbody></table>
+<p><a href="index.html">Back to Oak Maker</a></p>
+<script>
+const checks=[];const check=(name,pass,detail)=>checks.push({name,pass:!!pass,detail:String(detail??"")});
+async function loadJson(p){const r=await fetch(p,{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status+" for "+p);return r.json()}
+(async()=>{let manifest,network,links;
+try{manifest=await loadJson("agent-manifest.json");check("manifest loads",true,"")}catch(e){check("manifest loads",false,e.message)}
+try{network=await loadJson("oak-maker.network.json");check("network loads",true,"")}catch(e){check("network loads",false,e.message)}
+try{links=await loadJson("links.json");check("links loads",true,"")}catch(e){check("links loads",false,e.message)}
+if(manifest){const nets=Array.isArray(manifest.networks)?manifest.networks:[];
+const entry=nets.find(n=>n.name==="oak_maker")||{};
+check("networks array with oak_maker, front_man, hocon",entry.name==="oak_maker"&&entry.front_man==="maker_front"&&entry.hocon==="oak-maker.network.json",JSON.stringify(entry));
+check("profile_version is 0.3",manifest.profile_version==="0.3",manifest.profile_version);
+const pp=manifest.peer_policy||{};
+check("consent, fail closed, private context deny by default",pp.consent_before_third_party_contact===true&&pp.fail_closed===true&&pp.private_context==="deny_by_default","");
+check("BYOK key never sent to peer sites",manifest.llm_router&&manifest.llm_router.byok&&manifest.llm_router.byok.key_never_sent_to.includes("peer sites"),"")}
+if(network){const tools=Array.isArray(network.tools)?network.tools:[];
+check("Neuro SAN tools shape with three maker agents",tools.length===3&&["maker_front","quote_agent","stock_agent"].every(n=>tools.some(t=>t.name===n)),tools.map(t=>t.name).join(", "));
+check("front agent exists",tools.some(t=>t.name===(network.metadata||{}).front_man),(network.metadata||{}).front_man);
+check("every agent has description, instructions, parameters",tools.every(t=>t.function&&t.function.description&&t.instructions&&t.function.parameters&&t.function.parameters.type==="object"),"");
+const names=tools.map(t=>t.name),ext=(network.metadata||{}).external_networks||[];
+check("every tool reference resolves",tools.every(t=>(t.tools||[]).every(r=>names.includes(r)||ext.includes(r)||/^https?:\/\//.test(r))),"");
+check("quote rules published for peer callers",!!(network.metadata&&network.metadata.quote_rules&&network.metadata.quote_rules.prices_eur["oak-desk-140"]===429),"oak-desk-140 list 429 EUR")}
+if(links){check("links version 1 with oak_maker map",links.version===1&&links.networks&&links.networks.oak_maker&&/\/atelier$/.test(links.networks.oak_maker.atelier||""),JSON.stringify(links.networks&&links.networks.oak_maker))}
+const passed=checks.filter(c=>c.pass).length,all=passed===checks.length;
+const overall=document.getElementById("overall");overall.className=all?"pass":"fail";
+overall.textContent=(all?"PASS":"FAIL")+" - "+passed+" of "+checks.length+" checks passed. MVP Profile 0.3 conformance is "+(all?"green.":"not green.");
+document.getElementById("results").innerHTML=checks.map(c=>`<tr><td>${c.name}</td><td>${c.pass?"PASS":"FAIL"}</td><td>${c.detail}</td></tr>`).join("")})();
+</script></body></html>
