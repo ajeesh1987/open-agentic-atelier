@@ -114,14 +114,14 @@
 <dialog id="compare-dialog" class="compare-dialog" aria-labelledby="compare-title"><div id="compare-body"></div></dialog>
 <div id="cart-bar" class="cart-bar" hidden><span id="cart-bar-text"></span><button class="primary" type="button" onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">View cart</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script src="runtime.js?v=20261212-10"></script>
-<script src="byok.js?v=20261212-11"></script>
+<script src="runtime.js?v=20261212-13"></script>
+<script src="byok.js?v=20261212-13"></script>
 <script src="webmcp.js?v=20261212-10"></script>
-<script src="peer.js?v=20261212-10"></script>
+<script src="peer.js?v=20261212-13"></script>
 <script src="identity.js?v=20261212-10"></script>
 <script src="actions.js?v=20261212-10"></script>
 <script>
-let products=[],cart=new Map(),currentOffer=null,checkoutState=null,declinedOffer=null,toastTimer=null,agentIdentity=null,agentMandate=null,signedRequest=null;
+let products=[],cart=new Map(),currentOffer=null,activeMinimum=null,checkoutState=null,declinedOffer=null,toastTimer=null,agentIdentity=null,agentMandate=null,signedRequest=null;
 const eur=n=>"€"+Number(n).toLocaleString("en-IE",{minimumFractionDigits:2,maximumFractionDigits:2});
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const $=id=>document.getElementById(id);
@@ -189,7 +189,10 @@ function runAgentsFlow(preNote){if(!checkPostcode())return;
 const sel=$("agent-product"),p=products.find(x=>x.id===sel.value);
 const runStarted=performance.now();
 const result=AtelierRuntime.runAgents({product_id:sel.value,product_name:p?p.name:sel.value,
-budget_eur:parseFloat($("agent-budget").value)||0,postcode:$("agent-postcode").value,
+budget_eur:parseFloat($("agent-budget").value)||0,
+min_budget_eur:activeMinimum?activeMinimum.amount:null,
+min_exclusive:activeMinimum?activeMinimum.exclusive:false,
+postcode:$("agent-postcode").value,
 door_width_cm:parseFloat($("agent-door").value)||0},products);
 currentOffer=result.status==="deal"?result.offer:null;
 $("offer").innerHTML="";$("trace").innerHTML="";
@@ -202,19 +205,21 @@ $("trace").appendChild(li);
 if(i===result.trace.length-1){$("run-agents").disabled=false;$("run-agents").textContent="Run agents";showOffer(result)}
 },350*(i+1)))}
 $("run-agents").addEventListener("click",()=>runAgentsFlow());
+["agent-product","agent-budget"].forEach(id=>$(id).addEventListener("change",()=>{activeMinimum=null}));
 $("agent-postcode").addEventListener("input",e=>{if(validGermanPostcode(e.target.value)){$("postcode-error").textContent="";e.target.setAttribute("aria-invalid","false")}});
 function showOffer(result){
 if(!result.offer){$("offer").innerHTML=`<p class="offer-msg">No offer this time. Adjust the request and run the agents again.</p>`;return}
-const o=result.offer,deal=result.status==="deal";
-$("offer").innerHTML=`<div class="offer-card"><h3>${deal?"Your offer":"Best possible, still over budget"}</h3>
+const o=result.offer,deal=result.status==="deal",belowMin=result.status==="below-minimum";
+$("offer").innerHTML=`<div class="offer-card"><h3>${deal?"Your offer":belowMin?"Below your minimum, not a deal":"Best possible, still over budget"}</h3>
 <div class="breakdown">
 <p><span>${o.product_name}${o.countered?" (maker counter, was "+eur(o.list_price_eur)+")":""}</span><span>${eur(o.product_price_eur)}</span></p>
 <p><span>Delivery to ${o.postcode}, next week</span><span>${eur(o.delivery_eur)}</span></p>
 <p><span>Assembly</span><span>${eur(o.assembly_eur)}</span></p>
-<p class="grand"><span>Total${deal?", within your "+eur(o.budget_eur)+" budget":""}</span><span>${eur(o.total_eur)}</span></p></div>
+<p class="grand"><span>Total${deal&&o.min_budget_eur?", "+(o.min_exclusive?"over":"at least")+" your "+eur(o.min_budget_eur)+" minimum and within your "+eur(o.budget_eur)+" budget cap":deal?", within your "+eur(o.budget_eur)+" budget":belowMin?", below your "+(o.min_exclusive?"over ":"at least ")+eur(o.min_budget_eur)+" minimum":""}</span><span>${eur(o.total_eur)}</span></p></div>
 <p class="note">Ready in ${o.lead_time_days} days. Nothing is reserved or charged until you approve.</p>
 ${deal?`<div class="offer-actions"><button class="primary" type="button" onclick="approveOffer()">Approve offer</button>
 <button class="ghost" type="button" onclick="declineOffer()">Decline</button></div>`
+:belowMin?`<p class="offer-msg">This total does not clear your minimum, so it cannot be approved as a deal. Choose a piece that clears the minimum, lower the minimum, or describe the request again.</p>`
 :`<p class="offer-msg">Raise the budget to ${eur(o.total_eur)} or choose another piece, then run the agents again.</p>`}</div>`;
 $("offer").scrollIntoView({behavior:"smooth",block:"nearest"})}
 function approveOffer(){if(!currentOffer)return;openCheckout("offer")}
@@ -588,11 +593,11 @@ html=`<p class="offer-msg">Saved for later below. It is not a reservation, so pr
 $("decline-next").innerHTML=html;
 $("decline-next").scrollIntoView({behavior:"smooth",block:"nearest"})}
 catch(err){$("decline-next").innerHTML=`<p class="offer-msg">Sorry, alternatives could not be loaded. You can save this offer above, adjust the budget below, or run the agents again.</p>`}}
-function runAgentsOn(id){$("agent-product").value=id;
+function runAgentsOn(id){activeMinimum=null;$("agent-product").value=id;
 document.querySelector(".agent-panel").scrollIntoView({behavior:"smooth"});
 runAgentsFlow()}
 function rerunWithBudget(){const v=parseFloat($("decline-budget").value)||0;
-$("agent-budget").value=v;runAgentsFlow()}
+activeMinimum=null;$("agent-budget").value=v;runAgentsFlow()}
 function savedOffers(){try{return JSON.parse(localStorage.getItem("atelier_saved_offers")||"[]")}catch(e){return[]}}
 function saveOffer(o){const list=savedOffers().filter(s=>!(s.product_id===o.product_id&&s.total_eur===o.total_eur));
 list.push(Object.assign({},o,{saved_at:new Date().toISOString()}));
@@ -610,14 +615,38 @@ function removeSaved(i){const list=savedOffers();list.splice(i,1);
 localStorage.setItem("atelier_saved_offers",JSON.stringify(list));renderSavedOffers()}
 
 function applyConstraints(c){
+activeMinimum=c.min_budget_eur?{amount:c.min_budget_eur,exclusive:!!c.min_exclusive}:null;
 if(c.product_id)$("agent-product").value=c.product_id;
 if(c.budget_eur)$("agent-budget").value=c.budget_eur;
 if(c.postcode)$("agent-postcode").value=c.postcode;
 if(c.door_width_cm)$("agent-door").value=c.door_width_cm;
 const p=products.find(x=>x.id===$("agent-product").value);
-return (p?p.name:"your piece")+", budget "+eur(parseFloat($("agent-budget").value)||0)+
+const minText=c.min_budget_eur?"minimum "+(c.min_exclusive?"over ":"at least ")+eur(c.min_budget_eur)+", ":"";
+const head=c.no_match?"no matching piece":(p?p.name:"your piece");
+return head+", "+minText+"budget cap "+eur(parseFloat($("agent-budget").value)||0)+
 ", postcode "+$("agent-postcode").value+", door "+$("agent-door").value+" cm"+
 (c.notes&&c.notes.length?". "+c.notes.join(" "):"")}
+function chooseAlternative(id,total){
+activeMinimum=null;$("agent-product").value=id;$("agent-budget").value=Math.ceil(total);
+const p=products.find(x=>x.id===id);
+runAgentsFlow("You picked "+(p?p.name:id)+" instead, so the earlier minimum no longer applies.")}
+function showNoMatch(c,summary){
+currentOffer=null;$("trace").innerHTML="";$("offer").innerHTML="";
+const li=document.createElement("li");
+li.innerHTML=`<strong>Your request</strong><span>${esc(summary)}.</span>`;$("trace").appendChild(li);
+const door=parseFloat($("agent-door").value)||0;
+const row=a=>`<div class="saved-row"><div><strong>${esc(a.product_name)}</strong>
+<span>${eur(a.total_eur)} delivered and assembled${a.door_width_needed_cm>door?" · needs a "+a.door_width_needed_cm+" cm door, yours is "+door+" cm":""}</span></div>
+<div class="saved-actions"><button class="primary" type="button" onclick="chooseAlternative('${a.product_id}',${a.total_eur})">Run agents on this</button></div></div>`;
+let html=`<div class="offer-card"><h3>No match for that request</h3>
+<p class="note">Nothing in that category clears your minimum, so the agents will not present an under-minimum total as a deal. Picking an alternative below drops the minimum, or describe the request again with a lower minimum.</p>`;
+if(c.alternatives&&c.alternatives.length)
+html+=`<h4>Closest in the category, below your minimum</h4>`+c.alternatives.map(row).join("");
+if(c.broader_alternatives&&c.broader_alternatives.length)
+html+=`<h4>Broader options above your minimum, not the category you asked for</h4>`+c.broader_alternatives.map(row).join("");
+html+=`</div>`;
+$("offer").innerHTML=html;
+$("offer").scrollIntoView({behavior:"smooth",block:"nearest"})}
 function setupBYOK(){
 try{const k=sessionStorage.getItem("atelier_byok_key");if(k)$("byok-key").value=k;
 const prov=sessionStorage.getItem("atelier_byok_provider");if(prov)$("byok-provider").value=prov;
@@ -652,18 +681,21 @@ const text=$("free-request").value.trim();
 if(!text){$("understand-status").textContent="Describe what you are looking for first, or use the form below.";return}
 const key=$("byok-key").value.trim();
 if(!key){const c=AtelierBYOK.parseLocally(text,products);const summary=applyConstraints(c);
-$("understand-status").textContent="Understood without an AI key: "+summary+". Check the form, the agents are running.";
-runAgentsFlow("Understood from your words: "+summary+".");return}
+$("understand-status").textContent="Understood without an AI key: "+summary+(c.no_match?". No matching piece, see alternatives below.":". Check the form, the agents are running.");
+if(c.no_match)showNoMatch(c,"Understood from your words: "+summary);
+else runAgentsFlow("Understood from your words: "+summary+".");return}
 $("understand").disabled=true;$("understand").textContent="Your AI is reading…";
 try{const c=await AtelierBYOK.callModel({provider:$("byok-provider").value,
 model:$("byok-model").value,key:key,endpoint:$("byok-endpoint").value,
 text:text,products:products});
 const summary=applyConstraints(c);
-$("understand-status").textContent="Your AI understood: "+summary+". The shop agents set the price from here.";
-runAgentsFlow("Understood by your AI model: "+summary+". Prices are set by the shop agents.")}
+$("understand-status").textContent="Your AI understood: "+summary+(c.no_match?". No matching piece, see alternatives below.":". The shop agents set the price from here.");
+if(c.no_match)showNoMatch(c,"Understood by your AI model: "+summary);
+else runAgentsFlow("Understood by your AI model: "+summary+". Prices are set by the shop agents.")}
 catch(err){const c=AtelierBYOK.parseLocally(text,products);const summary=applyConstraints(c);
 $("understand-status").textContent="Your AI could not be reached ("+err.message+"), so we read it the simple way instead: "+summary+".";
-runAgentsFlow("Understood from your words: "+summary+".")}
+if(c.no_match)showNoMatch(c,"Understood from your words: "+summary);
+else runAgentsFlow("Understood from your words: "+summary+".")}
 finally{$("understand").disabled=false;$("understand").textContent="Understand my request"}}
 function setupWebMCP(){
 const tools=AtelierWebMCP.createTools({
@@ -688,7 +720,10 @@ function renderSiteActions(){const el=$("site-actions");if(!el||typeof AtelierAc
 el.innerHTML=AtelierActions.CATALOG.map(a=>`<li><strong>${a.name} <span class="effect-badge ${a.effect}">${a.effect==="read"?"Read":"Write"}</span></strong><span>${a.purpose}.${a.requires_confirmation?" Needs your confirmation.":""}</span></li>`).join("")}
 function currentRequest(){const sel=$("agent-product"),p=products.find(x=>x.id===sel.value);
 return{product_id:sel.value,product_name:p?p.name:sel.value,
-budget_eur:parseFloat($("agent-budget").value)||0,postcode:$("agent-postcode").value,
+budget_eur:parseFloat($("agent-budget").value)||0,
+min_budget_eur:activeMinimum?activeMinimum.amount:null,
+min_exclusive:activeMinimum?activeMinimum.exclusive:false,
+postcode:$("agent-postcode").value,
 door_width_cm:parseFloat($("agent-door").value)||0}}
 function setupPeer(){
 $("peer-preset").addEventListener("change",e=>{if(e.target.value)$("peer-url").value=e.target.value});

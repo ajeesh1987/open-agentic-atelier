@@ -9,7 +9,7 @@
 (function (global) {
   "use strict";
   var LIMITS = { maxSteps: 12, maxCallsPerAgent: 3, timeoutMs: 20000 };
-  var ALLOWED_PRIVATE_FIELDS = ["product_id", "budget_eur", "postcode", "door_width_cm"];
+  var ALLOWED_PRIVATE_FIELDS = ["product_id", "budget_eur", "min_budget_eur", "min_exclusive", "postcode", "door_width_cm"];
 
   function parsePeerUrl(input) {
     var url;
@@ -148,7 +148,8 @@
       var safe = filterPrivateContext(request || {});
       var result = deps.runtime.runAgents({
         product_id: safe.product_id, product_name: (request || {}).product_name,
-        budget_eur: safe.budget_eur, postcode: safe.postcode, door_width_cm: safe.door_width_cm
+        budget_eur: safe.budget_eur, min_budget_eur: safe.min_budget_eur, min_exclusive: safe.min_exclusive,
+        postcode: safe.postcode, door_width_cm: safe.door_width_cm
       }, deps.products);
       result.trace.forEach(function (s) { trace.push({ label: s.label, message: s.message }); });
       if (trace.length > LIMITS.maxSteps + 4) throw new Error("Execution limit exceeded. Failing closed.");

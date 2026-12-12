@@ -11,11 +11,18 @@
     var trace = [];
     function step(agent, label, message) { trace.push({ agent: agent, label: label, message: message }); }
     var budget = Number(request.budget_eur);
+    var minBudget = Number(request.min_budget_eur) || null;
+    var minExclusive = request.min_exclusive === true;
+    function meetsMinimum(total) {
+      return !minBudget || (minExclusive ? total > minBudget : total >= minBudget);
+    }
+    var minText = minBudget ? (minExclusive ? "over " : "at least ") + eur(minBudget) : "";
     var door = Number(request.door_width_cm);
     var postcode = String(request.postcode || "").trim();
 
     step("front_man", "Shopper Agent",
-      "Request received: " + request.product_name + ", budget " + eur(budget) +
+      "Request received: " + request.product_name + ", " +
+      (minBudget ? "minimum " + minText + ", budget cap " + eur(budget) : "budget " + eur(budget)) +
       ", postcode " + postcode + ", door " + door + " cm, delivered and assembled.");
 
     var product = (products || []).find(function (p) { return p.id === request.product_id; }) ||
@@ -51,22 +58,45 @@
     var floorPrice = round2(product.price_eur * (1 - MAX_DISCOUNT_PERCENT / 100));
     var floorTotal = round2(floorPrice + DELIVERY_EUR + ASSEMBLY_EUR);
     var offer;
+    function makeOffer(price, total, countered) {
+      return { product_id: product.id, product_name: product.name, list_price_eur: product.price_eur,
+        product_price_eur: price, delivery_eur: DELIVERY_EUR, assembly_eur: ASSEMBLY_EUR,
+        total_eur: total, budget_eur: budget, min_budget_eur: minBudget, min_exclusive: minExclusive,
+        postcode: postcode, door_width_cm: door,
+        lead_time_days: product.lead_time_days, countered: countered };
+    }
+    if (minBudget && !meetsMinimum(firstTotal)) {
+      step("arbiter_agent", "Arbiter Agent",
+        "Total " + eur(firstTotal) + " is below your " + minText +
+        " minimum, so this is not a deal. Choose a piece that clears the minimum or adjust the request.");
+      return { trace: trace, offer: makeOffer(product.price_eur, firstTotal, false), status: "below-minimum" };
+    }
     if (firstTotal <= budget) {
       step("arbiter_agent", "Arbiter Agent",
-        "First total " + eur(firstTotal) + " is within your " + eur(budget) + " budget. Deal.");
+        "First total " + eur(firstTotal) + " is " +
+        (minBudget ? minText + " and within your " + eur(budget) + " budget cap" :
+          "within your " + eur(budget) + " budget") + ". Deal.");
       offer = { product_id: product.id, product_name: product.name, list_price_eur: product.price_eur,
         product_price_eur: product.price_eur, delivery_eur: DELIVERY_EUR, assembly_eur: ASSEMBLY_EUR,
-        total_eur: firstTotal, budget_eur: budget, postcode: postcode, door_width_cm: door,
+        total_eur: firstTotal, budget_eur: budget, min_budget_eur: minBudget, min_exclusive: minExclusive, postcode: postcode, door_width_cm: door,
         lead_time_days: product.lead_time_days, countered: false };
       return { trace: trace, offer: offer, status: "deal" };
+    }
+    if (budget >= floorTotal && minBudget && !meetsMinimum(floorTotal)) {
+      step("arbiter_agent", "Arbiter Agent",
+        "First total " + eur(firstTotal) + " clears your " + minText + " minimum, but the maker counter " +
+        eur(floorTotal) + " would drop below it. No deal at a " + eur(budget) +
+        " budget cap; raise the cap to " + eur(firstTotal) + " to keep the total above your minimum.");
+      return { trace: trace, offer: makeOffer(floorPrice, floorTotal, true), status: "below-minimum" };
     }
     if (budget >= floorTotal) {
       step("arbiter_agent", "Arbiter Agent",
         "First total " + eur(firstTotal) + " is over your " + eur(budget) +
-        " budget. One counter from the maker brings it to " + eur(floorTotal) + ". Deal.");
+        " budget. One counter from the maker brings it to " + eur(floorTotal) +
+        (minBudget ? ", still " + minText : "") + ". Deal.");
       offer = { product_id: product.id, product_name: product.name, list_price_eur: product.price_eur,
         product_price_eur: floorPrice, delivery_eur: DELIVERY_EUR, assembly_eur: ASSEMBLY_EUR,
-        total_eur: floorTotal, budget_eur: budget, postcode: postcode, door_width_cm: door,
+        total_eur: floorTotal, budget_eur: budget, min_budget_eur: minBudget, min_exclusive: minExclusive, postcode: postcode, door_width_cm: door,
         lead_time_days: product.lead_time_days, countered: true };
       return { trace: trace, offer: offer, status: "deal" };
     }
@@ -75,7 +105,7 @@
       " budget, and the best the maker can do is " + eur(floorTotal) + ". No deal at this budget.");
     offer = { product_id: product.id, product_name: product.name, list_price_eur: product.price_eur,
       product_price_eur: floorPrice, delivery_eur: DELIVERY_EUR, assembly_eur: ASSEMBLY_EUR,
-      total_eur: floorTotal, budget_eur: budget, postcode: postcode, door_width_cm: door,
+      total_eur: floorTotal, budget_eur: budget, min_budget_eur: minBudget, min_exclusive: minExclusive, postcode: postcode, door_width_cm: door,
       lead_time_days: product.lead_time_days, countered: true };
     return { trace: trace, offer: offer, status: "no-deal" };
   }

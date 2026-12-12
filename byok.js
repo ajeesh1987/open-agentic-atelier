@@ -16,22 +16,80 @@
   var TYPES = ["coffee table", "dining table", "sideboard", "bookshelf", "shelving", "wardrobe", "bench", "desk", "bed", "table"];
   var MATERIALS = ["oak", "walnut", "pine"];
 
-  function pickProduct(products, material, type, widthCm, budget, excluded) {
-    excluded = excluded || [];
-    var scored = (products || []).filter(function (p) {
-      return excluded.indexOf(p.material) === -1;
-    }).map(function (p) {
-      var name = p.name.toLowerCase(), score = 0;
-      if (material && p.material === material) score += 4;
-      if (type && name.indexOf(type) !== -1) score += 4;
-      if (type === "desk" && name.indexOf("desk") !== -1) score += 1;
-      if (widthCm && p.width_cm === widthCm) score += 3;
-      if (p.stock > 0) score += 1;
-      if (budget && p.price_eur <= budget) score += 1;
-      return { p: p, score: score };
-    }).filter(function (x) { return x.score > 1; })
-      .sort(function (a, b) { return b.score - a.score || a.p.price_eur - b.p.price_eur; });
-    return scored.length ? scored[0].p : null;
+  var DELIVERY_EUR = 29, ASSEMBLY_EUR = 25;
+  function round2(n) { return Math.round(n * 100) / 100; }
+  function listTotal(p) { return round2(p.price_eur + DELIVERY_EUR + ASSEMBLY_EUR); }
+  function floorTotal(p) { return round2(p.price_eur * 0.9 + DELIVERY_EUR + ASSEMBLY_EUR); }
+  function meetsMinimum(total, minBudget, exclusive) {
+    return exclusive ? total > minBudget : total >= minBudget;
+  }
+  function matchesType(p, type) {
+    if (!type) return true;
+    var name = p.name.toLowerCase();
+    if (type === "table") return name.indexOf("table") !== -1;
+    if (type === "shelving") return name.indexOf("shelving") !== -1 || name.indexOf("bookshelf") !== -1;
+    return name.indexOf(type) !== -1;
+  }
+  function alt(p) {
+    return { product_id: p.id, product_name: p.name, material: p.material,
+      total_eur: listTotal(p), door_width_needed_cm: p.door_width_needed_cm };
+  }
+
+  /* Selection owns the minimum. A piece is only eligible for an
+     "over X" request if its delivered and assembled total can meet X.
+     The budget cap is then set to that piece's list total, so the maker
+     counter (which could drop the total back under X) is not triggered.
+     If nothing in the requested category meets X, this returns a clear
+     no-match with the closest pieces below and broader options above,
+     instead of presenting an under-minimum piece as a deal. */
+  function selectProduct(products, opts) {
+    var excluded = opts.excluded || [];
+    var base = (products || []).filter(function (p) {
+      return p.stock > 0 && excluded.indexOf(p.material) === -1 &&
+        (!opts.material || p.material === opts.material) && matchesType(p, opts.type);
+    });
+    var fitting = opts.doorWidthCm
+      ? base.filter(function (p) { return p.door_width_needed_cm <= opts.doorWidthCm; }) : base;
+    var pool = fitting.length ? fitting : base;
+    if (opts.widthCm) {
+      var exact = pool.filter(function (p) { return p.width_cm === opts.widthCm; });
+      if (exact.length) pool = exact;
+    }
+    if (opts.minBudget) {
+      var eligible = pool.filter(function (p) {
+        if (!meetsMinimum(listTotal(p), opts.minBudget, opts.minExclusive)) return false;
+        if (!opts.budget) return true;
+        /* With a cap too, the achievable final total must sit in range:
+           list total if the cap allows it, otherwise the maker floor. */
+        var finalTotal = listTotal(p) <= opts.budget ? listTotal(p) : floorTotal(p);
+        return finalTotal <= opts.budget &&
+          meetsMinimum(finalTotal, opts.minBudget, opts.minExclusive);
+      }).sort(function (a, b) { return listTotal(a) - listTotal(b); });
+      if (eligible.length) return { product: eligible[0], noMatch: false };
+      var closestBelow = base.slice()
+        .sort(function (a, b) { return listTotal(b) - listTotal(a); })
+        .filter(function (p) { return !meetsMinimum(listTotal(p), opts.minBudget, opts.minExclusive); })
+        .slice(0, 3).map(alt);
+      var broader = (products || []).filter(function (p) {
+        return p.stock > 0 && excluded.indexOf(p.material) === -1 &&
+          (!opts.material || p.material === opts.material) &&
+          (!opts.doorWidthCm || p.door_width_needed_cm <= opts.doorWidthCm) &&
+          meetsMinimum(listTotal(p), opts.minBudget, opts.minExclusive) &&
+          base.indexOf(p) === -1;
+      }).sort(function (a, b) { return listTotal(a) - listTotal(b); }).slice(0, 3).map(alt);
+      return { product: null, noMatch: true, alternatives: closestBelow, broaderAlternatives: broader };
+    }
+    if (opts.budget) {
+      var within = pool.filter(function (p) { return floorTotal(p) <= opts.budget; })
+        .sort(function (a, b) { return a.price_eur - b.price_eur; });
+      if (within.length) return { product: within[0], noMatch: false };
+      return { product: null, noMatch: true,
+        alternatives: base.slice().sort(function (a, b) { return listTotal(a) - listTotal(b); }).slice(0, 3).map(alt),
+        broaderAlternatives: [] };
+    }
+    var sorted = pool.slice().sort(function (a, b) { return a.price_eur - b.price_eur; });
+    return { product: sorted.length ? sorted[0] : null, noMatch: !sorted.length,
+      alternatives: [], broaderAlternatives: [] };
   }
 
   function negatedMaterials(t) {
@@ -59,19 +117,19 @@
     var plainMatch = !minMatch && !maxMatch
       ? (t.match(/€\s*(\d{2,5})/) || t.match(/(\d{2,5})\s*(?:€|eur|euros?)\b/)) : null;
     var minBudget = minMatch ? Number(minMatch[1]) : null;
+    var minExclusive = !!(minMatch && /^(?:over|above|more than)/.test(minMatch[0].trim()));
     var budget = maxMatch ? Number(maxMatch[1]) : (plainMatch ? Number(plainMatch[1]) : null);
     var postcodeMatch = t.match(/\b(\d{5})\b/);
     var doorMatch = t.match(/(\d{2,3})\s*cm\s*door/) || t.match(/door(?: width)?\s*(?:of\s*)?(\d{2,3})\s*cm/);
     var widthMatch = type ? t.match(new RegExp(type.replace(" ", "\\s+") + "\\s*(\d{2,3})\\b")) : null;
     var notes = [];
     excluded.forEach(function (m) { notes.push("Excluded " + m + " as requested."); });
-    if (minBudget && !budget) notes.push("Over \u20ac" + minBudget + " treated as a minimum, not a maximum.");
+    if (minBudget && !budget) notes.push((minExclusive ? "Over" : "At least") + " \u20ac" + minBudget + " treated as a minimum total, not a maximum.");
     if (budget) notes.push("Budget cap \u20ac" + budget + ".");
-    var product = pickProduct(products, material, type, widthMatch ? Number(widthMatch[1]) : null, budget, excluded);
     return clean({
-      product_id: product ? product.id : null,
+      product_id: null, width_cm: widthMatch ? Number(widthMatch[1]) : null,
       material: material, excluded_materials: excluded, product_type: type,
-      budget_eur: budget, min_budget_eur: minBudget,
+      budget_eur: budget, min_budget_eur: minBudget, min_exclusive: minExclusive,
       postcode: postcodeMatch ? postcodeMatch[1] : null,
       door_width_cm: doorMatch ? Number(doorMatch[1]) : null,
       notes: notes
@@ -98,22 +156,49 @@
     var notes = (Array.isArray(raw.notes) ? raw.notes : [])
       .filter(function (n) { return typeof n === "string" && n.length < 200; }).slice(0, 4);
     if (material && excluded.indexOf(material) !== -1) material = null;
-    var product = (products || []).find(function (p) { return p.id === raw.product_id; }) || null;
-    if (product && excluded.indexOf(product.material) !== -1) {
-      notes.push("Ignored a suggested " + product.material + " piece because you excluded " + product.material + ".");
-      product = null;
+    var minExclusive = raw.min_exclusive === true;
+    var doorWidthCm = num(raw.door_width_cm, 30, 300);
+    var suggested = (products || []).find(function (p) { return p.id === raw.product_id; }) || null;
+    if (suggested && excluded.indexOf(suggested.material) !== -1) {
+      notes.push("Ignored a suggested " + suggested.material + " piece because you excluded " + suggested.material + ".");
+      suggested = null;
     }
-    if (!product && (material || type || excluded.length)) {
-      product = pickProduct(products, material, type, num(raw.width_cm, 30, 400), budget, excluded);
+    /* A suggested piece never overrides the stated constraints. With a
+       minimum, always re-pick the closest piece that can meet it. */
+    var selection = { product: null, noMatch: false, alternatives: [], broaderAlternatives: [] };
+    if (minBudget || material || type || excluded.length || budget) {
+      selection = selectProduct(products, {
+        material: material, type: type, widthCm: num(raw.width_cm, 30, 400),
+        budget: budget, minBudget: minBudget, minExclusive: minExclusive,
+        excluded: excluded, doorWidthCm: doorWidthCm
+      });
     }
-    if (minBudget && (!budget || budget <= minBudget)) {
-      var needed = product ? Math.ceil(product.price_eur + 54) : minBudget + 1;
-      budget = Math.max(minBudget + 1, needed);
-      if (product && Math.round((product.price_eur * 0.9 + 54) * 100) / 100 <= minBudget)
-        notes.push("Note: this piece will likely come in under your over-\u20ac" + minBudget +
-          " minimum, so that part cannot be honoured with this piece.");
-      else notes.push("Form budget set to \u20ac" + budget + " so the agents can meet your over-\u20ac" +
-        minBudget + " minimum. Edit it if you meant a maximum.");
+    var product = selection.product;
+    if (!product && suggested && !minBudget && !selection.noMatch &&
+        (!material || suggested.material === material) && matchesType(suggested, type)) {
+      product = suggested;
+    }
+    if (minBudget && product && !budget) {
+      /* Separate the two numbers: minimum is the floor the total must
+         clear, budget cap is what the form allows. Setting the cap to
+         the selected piece's list total lets the agents present that
+         total without a maker counter dropping it under the minimum. */
+      budget = Math.ceil(listTotal(product));
+      notes.push("Closest match above your minimum: " + product.name + " at \u20ac" +
+        listTotal(product).toFixed(2) + " delivered and assembled. Budget cap set to \u20ac" +
+        budget + " so the agents can present it; your minimum stays " +
+        (minExclusive ? "over" : "at least") + " \u20ac" + minBudget + ".");
+    } else if (minBudget && product && budget) {
+      notes.push("Minimum " + (minExclusive ? "over" : "at least") + " \u20ac" + minBudget +
+        ", budget cap \u20ac" + budget + ".");
+    }
+    if (minBudget && selection.noMatch) {
+      var what = (excluded.length ? "non-" + excluded.join("/") + " " : "") +
+        (material ? material + " " : "") + (type || "piece");
+      notes.push("No " + what + " comes to " + (minExclusive ? "over" : "at least") +
+        " \u20ac" + minBudget + " delivered and assembled, so there is no honest deal to show. " +
+        "Pick a closest alternative below or adjust the request.");
+      budget = budget || null;
     }
     var postcode = /^\d{4,5}$/.test(String(raw.postcode || "").trim())
       ? String(raw.postcode).trim() : null;
@@ -121,8 +206,12 @@
       product_id: product ? product.id : null,
       product_name: product ? product.name : null,
       material: material, excluded_materials: excluded, product_type: type,
-      budget_eur: budget, min_budget_eur: minBudget, postcode: postcode,
-      door_width_cm: num(raw.door_width_cm, 30, 300), notes: notes
+      budget_eur: budget, min_budget_eur: minBudget, min_exclusive: minExclusive,
+      no_match: !!selection.noMatch,
+      alternatives: selection.alternatives || [],
+      broader_alternatives: selection.broaderAlternatives || [],
+      postcode: postcode,
+      door_width_cm: doorWidthCm, notes: notes.slice(0, 5)
     };
   }
 
@@ -132,9 +221,9 @@
     }).join("; ");
     return "Turn this furniture shopping request into JSON constraints only. " +
       "Reply with one JSON object and nothing else, using only these keys: " +
-      "product_id, material, excluded_materials, product_type, width_cm, budget_eur, min_budget_eur, postcode, door_width_cm. " +
+      "product_id, material, excluded_materials, product_type, width_cm, budget_eur, min_budget_eur, min_exclusive, postcode, door_width_cm. " +
       "Honour negation: non/not/no/without oak means excluded_materials includes oak and material is not oak. " +
-      "Under/below/up to X is budget_eur X; over/above/at least X is min_budget_eur X, never budget_eur. " +
+      "Under/below/up to X is budget_eur X; over/above/more than X is min_budget_eur X with min_exclusive true, at least X is min_budget_eur X with min_exclusive false, never budget_eur. " +
       "Use null for anything not stated. Never include prices, discounts, stock, delivery or totals; " +
       "the shop sets those. Catalog: " + catalog + ". Request: " + String(text || "");
   }
