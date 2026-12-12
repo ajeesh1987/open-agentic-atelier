@@ -38,7 +38,24 @@ Open the shop and press **Run agents** with the prefilled request:
 - The arbiter asks the maker for one counter: €386.10
 - Final offer: €386.10 + €29 + €25 = **€440.10**, under budget
 
-Approve it and the order appears on the orders page. Decline it and the
+Approve it and a premium guest checkout opens — no account, no card
+fields, nothing charged now. One page, three clear sections: 1 Delivery,
+2 Payment, 3 Review, with a sticky order summary (photo, maker price and
+counter saving, delivery, assembly, total, VAT included, no hidden fees,
+estimated delivery date, door-fit and within-budget badges). Guest details
+are name, optional email for the receipt, optional address and delivery
+instructions, country Germany with 5-digit postcode validation, morning or
+afternoon slot on the estimated delivery date, and an assembly toggle that
+updates the total live. Payment is offline only: cash on delivery (COD,
+default, pay on delivery), bank transfer after invoice, or pay in store,
+each with the amount due stated. Inline validation with an error summary,
+data preserved if you go back to edit the offer, a processing state that
+prevents double submit, and a confirmation with order number, payment and
+amount due, delivery slot and date, next-steps timeline and signed receipt
+if an agent mandate is present. Orders are guest orders saved in this
+browser's localStorage on this device only — not cookies, no account, no
+tracking — and the order number is the reference. The cart uses the same
+checkout. Decline it and the
 site asks why — too expensive, delivery too slow, wrong piece, or just
 browsing — then offers cheaper or faster alternatives that fit the same
 door, a budget slider to re-run, or saving the offer for later. Saving
