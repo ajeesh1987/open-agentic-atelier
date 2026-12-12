@@ -33,7 +33,7 @@ Nothing is reserved or charged until a human approves the final offer.
 Open the shop and press **Run agents** with the prefilled request:
 
 - Piece: Oak Desk 140, list price €429.00
-- Budget: €450, postcode 91074, door width 78 cm
+- Budget: €450, postcode 10115, door width 78 cm
 - First total: €429 + €29 delivery + €25 assembly = **€483**, over budget
 - The arbiter asks the maker for one counter: €386.10
 - Final offer: €386.10 + €29 + €25 = **€440.10**, under budget
@@ -46,7 +46,7 @@ is not a reservation.
 
 You can also describe the request in your own words, for example
 "a calm oak desk for a small room, under 450, fits a 78 cm door,
-delivered to 91074".
+delivered to 10115".
 
 ## Architecture
 

@@ -10,7 +10,7 @@
 <p class="note">Tell them the piece, your budget, postcode and door width. They check stock, price, delivery and fit, then bring you one offer to approve. Nothing is reserved until you say yes.</p>
 <div class="free-text">
 <label class="free-label">Or describe it in your own words
-<input id="free-request" type="text" placeholder="A calm oak desk for a small room, under 450, fits a 78 cm door, delivered to 91074"></label>
+<input id="free-request" type="text" placeholder="A calm oak desk for a small room, under 450, fits a 78 cm door, delivered to 10115"></label>
 <button class="primary" id="understand" type="button">Understand my request</button>
 </div>
 <p class="note" id="understand-status" aria-live="polite"></p>
@@ -34,7 +34,8 @@
 <div class="agent-form">
 <label>Piece<select id="agent-product"></select></label>
 <label>Budget €<input id="agent-budget" type="number" min="0" value="450"></label>
-<label>Postcode<input id="agent-postcode" type="text" value="91074"></label>
+<label>Country<select id="agent-country"><option value="DE" selected>Germany</option></select></label>
+<label>Postcode (Germany)<input id="agent-postcode" type="text" value="10115" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" title="German postcode: 5 digits, for example 10115" aria-describedby="postcode-error"><span id="postcode-error" class="field-error" role="alert"></span></label>
 <label>Door width cm<input id="agent-door" type="number" min="0" value="78"></label>
 <button class="primary" id="run-agents" type="button">Run agents</button>
 </div>
@@ -162,7 +163,11 @@ $("cart-bar").hidden=false}
 $("apply").addEventListener("click",render);
 ["material","maxprice","door"].forEach(id=>$(id).addEventListener("input",render));
 
-function runAgentsFlow(preNote){
+function validGermanPostcode(v){return /^[0-9]{5}$/.test(String(v||"").trim())}
+function checkPostcode(){const el=$("agent-postcode"),ok=validGermanPostcode(el.value);
+$("postcode-error").textContent=ok?"":"Enter a valid German postcode: 5 digits, for example 10115.";
+el.setAttribute("aria-invalid",ok?"false":"true");if(!ok){el.focus();showToast("Please enter a valid German postcode (5 digits)")}return ok}
+function runAgentsFlow(preNote){if(!checkPostcode())return;
 const sel=$("agent-product"),p=products.find(x=>x.id===sel.value);
 const result=AtelierRuntime.runAgents({product_id:sel.value,product_name:p?p.name:sel.value,
 budget_eur:parseFloat($("agent-budget").value)||0,postcode:$("agent-postcode").value,

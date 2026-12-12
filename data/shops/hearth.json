@@ -1,1 +1,1 @@
-{"currency":"EUR","id":"hearth","name":"Hearth Store","note":"Day 1 skeleton only. Catalog arrives in Sprint 2.","postcode_range":"91074","products":[],"region":"DE","return_days":30,"role":"store","theme_colour":"#7a4a2b","type":"store","warranty_years":2}
+{"currency":"EUR","id":"hearth","name":"Hearth Store","postcode_range":"DE","products":[],"region":"DE","return_days":30,"role":"store","theme_colour":"#7a4a2b","type":"store","warranty_years":2}
