@@ -82,7 +82,7 @@
 <button class="primary" id="peer-review" type="button">Review and call peer</button>
 <button class="ghost" id="peer-reset" type="button">Reset demo scenario</button>
 </div>
-<p class="note" id="peer-expected" aria-live="polite"></p>
+<p class="note" id="peer-expected" aria-live="polite"></p><p class="note">Reset demo scenario restores the oak desk request and clears cart, compare and saved offers on this device. Orders and your AI key are untouched.</p>
 <ul class="peer-outcomes"><li><strong>Atelier self-peer:</strong> runs the current form above and returns a validated offer or a clear no-deal, nothing booked.</li><li><strong>Oak Maker:</strong> returns a maker quote for the selected piece, delivery separate.</li><li><strong>AgentGate:</strong> expect its network to load and validate, or a clear fail-closed error.</li></ul>
 <p class="note">Oak Maker is a separate agentic website with its own manifest and network, live on its own site. Nothing is contacted beyond the address you approved, and the call books nothing on its own.</p>
 <div id="peer-consent" aria-live="polite"></div>
@@ -640,11 +640,11 @@ html=`<p class="offer-msg">Saved for later below. It is not a reservation, so pr
 $("decline-next").innerHTML=html;
 $("decline-next").scrollIntoView({behavior:"smooth",block:"nearest"})}
 catch(err){$("decline-next").innerHTML=`<p class="offer-msg">Sorry, alternatives could not be loaded. You can save this offer above, adjust the budget below, or run the agents again.</p>`}}
-function runAgentsOn(id){activeMinimum=null;$("agent-product").value=id;
+function runAgentsOn(id){activeMinimum=null;$("agent-product").value=id;notifyAgentFormChanged();
 document.querySelector(".agent-panel").scrollIntoView({behavior:"smooth"});
 runAgentsFlow()}
 function rerunWithBudget(){const v=parseFloat($("decline-budget").value)||0;
-activeMinimum=null;$("agent-budget").value=v;runAgentsFlow()}
+activeMinimum=null;$("agent-budget").value=v;notifyAgentFormChanged();runAgentsFlow()}
 function savedOffers(){try{return JSON.parse(localStorage.getItem("atelier_saved_offers")||"[]")}catch(e){return[]}}
 function saveOffer(o){const list=savedOffers().filter(s=>!(s.product_id===o.product_id&&s.total_eur===o.total_eur));
 list.push(Object.assign({},o,{saved_at:new Date().toISOString()}));
@@ -656,7 +656,7 @@ ${list.map((s,i)=>`<div class="saved-row"><div><strong>${s.product_name}</strong
 <span>${eur(s.total_eur)} delivered and assembled to ${s.postcode}</span></div>
 <div class="saved-actions"><button class="primary" type="button" onclick="restoreSaved(${i})">Restore offer</button>
 <button class="ghost" type="button" onclick="removeSaved(${i})">Remove</button></div></div>`).join("")}</div>`:""}
-function restoreSaved(i){const s=savedOffers()[i];if(!s)return;currentOffer=s;declinedOffer=null;
+function restoreSaved(i){const s=savedOffers()[i];if(!s)return;currentOffer=s;declinedOffer=null;if(s.product_id)$("agent-product").value=s.product_id;if(s.postcode)$("agent-postcode").value=s.postcode;if(s.door_width_cm)$("agent-door").value=s.door_width_cm;notifyAgentFormChanged();
 showOffer({status:"deal",offer:s});showToast("Saved offer restored")}
 function removeSaved(i){const list=savedOffers();list.splice(i,1);
 localStorage.setItem("atelier_saved_offers",JSON.stringify(list));renderSavedOffers()}
@@ -668,6 +668,7 @@ if(c.budget_eur)$("agent-budget").value=c.budget_eur;
 else if(c.min_budget_eur)$("agent-budget").value="";
 if(c.postcode)$("agent-postcode").value=c.postcode;
 if(c.door_width_cm)$("agent-door").value=c.door_width_cm;
+notifyAgentFormChanged();
 const p=products.find(x=>x.id===$("agent-product").value);
 const minText=c.min_budget_eur?"minimum "+(c.min_exclusive?"over ":"at least ")+eur(c.min_budget_eur)+", ":"";
 const head=c.no_match?"no matching piece":(p?p.name:"your piece");
@@ -677,9 +678,9 @@ return head+", "+minText+(capVal?"budget cap "+eur(capVal):"no upper cap")+
 (c.notes&&c.notes.length?". "+c.notes.map(n=>String(n).trim().replace(/\.+$/,"")).filter(Boolean).join(". "):"")}
 function chooseAlternative(id,total,keepMinimum){
 const p=products.find(x=>x.id===id);
-if(keepMinimum&&activeMinimum){$("agent-product").value=id;$("agent-budget").value="";
+if(keepMinimum&&activeMinimum){$("agent-product").value=id;$("agent-budget").value="";notifyAgentFormChanged();
 runAgentsFlow("You picked "+(p?p.name:id)+", which still clears your minimum. No upper cap stated.")}
-else{activeMinimum=null;$("agent-product").value=id;$("agent-budget").value=Math.ceil(total);
+else{activeMinimum=null;$("agent-product").value=id;$("agent-budget").value=Math.ceil(total);notifyAgentFormChanged();
 runAgentsFlow("You picked "+(p?p.name:id)+" instead, so the earlier minimum no longer applies.")}}
 function showNoMatch(c,summary){
 currentOffer=null;$("trace").innerHTML="";$("offer").innerHTML="";
@@ -803,6 +804,7 @@ $("webmcp-status").textContent=(r.available&&r.registered.length)
 
 function renderSiteActions(){const el=$("site-actions");if(!el||typeof AtelierActions==="undefined")return;
 el.innerHTML=AtelierActions.CATALOG.map(a=>`<li><strong>${a.name} <span class="effect-badge ${a.effect}">${a.effect==="read"?"Read":"Write"}</span></strong><span>${a.purpose}.${a.requires_confirmation?" Needs your confirmation.":""}</span></li>`).join("")}
+function notifyAgentFormChanged(){["agent-product","agent-budget","agent-postcode","agent-door"].forEach(id=>{const el=$(id);if(el){el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}))}});if(typeof updatePeerExpected==="function")updatePeerExpected()}
 function currentRequest(){const sel=$("agent-product"),p=products.find(x=>x.id===sel.value);
 return{product_id:sel.value,product_name:p?p.name:sel.value,
 budget_eur:parseFloat($("agent-budget").value)||null,
@@ -814,19 +816,26 @@ function updatePeerExpected(){
 const req=currentRequest();const url=$("peer-url").value;
 const isDemo=req.product_id==="oak-desk-140"&&req.budget_eur===450&&req.postcode==="10115"&&req.door_width_cm===78;
 let expected;
-if(url.indexOf("oak-maker-agent")!==-1)expected="Expected: Oak Maker maker quote for "+req.product_name+(isDemo?" of 386.10 EUR":"")+", delivery and assembly separate, nothing booked.";
-else if(url.indexOf("agentgate")!==-1)expected="Expected: AgentGate network loads and validates, or fails closed with a clear error. No offer is promised and nothing is booked.";
+if(url.indexOf("oak-maker-agent")!==-1)expected="Expected: Oak Maker maker quote for "+req.product_name+(isDemo?" of 386.10 EUR":"")+", budget cap "+(req.budget_eur?eur(req.budget_eur):"none stated")+", postcode "+req.postcode+", door "+req.door_width_cm+" cm, delivery and assembly separate, nothing booked.";
+else if(url.indexOf("agentgate")!==-1)expected="Expected: AgentGate network loads and validates for "+req.product_name+", budget cap "+(req.budget_eur?eur(req.budget_eur):"none stated")+", postcode "+req.postcode+", door "+req.door_width_cm+" cm, or fails closed with a clear error. No offer is promised and nothing is booked.";
 else if(url.indexOf("open-agentic-atelier")!==-1)expected="Expected: Atelier self-peer validates and runs "+req.product_name+", budget cap "+(req.budget_eur?eur(req.budget_eur):"none stated")+", postcode "+req.postcode+", door "+req.door_width_cm+" cm"+(isDemo?", giving the 440.10 EUR negotiated offer":"")+". Nothing booked.";
-else expected="Expected: the peer at that address is validated first, then run with "+req.product_name+", postcode "+req.postcode+", door "+req.door_width_cm+" cm, or it fails closed. Nothing booked.";
+else expected="Expected: the peer at that address is validated first, then run with "+req.product_name+", budget cap "+(req.budget_eur?eur(req.budget_eur):"none stated")+", postcode "+req.postcode+", door "+req.door_width_cm+" cm, or it fails closed. Nothing booked.";
 $("peer-expected").textContent=expected}
 function resetDemoScenario(){
-activeMinimum=null;$("agent-product").value="oak-desk-140";$("agent-budget").value="450";
+activeMinimum=null;$("free-request").value="A calm oak desk for a small room, under 450, fits a 78 cm door, delivered to 10115";
+$("understand-status").textContent="";
+$("agent-product").value="oak-desk-140";$("agent-budget").value="450";
 $("agent-postcode").value="10115";$("agent-door").value="78";
 $("peer-preset").value="https://ajeesh1987.github.io/open-agentic-atelier/atelier";
 $("peer-url").value=$("peer-preset").value;
 $("peer-consent").innerHTML="";$("peer-trace").innerHTML="";$("peer-result").innerHTML="";
-$("trace").innerHTML="";$("offer").innerHTML="";currentOffer=null;declinedOffer=null;
-updatePeerExpected();showToast("Demo scenario reset: Oak Desk 140, 450 EUR cap, 10115, 78 cm door")}
+$("trace").innerHTML="";$("offer").innerHTML="";currentOffer=null;declinedOffer=null;checkoutState=null;
+$("checkout").hidden=true;$("checkout-body").innerHTML="";
+cart.clear();renderCart();
+compareSet.clear();saveCompare();renderCompareBar();
+try{localStorage.removeItem("atelier_saved_offers")}catch(e){}
+renderSavedOffers();render();updateFloatingBars();notifyAgentFormChanged();
+showToast("Demo reset: oak desk request restored, cart, compare and saved offers cleared")}
 function setupPeer(){
 updatePeerExpected();
 $("peer-preset").addEventListener("change",e=>{if(e.target.value)$("peer-url").value=e.target.value;updatePeerExpected()});
