@@ -1,59 +1,36 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hearth Store - Atelier</title>
-<style>
-body{font-family:system-ui,sans-serif;max-width:980px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#222}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
-.card{border:1px solid #ccc;border-radius:8px;padding:1rem}.price{font-weight:700;font-size:1.2rem}
-label{display:inline-block;margin:.3rem .8rem .3rem 0}button{padding:.45rem .8rem;cursor:pointer}
-#cart{border:2px solid #7a4a2b;border-radius:8px;padding:1rem;margin:1.5rem 0;background:#fbf7f2}
-.note{background:#fff8e6;border:1px solid #c9a227;border-radius:8px;padding:.8rem}
-</style></head><body>
-<p><a href="index.html">Atelier</a> | <a href="validator.html">Validator</a> | <a href="orders.html">Orders board</a></p>
-<h1>Hearth Store</h1>
-<p>Day 2: human storefront. 12 fictional furniture products from <code>data/products.json</code>. No backend, no payment, no Adidas data. Agent negotiation arrives in Sprint 3.</p>
-<div>
-<label>Material <select id="material"><option value="">All</option><option>oak</option><option>walnut</option><option>pine</option></select></label>
-<label>Max price EUR <input id="maxprice" type="number" min="0" placeholder="450"></label>
-<label>Door width cm <input id="door" type="number" min="0" placeholder="78"></label>
-<button id="apply" type="button">Filter</button> <span id="count"></span>
-</div>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hearth Store — Atelier</title><link rel="stylesheet" href="assets/style.css"></head><body><main class="wrap"><nav><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="shop.html">Shop</a><a href="orders.html">Orders</a><a href="validator.html">Validator</a><a href="agent-manifest.json">Agent manifest</a></div></nav>
+<header class="hero"><div class="eyebrow">Hearth Store · Solid wood, made to last</div>
+<h1>Furniture that feels <em>calm</em> at home.</h1>
+<p class="lede">Twelve pieces in oak, walnut and pine. Clear prices, honest lead times, and a door-fit check before you fall in love with something that will not fit.</p></header>
+<section class="filters" aria-label="Filters">
+<label>Material<select id="material"><option value="">All materials</option><option>oak</option><option>walnut</option><option>pine</option></select></label>
+<label>Max price €<input id="maxprice" type="number" min="0" placeholder="450"></label>
+<label>Your door width cm<input id="door" type="number" min="0" placeholder="78"></label>
+<button class="primary" id="apply" type="button">Filter</button><span class="count" id="count"></span></section>
 <div id="grid" class="grid"></div>
-<section id="cart"><h2>Cart</h2><div id="cart-items">Empty.</div><p id="cart-total"></p>
-<p class="note">Demo only. Nothing is reserved or charged. Human approval gate arrives with the agent flow in Sprint 3.</p></section>
-<script>
-let products=[], cart=new Map();
-const eur=n=>"\u20ac"+n.toFixed(2);
-async function load(){
-  const r=await fetch("data/products.json"); if(!r.ok) throw new Error("products fetch failed");
-  products=(await r.json()).products; render();
-}
-function fits(p,door){ return !door || p.door_width_needed_cm<=door; }
-function render(){
-  const mat=document.getElementById("material").value;
-  const max=parseFloat(document.getElementById("maxprice").value)||Infinity;
-  const door=parseFloat(document.getElementById("door").value)||0;
-  const list=products.filter(p=>(!mat||p.material===mat)&&p.price_eur<=max&&fits(p,door));
-  document.getElementById("count").textContent=list.length+" of "+products.length+" shown";
-  document.getElementById("grid").innerHTML=list.map(p=>`
-   <article class="card"><h3>${p.name}</h3><p class="price">${eur(p.price_eur)}</p>
-   <p>${p.material}, ${p.width_cm} cm, ${p.finish}<br>Stock: ${p.stock} | Lead time: ${p.lead_time_days} days<br>
-   Needs door: ${p.door_width_needed_cm} cm ${door?(fits(p,door)?"(fits)":"(does not fit)"):""}<br>
-   Delivery ${eur(p.delivery_eur)} | Assembly ${eur(p.assembly_eur)}<br>
-   Returns ${p.return_days} days | Warranty ${p.warranty_years} years<br><small>GTIN ${p.gtin}</small></p>
-   <button type="button" onclick="addToCart('${p.id}')">Add to cart</button></article>`).join("")||"<p>No products match.</p>";
-}
-function addToCart(id){ cart.set(id,(cart.get(id)||0)+1); renderCart(); }
-function renderCart(){
-  if(!cart.size){document.getElementById("cart-items").textContent="Empty.";document.getElementById("cart-total").textContent="";return;}
-  let subtotal=0,delivery=0,assembly=0,rows=[];
-  for(const [id,qty] of cart){ const p=products.find(x=>x.id===id);
-    subtotal+=p.price_eur*qty; delivery=Math.max(delivery,p.delivery_eur); assembly+=p.assembly_eur*qty;
-    rows.push(`${p.name} x ${qty}: ${eur(p.price_eur*qty)}`); }
-  document.getElementById("cart-items").innerHTML=rows.join("<br>");
-  document.getElementById("cart-total").innerHTML=
-   `Subtotal ${eur(subtotal)} + delivery ${eur(delivery)} + assembly ${eur(assembly)} = <strong>${eur(subtotal+delivery+assembly)}</strong>`;
-}
+<section class="cart"><h2>Your cart</h2><div id="cart-items">Empty for now.</div><p class="total" id="cart-total"></p>
+<p class="note">Demo only. Nothing is reserved or charged. The human approval gate arrives with the agent flow in Sprint 3.</p></section>
+</main><script>
+let products=[],cart=new Map();const eur=n=>"€"+n.toLocaleString("en-IE",{minimumFractionDigits:2});
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+async function load(){const r=await fetch("data/products.json");if(!r.ok)throw new Error();products=(await r.json()).products;render()}
+function fits(p,d){return !d||p.door_width_needed_cm<=d}
+function render(){const mat=document.getElementById("material").value,max=parseFloat(document.getElementById("maxprice").value)||Infinity,door=parseFloat(document.getElementById("door").value)||0;
+const list=products.filter(p=>(!mat||p.material===mat)&&p.price_eur<=max&&fits(p,door));
+document.getElementById("count").textContent=list.length+" of "+products.length+" pieces";
+document.getElementById("grid").innerHTML=list.map(p=>`<article class="card">
+<img src="${p.image}" alt="${p.image_alt||p.name}" loading="lazy" width="800" height="600">
+<div class="body"><div class="top"><h3>${p.name}</h3><div class="price">${eur(p.price_eur)}</div></div>
+<p class="meta">${cap(p.material)} · ${p.width_cm} cm wide · ${p.finish}<br>${p.stock} in stock · arrives in ${p.lead_time_days} days</p>
+<div class="badges"><span class="badge">Door ${p.door_width_needed_cm} cm${door?" · fits":""}</span><span class="badge">Delivery ${eur(p.delivery_eur)}</span><span class="badge">Assembly ${eur(p.assembly_eur)}</span></div>
+<button class="add" type="button" onclick="addToCart('${p.id}')">Add to cart</button></div></article>`).join("")||"<p>No pieces match. Try widening the filters.</p>"}
+function addToCart(id){cart.set(id,(cart.get(id)||0)+1);renderCart()}
+function renderCart(){if(!cart.size){document.getElementById("cart-items").textContent="Empty for now.";document.getElementById("cart-total").textContent="";return}
+let sub=0,del=0,asm=0,rows=[];for(const[id,q]of cart){const p=products.find(x=>x.id===id);sub+=p.price_eur*q;del=Math.max(del,p.delivery_eur);asm+=p.assembly_eur*q;rows.push(`<p>${p.name} × ${q} — ${eur(p.price_eur*q)}</p>`)}
+document.getElementById("cart-items").innerHTML=rows.join("");
+document.getElementById("cart-total").innerHTML=`Subtotal ${eur(sub)} + delivery ${eur(del)} + assembly ${eur(asm)} = <strong>${eur(sub+del+asm)}</strong>`}
 document.getElementById("apply").addEventListener("click",render);
-load().catch(e=>{document.getElementById("grid").innerHTML="<p class=note>Could not load products. Serve this folder over HTTP or GitHub Pages, do not open with file://.</p>";});
+["material","maxprice","door"].forEach(id=>document.getElementById(id).addEventListener("input",render));
+load().catch(()=>document.getElementById("grid").innerHTML="<p>Could not load products. Serve over HTTP or GitHub Pages, not file://.</p>");
 </script></body></html>

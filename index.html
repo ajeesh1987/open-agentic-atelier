@@ -1,52 +1,16 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atelier - Open Agentic Furniture Atelier</title>
-<style>
-  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #222; }
-  h1 { font-size: 1.6rem; }
-  .card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
-  .status { background: #f2f7f2; border-color: #7aa87a; }
-  a { color: #2b4a6b; }
-  code { background: #f0f0f0; padding: 0.1em 0.3em; border-radius: 4px; }
-</style>
-</head>
-<body>
-<h1>Atelier - Open Agentic Furniture Atelier</h1>
-<p>A store, a maker, and a delivery crew that agents can find, talk to, and buy from, in the browser, with no server.</p>
-<p>Three connected furniture businesses, one submission for the Cognizant Open Agentic Web Challenge. Deadline: 11 January 2027, 16:00 UTC.</p>
-
-<div class="card status">
-  <strong>Day 2 status: human storefront ready.</strong>
-  <p>Manifest, network, links, and three shop profiles are in place, plus 12 products, filters, room fit check, and cart in the Hearth Store. No negotiation logic yet, no backend, no database, no payment. Agent network arrives in Sprint 3.</p>
-  <p><a href="shop.html">Open the Hearth Store</a> | <a href="validator.html">Open the validator</a> to check all three manifests against MVP Profile 0.2.</p>
-</div>
-
-<div class="card">
-  <h2>The three sites</h2>
-  <ul>
-    <li><strong>Hearth Store</strong> - the customer-facing furniture store</li>
-    <li><strong>Oak Maker</strong> - the workshop that makes to order</li>
-    <li><strong>Carry and Fit</strong> - delivery and installation</li>
-  </ul>
-  <p>One codebase, three shop profiles. See <code>data/shops/</code>.</p>
-</div>
-
-<div class="card">
-  <h2>Agent network</h2>
-  <p>Six agents: front_man (Shopper), catalog_agent, maker_agent, delivery_agent, trust_agent, arbiter_agent. Max 12 steps per run, max 3 calls per agent, 20 second timeout per call, fail closed. Human approval is required before anything is reserved.</p>
-</div>
-
-<div class="card">
-  <h2>Public files</h2>
-  <ul>
-    <li><a href="agent-manifest.json">agent-manifest.json</a></li>
-    <li><a href="atelier.network.json">atelier.network.json</a></li>
-    <li><a href="links.json">links.json</a></li>
-    <li><a href="validator.html">validator.html</a></li>
-  </ul>
-</div>
-</body>
-</html>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier — Open Agentic Furniture</title><link rel="stylesheet" href="assets/style.css"></head><body><main class="wrap"><nav><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="shop.html">Shop</a><a href="orders.html">Orders</a><a href="validator.html">Validator</a><a href="agent-manifest.json">Agent manifest</a></div></nav>
+<header class="hero"><div class="eyebrow">Cognizant Open Agentic Web Challenge</div>
+<h1>A store agents can <em>shop</em>, with you in control.</h1>
+<p class="lede">Hearth Store, Oak Maker and Carry &amp; Fit. Three connected furniture businesses that agents can find, talk to and buy from in the browser, with no server and a human approval gate.</p>
+<a class="cta" href="shop.html">Browse the collection →</a></header>
+<section class="cards">
+<article class="panel"><img src="assets/products/oak-desk-140.svg" alt="Oak Desk 140"><h2>Hearth Store</h2><p>The customer-facing shop. Twelve solid-wood pieces, clear prices, door-fit checks and a working cart.</p><p><a href="shop.html"><strong>Open the shop →</strong></a></p></article>
+<article class="panel"><img src="assets/products/walnut-sideboard.svg" alt="Walnut Sideboard"><h2>Oak Maker</h2><p>The workshop that makes to order, with material stock and honest lead times.</p></article>
+<article class="panel"><img src="assets/products/pine-bed-160.svg" alt="Pine Bed Frame 160"><h2>Carry &amp; Fit</h2><p>Delivery and installation, with slots held only after you approve the offer.</p></article>
+</section>
+<section class="panel section"><div class="eyebrow">Day 2 · Human storefront ready</div><h2>Built open, checked in public.</h2>
+<p>Six agents are defined in the network file: shopper, catalog, maker, delivery, trust and arbiter. Max 12 steps, fail closed, human approval before anything is reserved. Agent negotiation arrives in Sprint 3.</p>
+<p><a href="validator.html"><strong>Run the validator →</strong></a> &nbsp; <a href="agent-manifest.json">agent-manifest.json</a> · <a href="atelier.network.json">atelier.network.json</a> · <a href="links.json">links.json</a></p>
+<p class="note">Deadline 11 January 2027, 16:00 UTC. Fictional furniture only, no backend, no payment, no Adidas data.</p></section>
+</main></body></html>
