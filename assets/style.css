@@ -364,3 +364,8 @@ body.checkout-open .cart-bar,body.checkout-open .compare-bar{display:none!import
 .dev-footer>a+a::before{content:"\00B7";margin-right:10px;color:var(--muted);line-height:1}
 @media(max-width:640px){.dev-footer{gap:4px 8px}.dev-footer>a+a::before{margin-right:8px}}
 .cart-bar[hidden],.compare-bar[hidden]{display:none!important}
+.dev-footer>a+a::before{content:"•";font-size:10px;transform:translateY(-1px)}
+
+/* Cart bar: one clean pill, no double-pill look */
+.cart-bar{background:#fffdf9;color:var(--ink);border:1px solid var(--line);padding:8px 8px 8px 20px;gap:14px;box-shadow:0 16px 40px rgba(58,38,22,.22)}
+.cart-bar .primary{padding:11px 20px}
