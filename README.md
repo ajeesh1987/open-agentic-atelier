@@ -16,28 +16,28 @@ before anything is reserved.
 Built for the Cognizant Open Agentic Web Challenge. Plain HTML, CSS and
 JavaScript on static hosting. No backend, no build step, no database.
 
-## Judge demo: first 60 seconds
+## Demo path
 
-1. **Negotiation (0 to 25s):** open the
-   [shop agent panel](https://ajeesh1987.github.io/open-agentic-atelier/shop.html#agent-offer),
-   press **Run agents**. First total is €483 against a €450 budget, the
+1. **Negotiation:** open the
+   [shop agent panel](https://ajeesh1987.github.io/open-agentic-atelier/shop.html#agent-offer)
+   and press **Run agents**. First total is €483 against a €450 budget, the
    arbiter opens Negotiation round 1, the maker accepts a counter, and
    the final offer is €440.10 delivered and assembled. Nothing is
    reserved until the human approves.
-2. **Peer consent (25 to 45s):** in the shop peer panel, choose
-   **Oak Maker**. The consent step names the external origin, purpose
-   and exact fields shared, and states the BYOK key and private context
-   are never sent. Approve it and the separate Oak Maker site returns a
-   maker quote, loaded and validated locally.
-3. **Community tool (45 to 60s):** open
+2. **Peer consent:** in the shop peer panel, choose **Oak Maker**. The
+   consent step names the external origin, purpose and exact fields
+   shared, and states the BYOK key and private context are never sent.
+   Approve it and the separate Oak Maker site returns a maker quote,
+   loaded and validated locally.
+3. **Community tool:** open
    [Agentify your shop](https://ajeesh1987.github.io/open-agentic-atelier/tools.html).
    Generate agent files for a sample shop, then validate the Atelier
    peer preset. The validator reports PASS 5 of 5, ready to call.
-
-Then, if time allows: decline the offer for alternatives and
-renegotiation, approve it for guest checkout with cash on delivery, and
-open the [validator](https://ajeesh1987.github.io/open-agentic-atelier/validator.html)
-for the Profile 0.3 checks, 41 of 41 PASS.
+4. **Decline, checkout and validation:** decline the offer for
+   alternatives and renegotiation, approve it for guest checkout with
+   cash on delivery, and open the
+   [validator](https://ajeesh1987.github.io/open-agentic-atelier/validator.html)
+   for the Profile 0.3 checks, 41 of 41 PASS.
 
 ## What it does
 
@@ -257,7 +257,7 @@ stored with the order.
 Atelier follows the Open Agentic Web MVP Profile 0.3
 (https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md).
 
-| Challenge requirement | Where it lives |
+| Profile area | Where it lives |
 | --- | --- |
 | Public conforming JSON describing the agent network | `agent-manifest.json` (networks array with `name`, `front_man`, `hocon`), `atelier.network.json` (Neuro SAN shape: `metadata` plus `tools`, each agent with function description, instructions, parameters schema and callable agents), `links.json` (`version: 1`, symbolic peer names mapped to peer URLs) |
 | Runtime file that runs the network in the browser | `runtime.js`, plus `peer.js` (peer loading), `identity.js` (identity/mandate), `byok.js`, `webmcp.js`, `actions.js` |
@@ -317,8 +317,7 @@ developers, built while creating this project:
   fetched; no key or private details are sent.
 
 Small shops should not need a platform to be agent-ready. This lowers the
-first step to a form and three downloads, which is the potential-impact
-case: a real problem (agent shoppers cannot discover or transact with
+first step to a form and three downloads, which is the impact case: a real problem (agent shoppers cannot discover or transact with
 small merchants), a real audience (independent shops and their
 developers), and a working tool they can use today.
 
