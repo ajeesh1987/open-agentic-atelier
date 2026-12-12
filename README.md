@@ -1,5 +1,9 @@
 # Atelier — Open Agentic Furniture
 
+[![Live site](https://img.shields.io/badge/live-GitHub%20Pages-2f4638)](https://ajeesh1987.github.io/open-agentic-atelier/)
+[![Validator](https://img.shields.io/badge/validator-Profile%200.3%20PASS-2f4638)](https://ajeesh1987.github.io/open-agentic-atelier/validator.html)
+[![Licence](https://img.shields.io/badge/licence-MIT-a85d3b)](LICENSE)
+
 A furniture store agents can shop, with you in control: three connected
 businesses, six agents, one complete offer, and a human approval gate
 before anything is reserved.
@@ -19,7 +23,7 @@ talk to and buy from in the browser:
 
 - **Hearth Store** — the customer-facing shop: twelve solid-wood pieces
   in oak, walnut and pine, clear prices, stock, lead times, door-fit
-  checks, filters and a cart.
+  checks, filters, product detail pages with dimensions, care and a door-fit checker, side-by-side compare for up to three pieces, and a cart.
 - **Oak Maker** — the workshop that quotes each piece and may counter
   once within its own discount limit. The floor price is never shown.
 - **Carry & Fit** — delivery and assembly, with door-fit and slot checks.
@@ -27,6 +31,19 @@ talk to and buy from in the browser:
 A shopper — human or agent — asks for a piece, a budget, a postcode and
 a door width. Six agents build one complete offer with a visible trace.
 Nothing is reserved or charged until a human approves the final offer.
+
+
+## Screenshots
+
+Live site: https://ajeesh1987.github.io/open-agentic-atelier/ ·
+Shop: https://ajeesh1987.github.io/open-agentic-atelier/shop.html
+
+![Atelier shop with product cards](assets/products/oak-desk-140.jpg)
+
+Product imagery used across the shop (generated catalogue photography,
+consistent light room): [oak desk](assets/products/oak-desk-140.jpg) ·
+[walnut sideboard](assets/products/walnut-sideboard.jpg) ·
+[pine bed frame](assets/products/pine-bed-160.jpg).
 
 ## Demo flow
 
@@ -211,9 +228,62 @@ case: a real problem (agent shoppers cannot discover or transact with
 small merchants), a real audience (independent shops and their
 developers), and a working tool they can use today.
 
-Product imagery is generated catalogue photography in a consistent light
+Accessibility and mobile: keyboard-operable dialogs with focus return,
+visible focus outlines, labelled controls, 44px tap targets, reduced-motion
+support, and a 375px layout pass where dialogs go full-screen and compare
+scrolls horizontally. Product imagery is generated catalogue photography in a consistent light
 room, compressed for static hosting (about 660 KB for all twelve pieces),
 with no baked-in text and no licensed stock.
+
+
+## Potential impact
+
+Agent shoppers cannot buy from a shop they cannot read. As more shoppers
+ask an AI agent to find, compare and negotiate for them, a large platform
+can afford a team to become agent-ready, while an independent furniture
+shop, maker or local retailer usually cannot. The agent skips the small
+shop and buys from whoever is machine-readable, so the merchant loses
+the sale without ever knowing the customer existed. That is the problem
+Atelier addresses, for independent merchants and the developers who build
+for them.
+
+The answer shown here needs no platform and no server: publish three
+open files (manifest, agent network, links), and any agent can discover
+the shop, check stock, price, delivery and door fit, negotiate within
+published rules, and bring the human one complete offer to approve.
+Agents identify themselves and work within a human-approved mandate, so
+trust does not depend on pretending to be a person.
+
+The shared community tool, [Agentify your shop](tools.html), turns that
+into a first step any small merchant can take today: fill in a short
+form, download the three agent files, and validate another shop's agent
+address before calling it. It is free, runs entirely in the browser, and
+is linked from the homepage for merchants and developers.
+
+### Devpost-ready summary
+
+- **Problem:** independent shops are invisible to agent shoppers because
+  their catalogue, prices and rules are not machine-readable.
+- **Solution:** an open agentic furniture store (Hearth Store, Oak
+  Maker, Carry & Fit) where six agents build one complete, checked
+  offer and a human approves it before anything is reserved.
+- **Specification:** public Profile 0.3 manifest, Neuro SAN network and
+  links; browser runtime; BYOK optional; WebMCP tools and registered
+  site actions; peer loading with consent, exact name match and
+  fail-closed validation.
+- **Interoperability:** calls a separate Oak Maker agentic website and
+  was tested against AgentGate, another challenge entry; other sites
+  can call Atelier at its `/atelier` peer address.
+- **Trust:** agents identify as agents, sign requests under a
+  human-approved mandate, and approve-offer can never book by itself.
+- **Product experience:** product detail and compare, decline recovery
+  with alternatives, premium guest checkout with cash on delivery and
+  offline payment, order history on the device.
+- **Community tool:** Agentify your shop generates agent files for
+  other merchants and validates peer sites, shared free at `tools.html`.
+- **Demo in one line:** Oak Desk 140, budget 450 EUR, door 78 cm:
+  first total 483 EUR, maker counter, final offer 440.10 EUR delivered
+  and assembled, approved by the human at checkout.
 
 ## Privacy and security
 

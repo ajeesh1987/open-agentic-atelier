@@ -17,7 +17,14 @@
       "finish": "natural oil",
       "gtin": "4260000000001",
       "image": "assets/products/oak-desk-140.jpg",
-      "image_alt": "Oak Desk 140 in oak, photographed in a calm light room"
+      "image_alt": "Oak Desk 140 in oak, photographed in a calm light room",
+      "depth_cm": 70,
+      "height_cm": 75,
+      "room": "Home office",
+      "description": "A calm solid-oak desk for focused work, with room for a laptop, notebook and lamp. The natural oil finish keeps the grain visible and can be refreshed at home.",
+      "care": "Wipe with a damp cloth. Re-oil once or twice a year. Use coasters for hot drinks.",
+      "maker_note": "Made to order by Oak Maker, the workshop behind Atelier. Each piece is checked for stock, lead time and door fit by the agents before you approve an offer.",
+      "sustainability": "Solid wood, natural oil finish, no veneer. Built to be repaired and re-oiled rather than replaced, with 30-day returns and a 2-year warranty."
     },
     {
       "id": "oak-desk-160",
@@ -35,7 +42,14 @@
       "finish": "natural oil",
       "gtin": "4260000000002",
       "image": "assets/products/oak-desk-160.jpg",
-      "image_alt": "Oak Desk 160 in oak, photographed in a calm light room"
+      "image_alt": "Oak Desk 160 in oak, photographed in a calm light room",
+      "depth_cm": 80,
+      "height_cm": 75,
+      "room": "Home office",
+      "description": "A wider solid-oak desk for two screens or spreading out drawings and papers. Sturdy legs, honest joinery and a natural oil finish.",
+      "care": "Wipe with a damp cloth. Re-oil once or twice a year. Use coasters for hot drinks.",
+      "maker_note": "Made to order by Oak Maker, the workshop behind Atelier. Each piece is checked for stock, lead time and door fit by the agents before you approve an offer.",
+      "sustainability": "Solid wood, natural oil finish, no veneer. Built to be repaired and re-oiled rather than replaced, with 30-day returns and a 2-year warranty."
     },
     {
       "id": "walnut-desk-140",
@@ -53,7 +67,14 @@
       "finish": "natural oil",
       "gtin": "4260000000003",
       "image": "assets/products/walnut-desk-140.jpg",
-      "image_alt": "Walnut Desk 140 in walnut, photographed in a calm light room"
+      "image_alt": "Walnut Desk 140 in walnut, photographed in a calm light room",
+      "depth_cm": 70,
+      "height_cm": 75,
+      "room": "Home office",
+      "description": "A rich walnut desk that makes a small office feel warm. Solid wood throughout, finished with natural oil so small marks can be repaired, not hidden.",
+      "care": "Dust with a soft cloth. Re-oil when the surface looks dry. Keep out of harsh direct sun.",
+      "maker_note": "Made to order by Oak Maker, the workshop behind Atelier. Each piece is checked for stock, lead time and door fit by the agents before you approve an offer.",
+      "sustainability": "Solid wood, natural oil finish, no veneer. Built to be repaired and re-oiled rather than replaced, with 30-day returns and a 2-year warranty."
     },
     {
       "id": "pine-table-180",
@@ -71,7 +92,14 @@
       "finish": "natural oil",
       "gtin": "4260000000004",
       "image": "assets/products/pine-table-180.jpg",
-      "image_alt": "Pine Table 180 in pine, photographed in a calm light room"
+      "image_alt": "Pine Table 180 in pine, photographed in a calm light room",
+      "depth_cm": 90,
+      "height_cm": 75,
+      "room": "Dining room",
+      "description": "A generous pine table for family meals, homework and everything in between. Light in colour, solid in feel, easy to live with.",
+      "care": "Wipe spills quickly. Re-oil or wax as needed. Pine softens with use and takes on character.",
+      "maker_note": "Made to order by Oak Maker, the workshop behind Atelier. Each piece is checked for stock, lead time and door fit by the agents before you approve an offer.",
+      "sustainability": "Solid wood, natural oil finish, no veneer. Built to be repaired and re-oiled rather than replaced, with 30-day returns and a 2-year warranty."
     },
     {
       "id": "oak-dining-200",
@@ -89,7 +117,14 @@
       "finish": "natural oil",
       "gtin": "4260000000005",
       "image": "assets/products/oak-dining-200.jpg",
-      "image_alt": "Oak Dining Table 200 in oak, photographed in a calm light room"
+      "image_alt": "Oak Dining Table 200 in oak, photographed in a calm light room",
+      "depth_cm": 100,
+      "height_cm": 75,
+      "room": "Dining room",
+      "description": "A solid-oak dining table that seats a crowd and still feels calm. Built to be gathered around for years, then handed on.",
+      "care": "Wipe with a damp cloth. Re-oil once or twice a year. Use mats under hot dishes.",
+      "maker_note": "Made to order by Oak Maker, the workshop behind Atelier. Each piece is checked for stock, lead time and door fit by the agents before you approve an offer.",
+      "sustainability": "Solid wood, natural oil finish, no veneer. Built to be repaired and re-oiled rather than replaced, with 30-day returns and a 2-year warranty."
     },
     {
       "id": "walnut-sideboard",
@@ -107,7 +142,14 @@
       "finish": "natural oil",
       "gtin": "4260000000006",
       "image": "assets/products/walnut-sideboard.jpg",
-      "image_alt": "Walnut Sideboard in walnut, photographed in a calm light room"
+      "image_alt": "Walnut Sideboard in walnut, photographed in a calm light room",
+      "depth_cm": 45,
+      "height_cm": 80,
+      "room": "Living room",
+      "description": "A walnut sideboard with calm lines and deep storage for dishes, linens and the things you want out of sight. Natural oil finish, solid wood doors.",
+      "care": "Dust with a soft cloth. Re-oil when dry. Open doors gently while the wood settles in.",
+      "maker_note": "Made to order by Oak Maker, the workshop behind Atelier. Each piece is checked for stock, lead time and door fit by the agents before you approve an offer.",
+      "sustainability": "Solid wood, natural oil finish, no veneer. Built to be repaired and re-oiled rather than replaced, with 30-day returns and a 2-year warranty."
     },
     {
       "id": "oak-bookshelf",
@@ -125,7 +167,14 @@
       "finish": "natural oil",
       "gtin": "4260000000007",
       "image": "assets/products/oak-bookshelf.jpg",
-      "image_alt": "Oak Bookshelf in oak, photographed in a calm light room"
+      "image_alt": "Oak Bookshelf in oak, photographed in a calm light room",
+      "depth_cm": 32,
+      "height_cm": 180,
+      "room": "Living room or study",
+      "description": "A tall solid-oak bookshelf for books, boxes and plants. Narrow enough for a hallway, strong enough for a full library.",
+      "care": "Dust shelves regularly. Re-oil occasionally. Anchor to the wall if children climb.",
+      "maker_note": "Made to order by Oak Maker, the workshop behind Atelier. Each piece is checked for stock, lead time and door fit by the agents before you approve an offer.",
+      "sustainability": "Solid wood, natural oil finish, no veneer. Built to be repaired and re-oiled rather than replaced, with 30-day returns and a 2-year warranty."
     },
     {
       "id": "pine-bed-160",
@@ -143,7 +192,14 @@
       "finish": "natural oil",
       "gtin": "4260000000008",
       "image": "assets/products/pine-bed-160.jpg",
-      "image_alt": "Pine Bed Frame 160 in pine, photographed in a calm light room"
+      "image_alt": "Pine Bed Frame 160 in pine, photographed in a calm light room",
+      "depth_cm": 210,
+      "height_cm": 95,
+      "room": "Bedroom",
+      "description": "A solid-pine bed frame for a 160 cm mattress, with a warm headboard and quiet, sturdy slats. No squeaks, no shortcuts.",
+      "care": "Wipe with a dry cloth. Tighten bolts after the first month. Re-oil or wax as needed.",
+      "maker_note": "Made to order by Oak Maker, the workshop behind Atelier. Each piece is checked for stock, lead time and door fit by the agents before you approve an offer.",
+      "sustainability": "Solid wood, natural oil finish, no veneer. Built to be repaired and re-oiled rather than replaced, with 30-day returns and a 2-year warranty."
     },
     {
       "id": "oak-wardrobe",
@@ -161,7 +217,14 @@
       "finish": "natural oil",
       "gtin": "4260000000009",
       "image": "assets/products/oak-wardrobe.jpg",
-      "image_alt": "Oak Wardrobe in oak, photographed in a calm light room"
+      "image_alt": "Oak Wardrobe in oak, photographed in a calm light room",
+      "depth_cm": 60,
+      "height_cm": 210,
+      "room": "Bedroom",
+      "description": "A solid-oak wardrobe with hanging space and shelves, made to order in the workshop. The piece you buy once and keep.",
+      "care": "Dust with a soft cloth. Re-oil occasionally. Leave a little air gap behind it.",
+      "maker_note": "Made to order by Oak Maker, the workshop behind Atelier. Each piece is checked for stock, lead time and door fit by the agents before you approve an offer.",
+      "sustainability": "Solid wood, natural oil finish, no veneer. Built to be repaired and re-oiled rather than replaced, with 30-day returns and a 2-year warranty."
     },
     {
       "id": "walnut-coffee",
@@ -179,7 +242,14 @@
       "finish": "natural oil",
       "gtin": "4260000000010",
       "image": "assets/products/walnut-coffee.jpg",
-      "image_alt": "Walnut Coffee Table in walnut, photographed in a calm light room"
+      "image_alt": "Walnut Coffee Table in walnut, photographed in a calm light room",
+      "depth_cm": 60,
+      "height_cm": 42,
+      "room": "Living room",
+      "description": "A low walnut coffee table with a lower shelf for books and remotes. Rich colour, soft edges, natural oil finish.",
+      "care": "Use coasters. Wipe spills quickly. Re-oil when the top looks dry.",
+      "maker_note": "Made to order by Oak Maker, the workshop behind Atelier. Each piece is checked for stock, lead time and door fit by the agents before you approve an offer.",
+      "sustainability": "Solid wood, natural oil finish, no veneer. Built to be repaired and re-oiled rather than replaced, with 30-day returns and a 2-year warranty."
     },
     {
       "id": "oak-bench",
@@ -197,7 +267,14 @@
       "finish": "natural oil",
       "gtin": "4260000000011",
       "image": "assets/products/oak-bench.jpg",
-      "image_alt": "Oak Bench in oak, photographed in a calm light room"
+      "image_alt": "Oak Bench in oak, photographed in a calm light room",
+      "depth_cm": 35,
+      "height_cm": 45,
+      "room": "Hallway or dining room",
+      "description": "A solid-oak bench for the hallway, dining table or foot of the bed. Simple, strong and easy to move where you need it.",
+      "care": "Wipe with a damp cloth. Re-oil once or twice a year.",
+      "maker_note": "Made to order by Oak Maker, the workshop behind Atelier. Each piece is checked for stock, lead time and door fit by the agents before you approve an offer.",
+      "sustainability": "Solid wood, natural oil finish, no veneer. Built to be repaired and re-oiled rather than replaced, with 30-day returns and a 2-year warranty."
     },
     {
       "id": "pine-shelving",
@@ -215,7 +292,14 @@
       "finish": "natural oil",
       "gtin": "4260000000012",
       "image": "assets/products/pine-shelving.jpg",
-      "image_alt": "Pine Shelving Unit in pine, photographed in a calm light room"
+      "image_alt": "Pine Shelving Unit in pine, photographed in a calm light room",
+      "depth_cm": 35,
+      "height_cm": 120,
+      "room": "Kitchen, hallway or study",
+      "description": "An open pine shelving unit for baskets, bowls and everyday things. Light, practical and easy to style.",
+      "care": "Dust regularly. Wipe with a damp cloth. Re-oil or wax as needed.",
+      "maker_note": "Made to order by Oak Maker, the workshop behind Atelier. Each piece is checked for stock, lead time and door fit by the agents before you approve an offer.",
+      "sustainability": "Solid wood, natural oil finish, no veneer. Built to be repaired and re-oiled rather than replaced, with 30-day returns and a 2-year warranty."
     }
   ]
 }

@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hearth Store — Atelier</title><meta name="description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><link rel="stylesheet" href="assets/style.css?v=20261212-8"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="orders.html">Orders</a></div></nav>
+<title>Hearth Store — Atelier</title><meta name="description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><link rel="stylesheet" href="assets/style.css?v=20261212-9"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Hearth Store — Atelier"><meta property="og:description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><meta property="og:url" content="https://ajeesh1987.github.io/open-agentic-atelier/shop.html"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hearth Store — Atelier"><meta name="twitter:description" content="Solid-wood furniture agents can shop, with your approval before anything is reserved."><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="orders.html">Orders</a></div></nav>
 <header class="hero"><div class="eyebrow">Hearth Store · Solid wood, made to last</div>
 <h1>Furniture that feels <em>calm</em> at home.</h1>
 <p class="lede">Twelve pieces in oak, walnut and pine. Clear prices, honest lead times, and a door-fit check before you fall in love with something that will not fit.</p></header>
@@ -110,14 +110,18 @@
 <p class="note">Nothing is reserved or charged until you approve the final offer.</p><div id="cart-actions"></div></section>
 <section class="checkout" id="checkout" aria-label="Checkout" hidden><div id="checkout-body"></div></section>
 </main>
+
+<div id="compare-bar" class="compare-bar" hidden><span id="compare-bar-text"></span><button class="primary" type="button" onclick="openCompare()">Compare now</button><button class="ghost compare-clear" type="button" onclick="clearCompare()">Clear</button></div>
+<dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><div id="detail-body"></div></dialog>
+<dialog id="compare-dialog" class="compare-dialog" aria-labelledby="compare-title"><div id="compare-body"></div></dialog>
 <div id="cart-bar" class="cart-bar" hidden><span id="cart-bar-text"></span><button class="primary" type="button" onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">View cart</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script src="runtime.js?v=20261212-8"></script>
-<script src="byok.js?v=20261212-8"></script>
-<script src="webmcp.js?v=20261212-8"></script>
-<script src="peer.js?v=20261212-8"></script>
-<script src="identity.js?v=20261212-8"></script>
-<script src="actions.js?v=20261212-8"></script>
+<script src="runtime.js?v=20261212-9"></script>
+<script src="byok.js?v=20261212-9"></script>
+<script src="webmcp.js?v=20261212-9"></script>
+<script src="peer.js?v=20261212-9"></script>
+<script src="identity.js?v=20261212-9"></script>
+<script src="actions.js?v=20261212-9"></script>
 <script>
 let products=[],cart=new Map(),currentOffer=null,checkoutState=null,declinedOffer=null,toastTimer=null,agentIdentity=null,agentMandate=null,signedRequest=null;
 const eur=n=>"€"+Number(n).toLocaleString("en-IE",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -127,20 +131,22 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const PAYMENT_LABELS={cod:"Cash on delivery (COD)",bank_transfer:"Bank transfer after invoice",pay_in_store:"Pay in store / offline"};
 async function load(){const r=await fetch("data/products.json");if(!r.ok)throw new Error();products=(await r.json()).products;
 $("agent-product").innerHTML=products.map(p=>`<option value="${p.id}">${p.name} · ${eur(p.price_eur)}</option>`).join("");
-render();renderCart();renderSavedOffers();setupBYOK();setupWebMCP();setupPeer();setupIdentity();renderSiteActions()}
+loadCompare();render();renderCart();renderSavedOffers();renderCompareBar();setupBYOK();setupWebMCP();setupPeer();setupIdentity();renderSiteActions()}
 function fits(p,d){return !d||p.door_width_needed_cm<=d}
 function render(){const mat=$("material").value,max=parseFloat($("maxprice").value)||Infinity,door=parseFloat($("door").value)||0;
 const list=products.filter(p=>(!mat||p.material===mat)&&p.price_eur<=max&&fits(p,door));
 $("count").textContent=list.length+" of "+products.length+" pieces";
-$("grid").innerHTML=list.map(p=>{const q=cart.get(p.id)||0;return `<article class="card">
-<img src="${p.image}" alt="${p.image_alt||p.name}" loading="lazy" width="800" height="600">
-<div class="body"><div class="top"><h3>${p.name}</h3><div class="price">${eur(p.price_eur)}</div></div>
+$("grid").innerHTML=list.map(p=>{const q=cart.get(p.id)||0;const inCompare=compareSet.has(p.id);return `<article class="card">
+<button class="card-photo" type="button" onclick="openDetail('${p.id}')" aria-label="View details for ${esc(p.name)}"><img src="${p.image}" alt="${esc(p.image_alt||p.name)}" loading="lazy" decoding="async" width="800" height="600"></button>
+<div class="body"><div class="top"><h3><button class="card-title" type="button" onclick="openDetail('${p.id}')">${esc(p.name)}</button></h3><div class="price">${eur(p.price_eur)}</div></div>
 <p class="meta">${cap(p.material)} · ${p.width_cm} cm wide · ${p.finish}<br>${p.stock} in stock · arrives in ${p.lead_time_days} days</p>
 <div class="badges"><span class="badge">Door ${p.door_width_needed_cm} cm${door?" · fits":""}</span><span class="badge">Delivery ${eur(AtelierRuntime.DELIVERY_EUR)}</span><span class="badge">Assembly ${eur(AtelierRuntime.ASSEMBLY_EUR)}</span>${q?`<span class="badge fit">In cart × ${q}</span>`:""}</div>
-<button class="add" id="add-${p.id}" type="button" onclick="addToCart('${p.id}')">${q?"Add another":"Add to cart"}</button></div></article>`}).join("")||"<p>No pieces match. Try widening the filters.</p>"}
+<div class="card-actions"><button class="add" id="add-${p.id}" type="button" onclick="addToCart('${p.id}')">${q?"Add another":"Add to cart"}</button>
+<div class="card-actions-row"><button class="ghost card-ghost" type="button" onclick="openDetail('${p.id}')">View details</button>
+<button class="ghost card-ghost compare-toggle${inCompare?" selected":""}" type="button" aria-pressed="${inCompare}" onclick="toggleCompare('${p.id}')">${inCompare?"Comparing ✓":"Compare"}</button></div></div></div></article>`}).join("")||"<p>No pieces match. Try widening the filters.</p>"}
 function showToast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;t.classList.add("show");
 clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.classList.remove("show");t.hidden=true},2600)}
-function addToCart(id){cart.set(id,(cart.get(id)||0)+1);const p=products.find(x=>x.id===id);
+function addToCart(id,qty){qty=Math.max(1,parseInt(qty)||1);cart.set(id,(cart.get(id)||0)+qty);const p=products.find(x=>x.id===id);
 render();renderCart();
 const b=$("add-"+id);if(b){const old=b.textContent;b.textContent="Added ✓";b.classList.add("added");
 setTimeout(()=>{b.textContent=old;b.classList.remove("added")},1400)}
@@ -154,7 +160,7 @@ function renderCart(){const t=cartTotals();
 $("cart-count").textContent=t.items?"· "+t.items+(t.items===1?" item":" items"):"";
 if(!cart.size){$("cart-items").textContent="Empty for now. Add a piece and it will show up here.";$("cart-total").innerHTML="";$("cart-actions").innerHTML="";$("cart-bar").hidden=true;return}
 $("cart-items").innerHTML=[...cart].map(([id,q])=>{const p=products.find(x=>x.id===id);return `<div class="cart-row">
-<img src="${p.image}" alt="${p.image_alt||p.name}"><div class="cart-row-main"><strong>${p.name}</strong><span>${eur(p.price_eur)} each</span></div>
+<img src="${p.image}" alt="${esc(p.image_alt||p.name)}" loading="lazy" decoding="async" width="72" height="54"><div class="cart-row-main"><strong>${p.name}</strong><span>${eur(p.price_eur)} each</span></div>
 <div class="qty"><button type="button" aria-label="One fewer ${p.name}" onclick="changeQty('${id}',-1)">−</button><span>${q}</span><button type="button" aria-label="One more ${p.name}" onclick="changeQty('${id}',1)">+</button></div>
 <div class="cart-line">${eur(p.price_eur*q)}</div>
 <button class="remove" type="button" onclick="removeItem('${id}')">Remove</button></div>`}).join("");
@@ -400,6 +406,105 @@ $("checkout").hidden=false;
 $("checkout").scrollIntoView({behavior:"smooth",block:"start"});
 $("confirmation-heading").focus({preventScroll:true});
 showToast("Order confirmed. "+order.id)}
+
+/* Product detail and compare */
+let compareSet=new Set(),lastFocused=null,detailProductId=null;
+function deliveredTotal(p){return Math.round((p.price_eur+AtelierRuntime.DELIVERY_EUR+AtelierRuntime.ASSEMBLY_EUR)*100)/100}
+function loadCompare(){try{const ids=JSON.parse(localStorage.getItem("atelier_compare")||"[]");
+compareSet=new Set((Array.isArray(ids)?ids:[]).filter(id=>products.some(p=>p.id===id)).slice(0,3))}catch(e){compareSet=new Set()}}
+function saveCompare(){try{localStorage.setItem("atelier_compare",JSON.stringify([...compareSet]))}catch(e){}}
+function renderCompareBar(){const bar=$("compare-bar");if(!bar)return;
+bar.hidden=compareSet.size===0;
+$("compare-bar-text").textContent=compareSet.size===0?"":compareSet.size+(compareSet.size===1?" piece":" pieces")+" to compare"+(compareSet.size<2?" · pick at least one more":"")}
+function toggleCompare(id){
+if(compareSet.has(id)){compareSet.delete(id);showToast("Removed from compare")}
+else{if(compareSet.size>=3){showToast("Compare holds up to 3 pieces. Clear one first.");return}
+compareSet.add(id);const p=products.find(x=>x.id===id);showToast((p?p.name:"Piece")+" added to compare")}
+saveCompare();render();renderCompareBar();
+const d=$("detail-dialog");if(d&&d.open&&detailProductId)renderDetail(detailProductId,true)}
+function clearCompare(){compareSet.clear();saveCompare();render();renderCompareBar();showToast("Compare cleared")}
+function openDialog(dlg){lastFocused=document.activeElement;
+if(typeof dlg.showModal==="function"){if(!dlg.open)dlg.showModal()}else dlg.setAttribute("open","");
+const first=dlg.querySelector("[data-autofocus]")||dlg.querySelector("button,input,select,[tabindex]");
+if(first)first.focus()}
+function closeDialog(dlg){if(typeof dlg.close==="function"&&dlg.open)dlg.close();else dlg.removeAttribute("open");
+if(lastFocused&&typeof lastFocused.focus==="function")lastFocused.focus()}
+function doorFitHtml(p,door){if(!door)return "Enter your door width to check fit.";
+return door>=p.door_width_needed_cm?("✓ Fits your "+door+" cm door (needs "+p.door_width_needed_cm+" cm).")
+:("✗ Does not fit a "+door+" cm door. This piece needs "+p.door_width_needed_cm+" cm.")}
+function renderDetail(id,keepFocus){const p=products.find(x=>x.id===id);if(!p)return;detailProductId=id;
+const door=parseFloat($("agent-door").value)||parseFloat($("door").value)||78;
+const inCompare=compareSet.has(id);
+$("detail-body").innerHTML=
+'<button class="dialog-close" type="button" data-autofocus onclick="closeDialog(document.getElementById(\'detail-dialog\'))" aria-label="Close details">✕</button>'+
+'<div class="detail-grid"><div class="detail-media"><img src="'+esc(p.image)+'" alt="'+esc(p.image_alt||p.name)+'" decoding="async" width="800" height="600">'+
+'<div class="badges"><span class="badge">'+esc(p.room||"At home")+'</span><span class="badge">'+p.stock+' in stock</span><span class="badge">Ready in '+p.lead_time_days+' days</span></div></div>'+
+'<div class="detail-main"><div class="eyebrow">'+esc(cap(p.material))+' · '+esc(p.finish)+'</div>'+
+'<h2 id="detail-title">'+esc(p.name)+'</h2><p class="detail-price">'+eur(p.price_eur)+'</p>'+
+'<p>'+esc(p.description||"")+'</p>'+
+'<dl class="spec-list">'+
+'<div><dt>Dimensions</dt><dd>'+p.width_cm+' cm wide'+(p.depth_cm?' × '+p.depth_cm+' cm deep':'')+(p.height_cm?' × '+p.height_cm+' cm high':'')+'</dd></div>'+
+'<div><dt>Material and finish</dt><dd>'+esc(cap(p.material))+', '+esc(p.finish)+'</dd></div>'+
+'<div><dt>Stock and lead time</dt><dd>'+p.stock+' in stock · ready in '+p.lead_time_days+' days</dd></div>'+
+'<div><dt>Door width needed</dt><dd>'+p.door_width_needed_cm+' cm</dd></div>'+
+'<div><dt>Delivery and assembly</dt><dd>'+eur(AtelierRuntime.DELIVERY_EUR)+' delivery · '+eur(AtelierRuntime.ASSEMBLY_EUR)+' assembly</dd></div>'+
+'<div><dt>Estimated total</dt><dd><strong>'+eur(deliveredTotal(p))+'</strong> delivered and assembled, before any maker counter</dd></div>'+
+'</dl>'+
+'<div class="door-check"><label>Your door width cm<input id="detail-door" type="number" min="0" value="'+door+'" inputmode="numeric"></label>'+
+'<p id="detail-door-result" class="door-result" aria-live="polite">'+esc(doorFitHtml(p,door))+'</p></div>'+
+'<p class="note"><strong>Care.</strong> '+esc(p.care||"")+'</p>'+
+'<p class="note"><strong>From the maker.</strong> '+esc(p.maker_note||"")+'</p>'+
+'<p class="note"><strong>Built to last.</strong> '+esc(p.sustainability||"")+'</p>'+
+'<div class="detail-actions"><label class="qty-label">Quantity<input id="detail-qty" type="number" min="1" max="9" value="1" inputmode="numeric"></label>'+
+'<button class="primary" type="button" onclick="addFromDetail(\''+p.id+'\')">Add to cart</button>'+
+'<button class="ghost" type="button" onclick="runAgentsFromDetail(\''+p.id+'\')">Run agents for this piece</button>'+
+'<button class="ghost compare-toggle'+(inCompare?" selected":"")+'" type="button" aria-pressed="'+inCompare+'" onclick="toggleCompare(\''+p.id+'\')">'+(inCompare?"Comparing ✓":"Add to compare")+'</button>'+
+'</div></div></div>';
+const doorInput=$("detail-door");
+doorInput.addEventListener("input",()=>{const v=parseFloat(doorInput.value)||0;
+$("detail-door-result").textContent=doorFitHtml(p,v);
+$("detail-door-result").classList.toggle("bad",!!v&&v<p.door_width_needed_cm)});
+$("detail-door-result").classList.toggle("bad",door<p.door_width_needed_cm)}
+function openDetail(id){renderDetail(id);openDialog($("detail-dialog"))}
+function addFromDetail(id){const qty=parseInt(($("detail-qty")||{}).value)||1;
+addToCart(id,qty);closeDialog($("detail-dialog"))}
+function runAgentsFromDetail(id){closeDialog($("detail-dialog"));runAgentsOn(id)}
+function compareHighlights(list){
+const best=Math.min(...list.map(deliveredTotal));
+const fastest=Math.min(...list.map(p=>p.lead_time_days));
+const narrowest=Math.min(...list.map(p=>p.door_width_needed_cm));
+return{best:best,fastest:fastest,narrowest:narrowest}}
+function openCompare(){const list=[...compareSet].map(id=>products.find(p=>p.id===id)).filter(Boolean);
+let html='<button class="dialog-close" type="button" data-autofocus onclick="closeDialog(document.getElementById(\'compare-dialog\'))" aria-label="Close compare">✕</button>'+
+'<div class="eyebrow">Compare</div><h2 id="compare-title">Compare pieces</h2>';
+if(list.length<2){html+='<p class="offer-msg">Pick at least two pieces to compare. Use the Compare button on any product card, up to three pieces.</p>'+
+'<div class="offer-actions"><button class="primary" type="button" onclick="closeDialog(document.getElementById(\'compare-dialog\'));document.getElementById(\'grid\').scrollIntoView({behavior:\'smooth\'})">Browse pieces</button></div>'}
+else{const h=compareHighlights(list);
+const cell=(p,val,win,label)=>'<td'+(win?' class="compare-win"':'')+'>'+val+(win?' <span class="win-tag">'+label+'</span>':'')+'</td>';
+html+='<div class="compare-scroll"><table class="compare-table"><caption class="visually-hidden">Comparison of '+list.length+' pieces</caption><thead><tr><th scope="col"><span class="visually-hidden">Feature</span></th>'+
+list.map(p=>'<th scope="col"><img src="'+esc(p.image)+'" alt="'+esc(p.image_alt||p.name)+'" loading="lazy" decoding="async" width="800" height="600"><span>'+esc(p.name)+'</span></th>').join("")+'</tr></thead><tbody>'+
+'<tr><th scope="row">Price</th>'+list.map(p=>cell(p,eur(p.price_eur),deliveredTotal(p)===h.best,"Best value")).join("")+'</tr>'+
+'<tr><th scope="row">Delivered and assembled estimate</th>'+list.map(p=>cell(p,"<strong>"+eur(deliveredTotal(p))+"</strong>",deliveredTotal(p)===h.best,"Best value")).join("")+'</tr>'+
+'<tr><th scope="row">Material</th>'+list.map(p=>'<td>'+esc(cap(p.material))+' · '+esc(p.finish)+'</td>').join("")+'</tr>'+
+'<tr><th scope="row">Width</th>'+list.map(p=>'<td>'+p.width_cm+' cm</td>').join("")+'</tr>'+
+'<tr><th scope="row">Door width needed</th>'+list.map(p=>cell(p,p.door_width_needed_cm+" cm",p.door_width_needed_cm===h.narrowest,"Easiest fit")).join("")+'</tr>'+
+'<tr><th scope="row">Stock</th>'+list.map(p=>'<td>'+p.stock+' in stock</td>').join("")+'</tr>'+
+'<tr><th scope="row">Lead time</th>'+list.map(p=>cell(p,p.lead_time_days+" days",p.lead_time_days===h.fastest,"Fastest")).join("")+'</tr>'+
+'<tr><th scope="row">Room</th>'+list.map(p=>'<td>'+esc(p.room||"")+'</td>').join("")+'</tr>'+
+'<tr><th scope="row"><span class="visually-hidden">Actions</span></th>'+list.map(p=>'<td><div class="compare-actions">'+
+'<button class="add" type="button" onclick="addToCart(\''+p.id+'\')">Add to cart</button>'+
+'<button class="ghost" type="button" onclick="closeDialog(document.getElementById(\'compare-dialog\'));runAgentsOn(\''+p.id+'\')">Run agents</button>'+
+'<button class="ghost" type="button" onclick="toggleCompare(\''+p.id+'\');openCompare()">Remove</button></div></td>').join("")+'</tr>'+
+'</tbody></table></div>'+
+'<p class="note">Estimates use '+eur(AtelierRuntime.DELIVERY_EUR)+' delivery and '+eur(AtelierRuntime.ASSEMBLY_EUR)+' assembly, before any maker counter. Run agents for a checked offer within your budget and door width.</p>'+
+'<div class="offer-actions"><button class="ghost" type="button" onclick="clearCompare();closeDialog(document.getElementById(\'compare-dialog\'))">Clear compare</button></div>'}
+$("compare-body").innerHTML=html;openDialog($("compare-dialog"))}
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;
+["detail-dialog","compare-dialog"].forEach(id=>{const d=$(id);if(d&&d.open&&typeof d.close!=="function")closeDialog(d)})});
+["detail-dialog","compare-dialog"].forEach(id=>{const d=$(id);if(d)d.addEventListener("click",e=>{
+const r=d.getBoundingClientRect();
+if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog(d)})});
+
 function declineOffer(){if(!currentOffer)return;declinedOffer=currentOffer;currentOffer=null;
 const o=declinedOffer;
 $("offer").innerHTML=`<div class="decline-card"><h3>No problem. What put you off?</h3>
@@ -422,7 +527,7 @@ $("offer").scrollIntoView({behavior:"smooth",block:"nearest"})}
 function altCards(list,emptyMsg){
 if(!list.length)return `<p class="offer-msg">${emptyMsg}</p>`;
 return `<div class="alt-grid">${list.map(p=>`<article class="alt-card">
-<img src="${p.image}" alt="${p.image_alt||p.name}" loading="lazy">
+<img src="${p.image}" alt="${esc(p.image_alt||p.name)}" loading="lazy" decoding="async" width="800" height="600">
 <h4>${p.name}</h4>
 <p class="meta">${cap(p.material)} · ${eur(p.price_eur)} · ready in ${p.lead_time_days} days<br>Needs a ${p.door_width_needed_cm} cm door · ${p.stock} in stock</p>
 <p class="alt-total">About ${eur(p.estimated_total_eur)} delivered and assembled</p>
