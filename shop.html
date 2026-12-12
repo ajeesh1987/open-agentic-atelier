@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hearth Store — Atelier</title><link rel="stylesheet" href="assets/style.css"></head><body><main class="wrap"><nav><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="shop.html">Shop</a><a href="orders.html">Orders</a><a href="validator.html">Validator</a><a href="agent-manifest.json">Agent manifest</a></div></nav>
+<title>Hearth Store — Atelier</title><link rel="stylesheet" href="assets/style.css?v=20261212-4"></head><body><main class="wrap"><nav><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="shop.html">Shop</a><a href="orders.html">Orders</a></div></nav>
 <header class="hero"><div class="eyebrow">Hearth Store · Solid wood, made to last</div>
 <h1>Furniture that feels <em>calm</em> at home.</h1>
 <p class="lede">Twelve pieces in oak, walnut and pine. Clear prices, honest lead times, and a door-fit check before you fall in love with something that will not fit.</p></header>
@@ -8,6 +8,29 @@
 <div class="eyebrow">Agents, working for you</div>
 <h2>Let agents build your offer.</h2>
 <p class="note">Tell them the piece, your budget, postcode and door width. They check stock, price, delivery and fit, then bring you one offer to approve. Nothing is reserved until you say yes.</p>
+<div class="free-text">
+<label class="free-label">Or describe it in your own words
+<input id="free-request" type="text" placeholder="A calm oak desk for a small room, under 450, fits a 78 cm door, delivered to 91074"></label>
+<button class="primary" id="understand" type="button">Understand my request</button>
+</div>
+<p class="note" id="understand-status" aria-live="polite"></p>
+<details class="byok">
+<summary>Use your own AI key (optional)</summary>
+<p class="note">With your own key, your AI model reads your words above and turns them into a piece, budget, postcode and door width. The shop agents still set every price. Your key stays in this browser tab, is sent only to the provider you choose, and is never saved on our side. Without a key, everything below still works.</p>
+<div class="byok-form">
+<label>Provider<select id="byok-provider">
+<option value="openai">OpenAI</option>
+<option value="openrouter">OpenRouter</option>
+<option value="gemini">Google Gemini</option>
+<option value="custom">Custom (OpenAI-compatible)</option>
+</select></label>
+<label>Model<input id="byok-model" type="text" value="gpt-4o-mini" autocomplete="off"></label>
+<label id="byok-endpoint-wrap" hidden>Endpoint<input id="byok-endpoint" type="url" placeholder="https://your-provider.example/v1/chat/completions" autocomplete="off"></label>
+<label>Your API key<input id="byok-key" type="password" placeholder="Paste your key" autocomplete="off"></label>
+<button class="ghost" id="byok-clear" type="button">Clear key</button>
+</div>
+<p class="note" id="byok-status" aria-live="polite"></p>
+</details>
 <div class="agent-form">
 <label>Piece<select id="agent-product"></select></label>
 <label>Budget €<input id="agent-budget" type="number" min="0" value="450"></label>
@@ -18,6 +41,20 @@
 <ol id="trace" class="trace" aria-live="polite"></ol>
 <div id="offer"></div>
 <div id="saved-offers"></div>
+</section>
+
+<section class="agents-section" aria-label="For AI agents">
+<div class="eyebrow">For AI agents</div>
+<h2>Your agent can shop here too.</h2>
+<p class="note" id="webmcp-status">Browser agents can use these tools on this page. Offers always need your approval before anything is reserved.</p>
+<ul class="tool-list">
+<li><strong>search_products</strong><span>Find pieces by material, price, door width or words.</span></li>
+<li><strong>get_product</strong><span>See one piece in detail.</span></li>
+<li><strong>check_door_fit</strong><span>Check a piece fits your door.</span></li>
+<li><strong>request_offer</strong><span>Ask the agents for one complete offer.</span></li>
+<li><strong>approve_offer</strong><span>Ask you to review and approve. It cannot book anything itself.</span></li>
+</ul>
+<p class="note">Open files for agents: <a href="agent-manifest.json">agent-manifest.json</a> · <a href="atelier.network.json">atelier.network.json</a> · <a href="links.json">links.json</a> · <a href="validator.html">validator</a></p>
 </section>
 
 <section class="filters" aria-label="Filters">
@@ -31,7 +68,9 @@
 </main>
 <div id="cart-bar" class="cart-bar" hidden><span id="cart-bar-text"></span><button class="primary" type="button" onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">View cart</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script src="runtime.js"></script>
+<script src="runtime.js?v=20261212-4"></script>
+<script src="byok.js?v=20261212-4"></script>
+<script src="webmcp.js?v=20261212-4"></script>
 <script>
 let products=[],cart=new Map(),currentOffer=null,declinedOffer=null,toastTimer=null;
 const eur=n=>"€"+Number(n).toLocaleString("en-IE",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -39,7 +78,7 @@ const cap=s=>s[0].toUpperCase()+s.slice(1);
 const $=id=>document.getElementById(id);
 async function load(){const r=await fetch("data/products.json");if(!r.ok)throw new Error();products=(await r.json()).products;
 $("agent-product").innerHTML=products.map(p=>`<option value="${p.id}">${p.name} · ${eur(p.price_eur)}</option>`).join("");
-render();renderCart();renderSavedOffers()}
+render();renderCart();renderSavedOffers();setupBYOK();setupWebMCP()}
 function fits(p,d){return !d||p.door_width_needed_cm<=d}
 function render(){const mat=$("material").value,max=parseFloat($("maxprice").value)||Infinity,door=parseFloat($("door").value)||0;
 const list=products.filter(p=>(!mat||p.material===mat)&&p.price_eur<=max&&fits(p,door));
@@ -78,20 +117,21 @@ $("cart-bar").hidden=false}
 $("apply").addEventListener("click",render);
 ["material","maxprice","door"].forEach(id=>$(id).addEventListener("input",render));
 
-function runAgentsFlow(){
+function runAgentsFlow(preNote){
 const sel=$("agent-product"),p=products.find(x=>x.id===sel.value);
 const result=AtelierRuntime.runAgents({product_id:sel.value,product_name:p?p.name:sel.value,
 budget_eur:parseFloat($("agent-budget").value)||0,postcode:$("agent-postcode").value,
 door_width_cm:parseFloat($("agent-door").value)||0},products);
 currentOffer=result.status==="deal"?result.offer:null;
 $("offer").innerHTML="";$("trace").innerHTML="";
+if(preNote){const li=document.createElement("li");li.innerHTML=`<strong>Your request</strong><span>${preNote}</span>`;$("trace").appendChild(li)}
 $("run-agents").disabled=true;$("run-agents").textContent="Agents working…";
 result.trace.forEach((s,i)=>setTimeout(()=>{
 const li=document.createElement("li");li.innerHTML=`<strong>${s.label}</strong><span>${s.message}</span>`;
 $("trace").appendChild(li);
 if(i===result.trace.length-1){$("run-agents").disabled=false;$("run-agents").textContent="Run agents";showOffer(result)}
 },350*(i+1)))}
-$("run-agents").addEventListener("click",runAgentsFlow);
+$("run-agents").addEventListener("click",()=>runAgentsFlow());
 function showOffer(result){
 if(!result.offer){$("offer").innerHTML=`<p class="offer-msg">No offer this time. Adjust the request and run the agents again.</p>`;return}
 const o=result.offer,deal=result.status==="deal";
@@ -124,7 +164,9 @@ $("offer").innerHTML=`<div class="decline-card"><h3>No problem. What put you off
 <button type="button" class="chip" onclick="declineReason('slow',this)">Delivery too slow</button>
 <button type="button" class="chip" onclick="declineReason('wrong',this)">Wrong piece</button>
 <button type="button" class="chip" onclick="declineReason('browsing',this)">Just browsing</button></div>
-<div id="decline-next"></div>
+<div class="decline-save-row"><button class="ghost" id="decline-save" type="button" onclick="saveDeclinedOffer()">Save offer for later</button>
+<span class="note">Saving is not a reservation.</span></div>
+<div id="decline-next" aria-live="polite"></div>
 <div class="budget-adjust"><label>Or adjust your budget
 <span class="budget-row"><input id="decline-budget" type="range" min="200" max="1000" step="10" value="${o.budget_eur}">
 <strong id="decline-budget-out">${eur(o.budget_eur)}</strong></span></label>
@@ -140,10 +182,27 @@ return `<div class="alt-grid">${list.map(p=>`<article class="alt-card">
 <p class="meta">${cap(p.material)} · ${eur(p.price_eur)} · ready in ${p.lead_time_days} days<br>Needs a ${p.door_width_needed_cm} cm door · ${p.stock} in stock</p>
 <p class="alt-total">About ${eur(p.estimated_total_eur)} delivered and assembled</p>
 <button class="add" type="button" onclick="runAgentsOn('${p.id}')">Run agents on this</button></article>`).join("")}</div>`}
+function declineAlternatives(reason,o){
+try{if(AtelierRuntime.alternativesFor)return AtelierRuntime.alternativesFor(reason,o,products)}catch(e){}
+const current=products.find(x=>x.id===o.product_id);if(!current||reason==="browsing")return[];
+const est=p=>{const first=p.price_eur+AtelierRuntime.DELIVERY_EUR+AtelierRuntime.ASSEMBLY_EUR;
+const floor=Math.round((p.price_eur*0.9+AtelierRuntime.DELIVERY_EUR+AtelierRuntime.ASSEMBLY_EUR)*100)/100;
+return first<=o.budget_eur?first:floor};
+let pool=products.filter(x=>x.id!==current.id&&x.stock>0&&x.door_width_needed_cm<=o.door_width_cm);
+if(reason==="expensive")pool=pool.filter(x=>x.price_eur<current.price_eur).sort((a,b)=>b.price_eur-a.price_eur);
+else if(reason==="slow")pool=pool.filter(x=>x.lead_time_days<current.lead_time_days)
+.sort((a,b)=>a.lead_time_days-b.lead_time_days||a.price_eur-b.price_eur);
+else if(reason==="wrong")pool=pool.filter(x=>est(x)<=o.budget_eur).sort((a,b)=>b.price_eur-a.price_eur);
+else return[];
+return pool.slice(0,3).map(x=>Object.assign({},x,{estimated_total_eur:est(x)}))}
+function saveDeclinedOffer(){if(!declinedOffer)return;saveOffer(declinedOffer);
+const b=$("decline-save");if(b){b.textContent="Saved for later ✓";b.disabled=true}
+$("decline-next").innerHTML=`<p class="offer-msg">Saved below under Saved for later. It is not a reservation, so price and stock can change. Restore it any time to approve.</p>`}
 function declineReason(reason,btn){
 document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("selected",c===btn));
-const o=declinedOffer;if(!o)return;
-const alts=AtelierRuntime.alternativesFor(reason,o,products);
+const o=declinedOffer;if(!o){$("decline-next").innerHTML=`<p class="offer-msg">That offer is no longer available. Run the agents again.</p>`;return}
+try{
+const alts=declineAlternatives(reason,o);
 let html="";
 if(reason==="expensive")html=`<h4>Cheaper pieces that fit your ${o.door_width_cm} cm door</h4>`+
 altCards(alts,"No cheaper piece fits that door. Try raising the budget below.");
@@ -152,9 +211,12 @@ altCards(alts,"Nothing in stock is ready sooner and fits that door.");
 else if(reason==="wrong")html=`<h4>Different pieces within your ${eur(o.budget_eur)} budget</h4>`+
 altCards(alts,"No alternative fits that door and budget together. Try adjusting the budget below.");
 else if(reason==="browsing"){saveOffer(o);
+const b=$("decline-save");if(b){b.textContent="Saved for later ✓";b.disabled=true}
 html=`<p class="offer-msg">Saved for later below. It is not a reservation, so price and stock can change. Keep browsing the collection, and restore it any time.</p>
 <p><button class="primary" type="button" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Keep browsing</button></p>`}
-$("decline-next").innerHTML=html}
+$("decline-next").innerHTML=html;
+$("decline-next").scrollIntoView({behavior:"smooth",block:"nearest"})}
+catch(err){$("decline-next").innerHTML=`<p class="offer-msg">Sorry, alternatives could not be loaded. You can save this offer above, adjust the budget below, or run the agents again.</p>`}}
 function runAgentsOn(id){$("agent-product").value=id;
 document.querySelector(".agent-panel").scrollIntoView({behavior:"smooth"});
 runAgentsFlow()}
@@ -175,5 +237,71 @@ function restoreSaved(i){const s=savedOffers()[i];if(!s)return;currentOffer=s;de
 showOffer({status:"deal",offer:s});showToast("Saved offer restored")}
 function removeSaved(i){const list=savedOffers();list.splice(i,1);
 localStorage.setItem("atelier_saved_offers",JSON.stringify(list));renderSavedOffers()}
+
+function applyConstraints(c){
+if(c.product_id)$("agent-product").value=c.product_id;
+if(c.budget_eur)$("agent-budget").value=c.budget_eur;
+if(c.postcode)$("agent-postcode").value=c.postcode;
+if(c.door_width_cm)$("agent-door").value=c.door_width_cm;
+const p=products.find(x=>x.id===$("agent-product").value);
+return (p?p.name:"your piece")+", budget "+eur(parseFloat($("agent-budget").value)||0)+
+", postcode "+$("agent-postcode").value+", door "+$("agent-door").value+" cm"}
+function setupBYOK(){
+try{const k=sessionStorage.getItem("atelier_byok_key");if(k)$("byok-key").value=k;
+const prov=sessionStorage.getItem("atelier_byok_provider");if(prov)$("byok-provider").value=prov;
+const model=sessionStorage.getItem("atelier_byok_model");if(model)$("byok-model").value=model;
+const ep=sessionStorage.getItem("atelier_byok_endpoint");if(ep)$("byok-endpoint").value=ep}catch(e){}
+syncBYOKFields();
+$("byok-provider").addEventListener("change",()=>{
+const prov=AtelierBYOK.PROVIDERS[$("byok-provider").value];
+if(prov&&prov.defaultModel)$("byok-model").value=prov.defaultModel;syncBYOKFields();saveBYOK()});
+["byok-model","byok-endpoint","byok-key"].forEach(id=>$(id).addEventListener("input",saveBYOK));
+$("byok-clear").addEventListener("click",()=>{$("byok-key").value="";
+try{sessionStorage.removeItem("atelier_byok_key")}catch(e){}
+$("byok-status").textContent="Key cleared from this tab.";showToast("AI key cleared")});
+$("understand").addEventListener("click",understandRequest);
+$("free-request").addEventListener("keydown",e=>{if(e.key==="Enter")understandRequest()})}
+function syncBYOKFields(){$("byok-endpoint-wrap").hidden=$("byok-provider").value!=="custom"}
+function saveBYOK(){try{
+sessionStorage.setItem("atelier_byok_provider",$("byok-provider").value);
+sessionStorage.setItem("atelier_byok_model",$("byok-model").value);
+sessionStorage.setItem("atelier_byok_endpoint",$("byok-endpoint").value);
+if($("byok-key").value)sessionStorage.setItem("atelier_byok_key",$("byok-key").value);
+else sessionStorage.removeItem("atelier_byok_key")}catch(e){}}
+async function understandRequest(){
+const text=$("free-request").value.trim();
+if(!text){$("understand-status").textContent="Describe what you are looking for first, or use the form below.";return}
+const key=$("byok-key").value.trim();
+if(!key){const c=AtelierBYOK.parseLocally(text,products);const summary=applyConstraints(c);
+$("understand-status").textContent="Understood without an AI key: "+summary+". Check the form, the agents are running.";
+runAgentsFlow("Understood from your words: "+summary+".");return}
+$("understand").disabled=true;$("understand").textContent="Your AI is reading…";
+try{const c=await AtelierBYOK.callModel({provider:$("byok-provider").value,
+model:$("byok-model").value,key:key,endpoint:$("byok-endpoint").value,
+text:text,products:products});
+const summary=applyConstraints(c);
+$("understand-status").textContent="Your AI understood: "+summary+". The shop agents set the price from here.";
+runAgentsFlow("Understood by your AI model: "+summary+". Prices are set by the shop agents.")}
+catch(err){const c=AtelierBYOK.parseLocally(text,products);const summary=applyConstraints(c);
+$("understand-status").textContent="Your AI could not be reached ("+err.message+"), so we read it the simple way instead: "+summary+".";
+runAgentsFlow("Understood from your words: "+summary+".")}
+finally{$("understand").disabled=false;$("understand").textContent="Understand my request"}}
+function setupWebMCP(){
+const tools=AtelierWebMCP.createTools({
+getProducts:()=>products,runtime:AtelierRuntime,getCurrentOffer:()=>currentOffer,
+onToolCall:(name,message)=>{const li=document.createElement("li");
+li.innerHTML=`<strong>AI agent tool</strong><span>${message}</span>`;$("trace").appendChild(li);
+document.querySelector(".agent-panel").scrollIntoView({behavior:"smooth",block:"nearest"})},
+onOffer:result=>{currentOffer=result.status==="deal"?result.offer:null;
+$("trace").innerHTML=result.trace.map(s=>`<li><strong>${s.label}</strong><span>${s.message}</span></li>`).join("");
+showOffer(result)},
+requestHumanApproval:offer=>{if(offer){$("offer").scrollIntoView({behavior:"smooth",block:"center"});
+$("offer").classList.add("needs-approval");
+setTimeout(()=>$("offer").classList.remove("needs-approval"),2400);
+showToast("Please review the offer and press Approve offer yourself")}
+else showToast("No offer to approve yet")}});
+const r=AtelierWebMCP.register(tools,window);
+if(r.available&&r.registered.length)$("webmcp-status").textContent=
+"Your browser supports agent tools, and "+r.registered.length+" tools are ready on this page. Offers always need your approval before anything is reserved."}
 load().catch(()=>$("grid").innerHTML="<p>Could not load products. Please refresh the page.</p>");
 </script></body></html>
