@@ -88,33 +88,33 @@
         "No negotiation needed: first total " + eur(firstTotal) + " is " +
         (minBudget ? minText + (budget ? " and within your " + eur(budget) + " budget cap" : ", and no upper cap was stated")
           : budget ? "within your " + eur(budget) + " budget cap" : "presented with no upper cap stated") +
-        ", so the list price stands. Deal.", "No negotiation needed");
+        ", so the list price stands. Deal.", "No negotiation");
       return { trace: trace, offer: makeOffer(product.price_eur, firstTotal, false, "not-needed"), status: "deal" };
     }
     if (budget && budget >= floorTotal && minBudget && !meetsMinimum(floorTotal)) {
-      step("arbiter_agent", "Arbiter Agent · Negotiation round 1",
+      step("arbiter_agent", "Arbiter Agent",
         "Negotiation round 1 stopped: first total " + eur(firstTotal) + " clears your " + minText + " minimum, but the maker counter " +
         eur(floorTotal) + " would drop below it. No deal at a " + eur(budget) +
         " budget cap; raise the cap to " + eur(firstTotal) + " to keep the total above your minimum.");
       return { trace: trace, offer: makeOffer(floorPrice, floorTotal, true, "blocked-by-minimum"), status: "below-minimum" };
     }
     if (budget && budget >= floorTotal) {
-      step("arbiter_agent", "Arbiter Agent · Negotiation round 1",
+      step("arbiter_agent", "Arbiter Agent",
         "Negotiation round 1: first total " + eur(firstTotal) + " is over your " + eur(budget) +
         " budget cap, so I counter the maker at " + eur(floorPrice) + " for the piece, " +
         eur(floorTotal) + " delivered and assembled.", "Negotiation round 1");
-      step("maker_agent", "Maker Agent · Maker accepted counter",
+      step("maker_agent", "Maker Agent",
         "Maker accepted counter: piece price drops from " + eur(product.price_eur) + " to " +
         eur(floorPrice) + ", a negotiation saving of " + eur(round2(product.price_eur - floorPrice)) +
         ". Final total " + eur(floorTotal) + (minBudget ? ", still " + minText : "") +
-        ", within your " + eur(budget) + " budget cap. Deal.", "Maker accepted counter");
+        ", within your " + eur(budget) + " budget cap. Deal.", "Counter accepted");
       return { trace: trace, offer: makeOffer(floorPrice, floorTotal, true, "accepted"), status: "deal" };
     }
-    step("arbiter_agent", "Arbiter Agent · Negotiation round 1",
+    step("arbiter_agent", "Arbiter Agent",
       "Negotiation round 1: first total " + eur(firstTotal) + " is over your " + eur(budget) +
       " budget cap, so I counter the maker at " + eur(floorPrice) + " for the piece, " +
       eur(floorTotal) + " delivered and assembled.", "Negotiation round 1");
-    step("maker_agent", "Maker Agent · Negotiation failed",
+    step("maker_agent", "Maker Agent",
       "Negotiation failed: " + eur(floorPrice) + " is the best piece price the maker can do, so the " +
       "floor total is " + eur(floorTotal) + ", still " + eur(round2(floorTotal - budget)) +
       " over your " + eur(budget) + " budget cap. No deal at this budget. " +

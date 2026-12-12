@@ -279,7 +279,18 @@
     return { id: id, provider: PROVIDERS[id], warning: warning };
   }
 
-  function providerError(providerId, status) {
+  function providerError(providerId, status, bodyText, model) {
+    var body = String(bodyText || "");
+    if ((providerId === "otari" || providerId === "otari_eu") &&
+        (status === 424 || /provider_not_configured/i.test(body))) {
+      var providerName = String(model || "").split(":")[0] || "that";
+      return new Error("Mozilla Otari returned 424 (provider_not_configured): the \u201c" +
+        providerName + "\u201d model provider is not configured or enabled in your Otari " +
+        "organisation, so " + (model || "that model") + " cannot run. Check the Otari " +
+        "dashboard for models your org can use, click Load models here and pick one of " +
+        "those, or configure/enable that provider in Otari first. The simple fallback " +
+        "reader was used instead, so your request still worked without the model.");
+    }
     if ((providerId === "otari" || providerId === "otari_eu") && status === 421)
       return new Error("Mozilla Otari returned 421 (wrong region). EU keys (otk_v1_eu_...) need Mozilla Otari (EU); other keys need Mozilla Otari.");
     if ((providerId === "otari" || providerId === "otari_eu") && status === 401)
@@ -287,6 +298,35 @@
     if (status === 401)
       return new Error("Your AI provider returned 401. Check your API key.");
     return new Error("Your AI provider returned " + status + ".");
+  }
+
+  /* Lists models the visitor's Otari organisation can actually use,
+     so nobody has to guess whether a provider is configured. */
+  async function listModels(opts) {
+    var resolved = resolveProvider(opts.provider, opts.key);
+    var providerId = resolved.id;
+    if (providerId !== "otari" && providerId !== "otari_eu")
+      throw new Error("Load models is available for Mozilla Otari providers.");
+    if (!opts.key) throw new Error("Paste your Otari API key first, then click Load models.");
+    var endpoint = resolved.warning ? resolved.provider.endpoint
+      : (String(opts.endpoint || "").trim() || resolved.provider.endpoint);
+    var modelsUrl = endpoint.replace(/\/chat\/completions\/?$/, "") + "/models";
+    if (!/^https:\/\//.test(modelsUrl)) throw new Error("Please enter an https Otari endpoint first.");
+    var fetchImpl = opts.fetchImpl || global.fetch;
+    var res = await fetchImpl(modelsUrl, {
+      method: "GET",
+      headers: { "Authorization": "Bearer " + opts.key }
+    });
+    if (!res.ok)
+      throw providerError(providerId, res.status,
+        await res.text().catch(function () { return ""; }), opts.model);
+    var data = await res.json();
+    var rows = Array.isArray(data) ? data
+      : (data && (data.data || data.models)) || [];
+    var models = rows.map(function (r) {
+      return typeof r === "string" ? r : (r && (r.id || r.name)) || "";
+    }).filter(Boolean);
+    return { models: models, warning: resolved.warning, endpoint: modelsUrl };
   }
 
   /* Calls the visitor's chosen provider directly from their browser.
@@ -303,18 +343,19 @@
     var res, data, content;
 
     if (providerId === "gemini") {
-      res = await fetchImpl(provider.endpoint + "/" + encodeURIComponent(model) + ":generateContent", {
+      res = await fetchImpl((String(opts.endpoint || "").trim() || provider.endpoint).replace(/\/$/, "") + "/" + encodeURIComponent(model) + ":generateContent", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": opts.key },
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
       });
-      if (!res.ok) throw providerError(providerId, res.status);
+      if (!res.ok) throw providerError(providerId, res.status, await res.text().catch(function () { return ""; }), model);
       data = await res.json();
       content = data && data.candidates && data.candidates[0] &&
         data.candidates[0].content && data.candidates[0].content.parts &&
         data.candidates[0].content.parts.map(function (p) { return p.text || ""; }).join("");
     } else {
-      var endpoint = providerId === "custom" ? String(opts.endpoint || "").trim() : provider.endpoint;
+      var endpoint = resolved.warning ? provider.endpoint
+        : (String(opts.endpoint || "").trim() || provider.endpoint);
       if (!/^https:\/\//.test(endpoint)) throw new Error("Please enter an https endpoint for your provider.");
       res = await fetchImpl(endpoint, {
         method: "POST",
@@ -327,7 +368,7 @@
           ]
         })
       });
-      if (!res.ok) throw providerError(providerId, res.status);
+      if (!res.ok) throw providerError(providerId, res.status, await res.text().catch(function () { return ""; }), model);
       data = await res.json();
       content = data && data.choices && data.choices[0] && data.choices[0].message &&
         data.choices[0].message.content;
@@ -338,7 +379,8 @@
   }
 
   var api = { PROVIDERS: PROVIDERS, parseLocally: parseLocally, clean: clean, selectProduct: selectProduct,
-    promptFor: promptFor, extractJson: extractJson, callModel: callModel,
+    promptFor: promptFor, extractJson: extractJson, callModel: callModel, listModels: listModels,
+    providerError: providerError,
     resolveProvider: resolveProvider };
   global.AtelierBYOK = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

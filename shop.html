@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hearth Store — Atelier</title><meta name="description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><link rel="stylesheet" href="assets/style.css?v=20261212-15"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Hearth Store — Atelier"><meta property="og:description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><meta property="og:url" content="https://ajeesh1987.github.io/open-agentic-atelier/shop.html"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hearth Store — Atelier"><meta name="twitter:description" content="Solid-wood furniture agents can shop, with your approval before anything is reserved."><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html" aria-current="page" class="active">Shop</a><a href="orders.html">Orders</a><a href="tools.html">Tools</a><a href="validator.html">Validator</a></div></nav>
+<title>Hearth Store — Atelier</title><meta name="description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><link rel="stylesheet" href="assets/style.css?v=20261212-16"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Hearth Store — Atelier"><meta property="og:description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><meta property="og:url" content="https://ajeesh1987.github.io/open-agentic-atelier/shop.html"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hearth Store — Atelier"><meta name="twitter:description" content="Solid-wood furniture agents can shop, with your approval before anything is reserved."><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html" aria-current="page" class="active">Shop</a><a href="orders.html">Orders</a><a href="tools.html">Tools</a><a href="validator.html">Validator</a></div></nav>
 <header class="hero"><div class="eyebrow">Hearth Store · Solid wood, made to last</div>
 <h1>Furniture that feels <em>calm</em> at home.</h1>
 <p class="lede">Twelve pieces in oak, walnut and pine. Clear prices, honest lead times, and a door-fit check before you fall in love with something that will not fit.</p></header>
@@ -27,9 +27,10 @@
 <option value="otari_eu">Mozilla Otari (EU)</option>
 <option value="custom">Custom (OpenAI-compatible)</option>
 </select></label>
-<label>Model<input id="byok-model" type="text" value="gpt-4o-mini" autocomplete="off"></label>
-<label id="byok-endpoint-wrap" hidden>Endpoint<input id="byok-endpoint" type="url" placeholder="https://your-provider.example/v1/chat/completions" autocomplete="off"></label>
+<label>Model<input id="byok-model" type="text" value="gpt-4o-mini" autocomplete="off" list="byok-model-list"><datalist id="byok-model-list"></datalist></label>
+<label id="byok-endpoint-wrap" style="flex:1 1 340px">Endpoint<input id="byok-endpoint" type="url" value="https://api.openai.com/v1/chat/completions" placeholder="https://your-provider.example/v1/chat/completions" autocomplete="off" style="width:100%"></label>
 <label>Your API key<input id="byok-key" type="password" placeholder="Paste your key" autocomplete="off"></label>
+<button class="ghost" id="byok-load-models" type="button" hidden>Load models</button>
 <button class="ghost" id="byok-clear" type="button">Clear key</button>
 </div>
 <p class="note" id="byok-help"></p>
@@ -114,8 +115,8 @@
 <dialog id="compare-dialog" class="compare-dialog" aria-labelledby="compare-title"><div id="compare-body"></div></dialog>
 <div id="cart-bar" class="cart-bar" hidden><span id="cart-bar-text"></span><button class="primary" type="button" onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">View cart</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script src="runtime.js?v=20261212-15"></script>
-<script src="byok.js?v=20261212-14"></script>
+<script src="runtime.js?v=20261212-16"></script>
+<script src="byok.js?v=20261212-17"></script>
 <script src="webmcp.js?v=20261212-10"></script>
 <script src="peer.js?v=20261212-14"></script>
 <script src="identity.js?v=20261212-14"></script>
@@ -699,23 +700,51 @@ const prov=sessionStorage.getItem("atelier_byok_provider");if(prov)$("byok-provi
 const model=sessionStorage.getItem("atelier_byok_model");if(model)$("byok-model").value=model;
 const ep=sessionStorage.getItem("atelier_byok_endpoint");if(ep)$("byok-endpoint").value=ep}catch(e){}
 syncBYOKFields();
-$("byok-provider").addEventListener("change",()=>{
-const prov=AtelierBYOK.PROVIDERS[$("byok-provider").value];
-if(prov&&prov.defaultModel)$("byok-model").value=prov.defaultModel;syncBYOKFields();saveBYOK()});
+$("byok-provider").addEventListener("change",()=>{syncBYOKFields(true);saveBYOK()});
 ["byok-model","byok-endpoint","byok-key"].forEach(id=>$(id).addEventListener("input",()=>{
 if($("byok-provider").value==="otari"&&/^otk_v1_eu_/.test($("byok-key").value.trim())){
-$("byok-provider").value="otari_eu";syncBYOKFields();
+$("byok-provider").value="otari_eu";syncBYOKFields(true);
 $("byok-status").textContent="That looks like an EU Otari key, so we switched to Mozilla Otari (EU)."}
 saveBYOK()}));
+$("byok-load-models").addEventListener("click",async()=>{
+const key=$("byok-key").value.trim();
+if(!key){$("byok-status").textContent="Paste your Otari API key first, then click Load models.";$("byok-key").focus();return}
+$("byok-load-models").disabled=true;$("byok-status").textContent="Loading models your Otari organisation can use\u2026";
+try{const r=await AtelierBYOK.listModels({provider:$("byok-provider").value,endpoint:$("byok-endpoint").value,key:key,model:$("byok-model").value});
+const list=$("byok-model-list");list.innerHTML="";
+r.models.forEach(m=>{const o=document.createElement("option");o.value=m;list.appendChild(o)});
+if(!r.models.length){$("byok-status").textContent="Otari returned no models for your organisation. Check the Otari dashboard: a model provider may need configuring or enabling there first.";return}
+if(!r.models.includes($("byok-model").value.trim())){
+const chat=r.models.find(m=>/gpt|claude|gemini|llama|mistral|chat|instruct/i.test(m))||r.models[0];
+$("byok-model").value=chat}
+saveBYOK();
+$("byok-status").textContent="Loaded "+r.models.length+" model"+(r.models.length===1?"":"s")+" your Otari organisation can use. Model set to "+$("byok-model").value+" \u2014 pick another in the Model field if you like, then click \u201cUnderstand my request\u201d above."+(r.warning?" "+r.warning:"")}
+catch(err){$("byok-status").textContent=err.message}
+finally{$("byok-load-models").disabled=false}});
 $("byok-clear").addEventListener("click",()=>{$("byok-key").value="";
 try{sessionStorage.removeItem("atelier_byok_key")}catch(e){}
-$("byok-status").textContent="Key cleared from this tab.";showToast("AI key cleared")});
+syncBYOKFields();saveBYOK();
+$("byok-status").textContent="Key cleared from this tab. Provider, endpoint and model stay filled in.";showToast("AI key cleared")});
 $("understand").addEventListener("click",understandRequest);
 $("free-request").addEventListener("keydown",e=>{if(e.key==="Enter")understandRequest()})}
-function syncBYOKFields(){const v=$("byok-provider").value;$("byok-endpoint-wrap").hidden=v!=="custom";
-$("byok-help").innerHTML=(v==="otari"||v==="otari_eu")
-?"Mozilla Otari is an OpenAI-compatible LLM gateway. Get a key at <a href=\"https://otari.ai\" target=\"_blank\" rel=\"noopener\">otari.ai</a>, use a model like openai:gpt-4o-mini, and choose Mozilla Otari (EU) if your key starts with otk_v1_eu_. Your key stays in this tab and is sent only to Otari."
-:""}
+function syncBYOKFields(forceDefaults){
+const v=$("byok-provider").value;
+const prov=AtelierBYOK.PROVIDERS[v]||AtelierBYOK.PROVIDERS.openai;
+const knownEndpoints=Object.values(AtelierBYOK.PROVIDERS).map(p=>p.endpoint).filter(Boolean);
+const knownModels=Object.values(AtelierBYOK.PROVIDERS).map(p=>p.defaultModel).filter(Boolean);
+$("byok-endpoint-wrap").hidden=false;
+$("byok-load-models").hidden=!(v==="otari"||v==="otari_eu");
+const ep=$("byok-endpoint").value.trim();
+if(forceDefaults||!ep||(knownEndpoints.includes(ep)&&ep!==prov.endpoint))
+$("byok-endpoint").value=prov.endpoint||"";
+const model=$("byok-model").value.trim();
+if(forceDefaults||!model||(knownModels.includes(model)&&model!==prov.defaultModel))
+$("byok-model").value=prov.defaultModel||"";
+const next="Paste your key, then click \u201cUnderstand my request\u201d above. Endpoint and model fill in for the provider you choose; edit them only if your provider gave you different ones. ";
+$("byok-help").innerHTML=next+((v==="otari"||v==="otari_eu")
+?"Mozilla Otari is an OpenAI-compatible LLM gateway. Get a key at <a href=\"https://otari.ai\" target=\"_blank\" rel=\"noopener\">otari.ai</a>, openai:gpt-4o-mini is only an example and works only if the openai provider is configured in your Otari organisation \u2014 click Load models to see models your org can actually use. Choose Mozilla Otari (EU) if your key starts with otk_v1_eu_. Your key stays in this tab and is sent only to Otari."
+:v==="custom"?"For a custom provider, enter its https OpenAI-compatible endpoint and model name. Your key stays in this tab and is sent only to that endpoint."
+:"Your key stays in this browser tab and is sent only to the provider you choose.")}
 function saveBYOK(){try{
 sessionStorage.setItem("atelier_byok_provider",$("byok-provider").value);
 sessionStorage.setItem("atelier_byok_model",$("byok-model").value);

@@ -393,3 +393,10 @@ pre.preview{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;ov
 .validator-summary.fail{background:#fdf0ee;color:#8c2b1d;border-color:#e5b4ac}
 #gen-result details summary{cursor:pointer;font-weight:800;padding:10px 0}
 .check-list li{overflow-wrap:anywhere}
+
+/* Trace badge: small inline pill next to agent name, never a huge wrapped block */
+.trace li{grid-template-columns:252px 1fr;align-items:start}
+.trace li>strong{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;line-height:1.35;min-width:0}
+.trace-check{flex:none}
+.negotiation-badge,.counter-badge{display:inline-flex;align-items:center;flex:none;white-space:nowrap;font-size:10px;font-weight:900;line-height:1.3;padding:2px 7px;letter-spacing:.04em}
+@media(max-width:760px){.trace li{grid-template-columns:1fr}.trace li>strong{flex-wrap:wrap}}
