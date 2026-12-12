@@ -14,8 +14,11 @@
   var TYPES = ["coffee table", "dining table", "sideboard", "bookshelf", "shelving", "wardrobe", "bench", "desk", "bed", "table"];
   var MATERIALS = ["oak", "walnut", "pine"];
 
-  function pickProduct(products, material, type, widthCm, budget) {
-    var scored = (products || []).map(function (p) {
+  function pickProduct(products, material, type, widthCm, budget, excluded) {
+    excluded = excluded || [];
+    var scored = (products || []).filter(function (p) {
+      return excluded.indexOf(p.material) === -1;
+    }).map(function (p) {
       var name = p.name.toLowerCase(), score = 0;
       if (material && p.material === material) score += 4;
       if (type && name.indexOf(type) !== -1) score += 4;
@@ -29,24 +32,47 @@
     return scored.length ? scored[0].p : null;
   }
 
-  /* Simple keyword fallback. Used with no key, and if a model call fails. */
+  function negatedMaterials(t) {
+    var out = [];
+    MATERIALS.forEach(function (m) {
+      var re = new RegExp("\\b(?:non[-\\s]?|not|no|without|exclude|excluding|anything but|never)\\s*(?:an?\\s+)?" + m + "\\b");
+      if (re.test(t)) out.push(m);
+    });
+    return out;
+  }
+
+  /* Simple keyword fallback. Used with no key, and if a model call fails.
+     Negation and comparators are honoured: "non oak" excludes oak, and
+     "over 450" is a minimum, never silently inverted into a maximum. */
   function parseLocally(text, products) {
-    var t = " " + String(text || "").toLowerCase() + " ";
-    var material = MATERIALS.find(function (m) { return t.indexOf(" " + m + " ") !== -1 || t.indexOf(" " + m + ",") !== -1; }) || null;
+    var t = " " + String(text || "").toLowerCase().replace(/,/g, " ") + " ";
+    var excluded = negatedMaterials(t);
+    var material = MATERIALS.find(function (m) {
+      return excluded.indexOf(m) === -1 &&
+        (t.indexOf(" " + m + " ") !== -1 || t.indexOf(" " + m + "-") !== -1);
+    }) || null;
     var type = TYPES.find(function (x) { return t.indexOf(x) !== -1; }) || null;
-    var budgetMatch = t.match(/(?:under|below|max(?:imum)?|up to|budget(?: of)?|€|eur)\s*€?\s*(\d{2,5})/) ||
-      t.match(/(\d{2,5})\s*(?:€|eur|euros?)\b/);
+    var minMatch = t.match(/(?:over|above|at least|more than|minimum(?: of)?|min(?:imum)?)\s*€?\s*(\d{2,5})/);
+    var maxMatch = t.match(/(?:under|below|less than|max(?:imum)?|up to|no more than|budget(?: of)?)\s*€?\s*(\d{2,5})/);
+    var plainMatch = !minMatch && !maxMatch
+      ? (t.match(/€\s*(\d{2,5})/) || t.match(/(\d{2,5})\s*(?:€|eur|euros?)\b/)) : null;
+    var minBudget = minMatch ? Number(minMatch[1]) : null;
+    var budget = maxMatch ? Number(maxMatch[1]) : (plainMatch ? Number(plainMatch[1]) : null);
     var postcodeMatch = t.match(/\b(\d{5})\b/);
     var doorMatch = t.match(/(\d{2,3})\s*cm\s*door/) || t.match(/door(?: width)?\s*(?:of\s*)?(\d{2,3})\s*cm/);
-    var widthMatch = type ? t.match(new RegExp(type.replace(" ", "\\s+") + "\\s*(\\d{2,3})\\b")) : null;
-    var budget = budgetMatch ? Number(budgetMatch[1]) : null;
-    var product = pickProduct(products, material, type, widthMatch ? Number(widthMatch[1]) : null, budget);
+    var widthMatch = type ? t.match(new RegExp(type.replace(" ", "\\s+") + "\\s*(\d{2,3})\\b")) : null;
+    var notes = [];
+    excluded.forEach(function (m) { notes.push("Excluded " + m + " as requested."); });
+    if (minBudget && !budget) notes.push("Over \u20ac" + minBudget + " treated as a minimum, not a maximum.");
+    if (budget) notes.push("Budget cap \u20ac" + budget + ".");
+    var product = pickProduct(products, material, type, widthMatch ? Number(widthMatch[1]) : null, budget, excluded);
     return clean({
       product_id: product ? product.id : null,
-      material: material, product_type: type,
-      budget_eur: budget,
+      material: material, excluded_materials: excluded, product_type: type,
+      budget_eur: budget, min_budget_eur: minBudget,
       postcode: postcodeMatch ? postcodeMatch[1] : null,
-      door_width_cm: doorMatch ? Number(doorMatch[1]) : null
+      door_width_cm: doorMatch ? Number(doorMatch[1]) : null,
+      notes: notes
     }, products);
   }
 
@@ -63,18 +89,38 @@
     var type = TYPES.indexOf(String(raw.product_type || "").toLowerCase()) !== -1
       ? String(raw.product_type).toLowerCase() : null;
     var budget = num(raw.budget_eur, 1, 100000);
+    var minBudget = num(raw.min_budget_eur, 1, 100000);
+    var excluded = (Array.isArray(raw.excluded_materials) ? raw.excluded_materials : [])
+      .map(function (m) { return String(m || "").toLowerCase(); })
+      .filter(function (m) { return MATERIALS.indexOf(m) !== -1; });
+    var notes = (Array.isArray(raw.notes) ? raw.notes : [])
+      .filter(function (n) { return typeof n === "string" && n.length < 200; }).slice(0, 4);
+    if (material && excluded.indexOf(material) !== -1) material = null;
     var product = (products || []).find(function (p) { return p.id === raw.product_id; }) || null;
-    if (!product && (material || type)) {
-      product = pickProduct(products, material, type, num(raw.width_cm, 30, 400), budget);
+    if (product && excluded.indexOf(product.material) !== -1) {
+      notes.push("Ignored a suggested " + product.material + " piece because you excluded " + product.material + ".");
+      product = null;
+    }
+    if (!product && (material || type || excluded.length)) {
+      product = pickProduct(products, material, type, num(raw.width_cm, 30, 400), budget, excluded);
+    }
+    if (minBudget && (!budget || budget <= minBudget)) {
+      var needed = product ? Math.ceil(product.price_eur + 54) : minBudget + 1;
+      budget = Math.max(minBudget + 1, needed);
+      if (product && Math.round((product.price_eur * 0.9 + 54) * 100) / 100 <= minBudget)
+        notes.push("Note: this piece will likely come in under your over-\u20ac" + minBudget +
+          " minimum, so that part cannot be honoured with this piece.");
+      else notes.push("Form budget set to \u20ac" + budget + " so the agents can meet your over-\u20ac" +
+        minBudget + " minimum. Edit it if you meant a maximum.");
     }
     var postcode = /^\d{4,5}$/.test(String(raw.postcode || "").trim())
       ? String(raw.postcode).trim() : null;
     return {
       product_id: product ? product.id : null,
       product_name: product ? product.name : null,
-      material: material, product_type: type,
-      budget_eur: budget, postcode: postcode,
-      door_width_cm: num(raw.door_width_cm, 30, 300)
+      material: material, excluded_materials: excluded, product_type: type,
+      budget_eur: budget, min_budget_eur: minBudget, postcode: postcode,
+      door_width_cm: num(raw.door_width_cm, 30, 300), notes: notes
     };
   }
 
@@ -84,7 +130,9 @@
     }).join("; ");
     return "Turn this furniture shopping request into JSON constraints only. " +
       "Reply with one JSON object and nothing else, using only these keys: " +
-      "product_id, material, product_type, width_cm, budget_eur, postcode, door_width_cm. " +
+      "product_id, material, excluded_materials, product_type, width_cm, budget_eur, min_budget_eur, postcode, door_width_cm. " +
+      "Honour negation: non/not/no/without oak means excluded_materials includes oak and material is not oak. " +
+      "Under/below/up to X is budget_eur X; over/above/at least X is min_budget_eur X, never budget_eur. " +
       "Use null for anything not stated. Never include prices, discounts, stock, delivery or totals; " +
       "the shop sets those. Catalog: " + catalog + ". Request: " + String(text || "");
   }

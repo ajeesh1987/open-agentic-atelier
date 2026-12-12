@@ -40,6 +40,14 @@ Shop: https://ajeesh1987.github.io/open-agentic-atelier/shop.html
 
 ![Atelier shop with product cards](assets/products/oak-desk-140.jpg)
 
+Capture these two screens for the submission gallery (live links, so
+they always show the current build):
+
+- **Agent offer:** open the [shop agent panel](https://ajeesh1987.github.io/open-agentic-atelier/shop.html#agent-offer),
+  press **Run agents**, screenshot the trace and the €440.10 offer card.
+- **Validator:** open the [validator](https://ajeesh1987.github.io/open-agentic-atelier/validator.html)
+  and screenshot the 41/41 PASS hero with grouped checks.
+
 Product imagery used across the shop (generated catalogue photography,
 consistent light room): [oak desk](assets/products/oak-desk-140.jpg) ·
 [walnut sideboard](assets/products/walnut-sideboard.jpg) ·
@@ -192,13 +200,14 @@ The shop peer panel has three presets, all behind the same consent step:
 
 - **Atelier self-peer** — `https://ajeesh1987.github.io/open-agentic-atelier/atelier`
 - **Oak Maker** — a separate workshop agentic website in
-  [`peer-site/oak-maker/`](peer-site/oak-maker/), deployable as its own
+  [`peer-site/oak-maker/`](peer-site/oak-maker/), deployed as its own
   GitHub Pages site at `https://ajeesh1987.github.io/oak-maker-agent/`
   with peer address `.../oak_maker`. It publishes its own manifest,
   Neuro SAN network, links, runtime and validator, and returns a maker
   quote (Oak Desk 140: list 429 EUR, quote 386.10 EUR) that the calling
-  shop combines with delivery and assembly. Until that second site is
-  deployed, choosing it stops with a clear error and books nothing.
+  shop combines with delivery and assembly. That second site is now
+  deployed and live at the address above, and the peer call books
+  nothing on its own.
 - **AgentGate** — another public challenge entry,
   `https://daohuutrong2404.github.io/agentgate-agentic-web/agent_gate_commerce`.
   Our runtime was tested loading and validating its live manifest and

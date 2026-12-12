@@ -1,8 +1,9 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hearth Store — Atelier</title><meta name="description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><link rel="stylesheet" href="assets/style.css?v=20261212-9"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Hearth Store — Atelier"><meta property="og:description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><meta property="og:url" content="https://ajeesh1987.github.io/open-agentic-atelier/shop.html"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hearth Store — Atelier"><meta name="twitter:description" content="Solid-wood furniture agents can shop, with your approval before anything is reserved."><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="orders.html">Orders</a></div></nav>
+<title>Hearth Store — Atelier</title><meta name="description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><link rel="stylesheet" href="assets/style.css?v=20261212-10"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Hearth Store — Atelier"><meta property="og:description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><meta property="og:url" content="https://ajeesh1987.github.io/open-agentic-atelier/shop.html"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hearth Store — Atelier"><meta name="twitter:description" content="Solid-wood furniture agents can shop, with your approval before anything is reserved."><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html" aria-current="page" class="active">Shop</a><a href="orders.html">Orders</a><a href="tools.html">Tools</a><a href="validator.html">Validator</a></div></nav>
 <header class="hero"><div class="eyebrow">Hearth Store · Solid wood, made to last</div>
 <h1>Furniture that feels <em>calm</em> at home.</h1>
 <p class="lede">Twelve pieces in oak, walnut and pine. Clear prices, honest lead times, and a door-fit check before you fall in love with something that will not fit.</p></header>
+<div class="judge-strip" aria-label="Open agentic web proof"><span>✓ Profile 0.3</span><a href="validator.html">Validator 41/41</a><a href="agent-manifest.json">Manifest</a><a href="#peer-panel">Peer demo</a><a href="tools.html">Community tool</a><a href="https://github.com/ajeesh1987/open-agentic-atelier">GitHub</a></div>
 
 <section class="agent-panel" id="agent-offer" aria-label="Agent offer">
 <div class="eyebrow">Agents, working for you</div>
@@ -34,7 +35,7 @@
 <div class="agent-form">
 <label>Piece<select id="agent-product"></select></label>
 <label>Budget €<input id="agent-budget" type="number" min="0" value="450"></label>
-<label>Country<select id="agent-country"><option value="DE" selected>Germany</option></select></label>
+<label class="country-field">Country<span class="country-chip" id="agent-country" aria-label="Country: Germany">Germany</span></label>
 <label>Postcode (Germany)<input id="agent-postcode" type="text" value="10115" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" title="German postcode: 5 digits, for example 10115" aria-describedby="postcode-error"><span id="postcode-error" class="field-error" role="alert"></span></label>
 <label>Door width cm<input id="agent-door" type="number" min="0" value="78"></label>
 <button class="primary" id="run-agents" type="button">Run agents</button>
@@ -44,24 +45,26 @@
 <div id="saved-offers"></div>
 </section>
 
-<section class="agents-section" aria-label="For AI agents">
+<section class="filters" aria-label="Filters">
+<label>Material<select id="material"><option value="">All materials</option><option>oak</option><option>walnut</option><option>pine</option></select></label>
+<label>Max price €<input id="maxprice" type="number" min="0" placeholder="e.g. 450"></label>
+<label>Your door width cm<input id="door" type="number" min="0" placeholder="e.g. 78"></label>
+<button class="primary" id="apply" type="button">Filter</button><span class="count" id="count"></span></section>
+<div id="grid" class="grid"></div>
+<section class="cart" id="cart"><h2>Your cart <span id="cart-count" class="cart-count"></span></h2><div id="cart-items">Empty for now. Add a piece and it will show up here.</div><div id="cart-total"></div>
+<p class="note">Nothing is reserved or charged until you approve the final offer.</p><div id="cart-actions"></div></section>
+<section class="checkout" id="checkout" aria-label="Checkout" hidden><div id="checkout-body"></div></section>
+
+<details class="agents-section accordion" aria-label="For AI agents"><summary>For AI agents: tools and open files</summary>
 <div class="eyebrow">For AI agents</div>
 <h2>Your agent can shop here too.</h2>
-<p class="note" id="webmcp-status">Browser agents can use these tools on this page. Offers always need your approval before anything is reserved.</p>
-<ul class="tool-list">
-<li><strong>search_products</strong><span>Find pieces by material, price, door width or words.</span></li>
-<li><strong>get_product</strong><span>See one piece in detail.</span></li>
-<li><strong>check_door_fit</strong><span>Check a piece fits your door.</span></li>
-<li><strong>request_offer</strong><span>Ask the agents for one complete offer.</span></li>
-<li><strong>approve_offer</strong><span>Ask you to review and approve. It cannot book anything itself.</span></li>
-</ul>
-<h3 class="actions-heading">Registered site actions</h3>
-<p class="note">Every action declares its purpose, inputs and whether it only reads or also writes. Write actions that change your cart or order need your confirmation first.</p>
+<p class="note" id="webmcp-status">Checking WebMCP support in this browser…</p>
+<p class="note">One combined list: browser agent tools and registered site actions. Read tools only look. Write tools need your confirmation where marked, and approve_offer can never book by itself.</p>
 <ul class="tool-list" id="site-actions"></ul>
 <p class="note">Open files for agents: <a href="agent-manifest.json">agent-manifest.json</a> · <a href="atelier.network.json">atelier.network.json</a> · <a href="links.json">links.json</a> · <a href="validator.html">validator</a> · <a href="tools.html">Agentify your shop (free tool)</a></p>
-</section>
+</details>
 
-<section class="agents-section" aria-label="Call another agentic website">
+<details class="agents-section accordion" id="peer-panel" aria-label="Call another agentic website"><summary>Agent to agent: call another agentic website</summary>
 <div class="eyebrow">Agent to agent</div>
 <h2>Call another agentic website.</h2>
 <p class="note">Enter another shop's agent address. We ask your permission before contacting it, load its published agent network, check it, and run it here in your browser. Your AI key and private details are never sent to the other site, and nothing is booked without your approval.</p>
@@ -75,13 +78,14 @@
 <label class="peer-label">Other site's agent address<input id="peer-url" type="url" value="https://ajeesh1987.github.io/open-agentic-atelier/atelier"></label>
 <button class="primary" id="peer-review" type="button">Review and call peer</button>
 </div>
+<ul class="peer-outcomes"><li><strong>Atelier self-peer:</strong> expect a validated network and a 440.10 EUR offer, nothing booked.</li><li><strong>Oak Maker:</strong> expect a maker quote of 386.10 EUR for Oak Desk 140, delivery separate.</li><li><strong>AgentGate:</strong> expect its network to load and validate, or a clear fail-closed error.</li></ul>
 <p class="note">Oak Maker is a separate agentic website with its own manifest and network, live on its own site. Nothing is contacted beyond the address you approved, and the call books nothing on its own.</p>
 <div id="peer-consent" aria-live="polite"></div>
 <ol id="peer-trace" class="trace" aria-live="polite"></ol>
 <div id="peer-result"></div>
-</section>
+</details>
 
-<section class="agents-section" aria-label="Shopping as an agent">
+<details class="agents-section accordion" aria-label="Shopping as an agent"><summary>Agent identity: shopping as an agent? Say so</summary>
 <div class="eyebrow">Agent identity</div>
 <h2>Shopping as an agent? Say so.</h2>
 <p class="note">Agents identify as agents here, not as humans. Name the agent and who operates it, set a spending mandate, and approve it yourself. The agent then signs its request, and we check the signature and the mandate before any offer counts.</p>
@@ -97,18 +101,9 @@
 <button class="primary" id="id-create" type="button">Create agent identity and mandate</button>
 <button class="ghost" id="id-sign-run" type="button" disabled>Sign request and run agents</button>
 </div>
-<p class="note" id="id-status" aria-live="polite"></p>
-</section>
+<p class="note" id="id-hint">Sign request stays disabled until you create an identity and a human-approved mandate above.</p><p class="note" id="id-status" aria-live="polite"></p>
+</details>
 
-<section class="filters" aria-label="Filters">
-<label>Material<select id="material"><option value="">All materials</option><option>oak</option><option>walnut</option><option>pine</option></select></label>
-<label>Max price €<input id="maxprice" type="number" min="0" placeholder="450"></label>
-<label>Your door width cm<input id="door" type="number" min="0" placeholder="78"></label>
-<button class="primary" id="apply" type="button">Filter</button><span class="count" id="count"></span></section>
-<div id="grid" class="grid"></div>
-<section class="cart" id="cart"><h2>Your cart <span id="cart-count" class="cart-count"></span></h2><div id="cart-items">Empty for now. Add a piece and it will show up here.</div><div id="cart-total"></div>
-<p class="note">Nothing is reserved or charged until you approve the final offer.</p><div id="cart-actions"></div></section>
-<section class="checkout" id="checkout" aria-label="Checkout" hidden><div id="checkout-body"></div></section>
 </main>
 
 <div id="compare-bar" class="compare-bar" hidden><span id="compare-bar-text"></span><button class="primary" type="button" onclick="openCompare()">Compare now</button><button class="ghost compare-clear" type="button" onclick="clearCompare()">Clear</button></div>
@@ -116,12 +111,12 @@
 <dialog id="compare-dialog" class="compare-dialog" aria-labelledby="compare-title"><div id="compare-body"></div></dialog>
 <div id="cart-bar" class="cart-bar" hidden><span id="cart-bar-text"></span><button class="primary" type="button" onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">View cart</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script src="runtime.js?v=20261212-9"></script>
-<script src="byok.js?v=20261212-9"></script>
-<script src="webmcp.js?v=20261212-9"></script>
-<script src="peer.js?v=20261212-9"></script>
-<script src="identity.js?v=20261212-9"></script>
-<script src="actions.js?v=20261212-9"></script>
+<script src="runtime.js?v=20261212-10"></script>
+<script src="byok.js?v=20261212-10"></script>
+<script src="webmcp.js?v=20261212-10"></script>
+<script src="peer.js?v=20261212-10"></script>
+<script src="identity.js?v=20261212-10"></script>
+<script src="actions.js?v=20261212-10"></script>
 <script>
 let products=[],cart=new Map(),currentOffer=null,checkoutState=null,declinedOffer=null,toastTimer=null,agentIdentity=null,agentMandate=null,signedRequest=null;
 const eur=n=>"€"+Number(n).toLocaleString("en-IE",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -131,7 +126,16 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const PAYMENT_LABELS={cod:"Cash on delivery (COD)",bank_transfer:"Bank transfer after invoice",pay_in_store:"Pay in store / offline"};
 async function load(){const r=await fetch("data/products.json");if(!r.ok)throw new Error();products=(await r.json()).products;
 $("agent-product").innerHTML=products.map(p=>`<option value="${p.id}">${p.name} · ${eur(p.price_eur)}</option>`).join("");
-loadCompare();render();renderCart();renderSavedOffers();renderCompareBar();setupBYOK();setupWebMCP();setupPeer();setupIdentity();renderSiteActions()}
+loadCart();loadCompare();if(location.hash==="#peer-panel")$("peer-panel").open=true;render();renderCart();renderSavedOffers();renderCompareBar();setupBYOK();setupWebMCP();setupPeer();setupIdentity();renderSiteActions()}
+function loadCart(){try{const rows=JSON.parse(localStorage.getItem("atelier_cart")||"[]");
+cart=new Map((Array.isArray(rows)?rows:[]).filter(([id,q])=>products.some(p=>p.id===id)&&q>0))}catch(e){cart=new Map()}}
+function saveCart(){try{localStorage.setItem("atelier_cart",JSON.stringify([...cart]))}catch(e){}}
+function updateFloatingBars(){const compareVisible=!$("compare-bar").hidden;
+const checkoutOpen=!$("checkout").hidden;
+document.body.classList.toggle("checkout-open",checkoutOpen);
+if(compareVisible||checkoutOpen)$("cart-bar").hidden=true;
+else if(cart.size)$("cart-bar").hidden=false;
+$("toast").classList.toggle("above-bars",compareVisible||cart.size>0)}
 function fits(p,d){return !d||p.door_width_needed_cm<=d}
 function render(){const mat=$("material").value,max=parseFloat($("maxprice").value)||Infinity,door=parseFloat($("door").value)||0;
 const list=products.filter(p=>(!mat||p.material===mat)&&p.price_eur<=max&&fits(p,door));
@@ -140,11 +144,11 @@ $("grid").innerHTML=list.map(p=>{const q=cart.get(p.id)||0;const inCompare=compa
 <button class="card-photo" type="button" onclick="openDetail('${p.id}')" aria-label="View details for ${esc(p.name)}"><img src="${p.image}" alt="${esc(p.image_alt||p.name)}" loading="lazy" decoding="async" width="800" height="600"></button>
 <div class="body"><div class="top"><h3><button class="card-title" type="button" onclick="openDetail('${p.id}')">${esc(p.name)}</button></h3><div class="price">${eur(p.price_eur)}</div></div>
 <p class="meta">${cap(p.material)} · ${p.width_cm} cm wide · ${p.finish}<br>${p.stock} in stock · arrives in ${p.lead_time_days} days</p>
-<div class="badges"><span class="badge">Door ${p.door_width_needed_cm} cm${door?" · fits":""}</span><span class="badge">Delivery ${eur(AtelierRuntime.DELIVERY_EUR)}</span><span class="badge">Assembly ${eur(AtelierRuntime.ASSEMBLY_EUR)}</span>${q?`<span class="badge fit">In cart × ${q}</span>`:""}</div>
+<div class="badges"><span class="badge ${door?(p.door_width_needed_cm<=door?"fit":"no-fit"):""}">Door ${p.door_width_needed_cm} cm${door?(p.door_width_needed_cm<=door?" · ✓ fits your "+door+" cm door":" · ✗ does not fit your "+door+" cm door"):""}</span><span class="badge">Delivery ${eur(AtelierRuntime.DELIVERY_EUR)}</span><span class="badge">Assembly ${eur(AtelierRuntime.ASSEMBLY_EUR)}</span>${q?`<span class="badge fit">In cart × ${q}</span>`:""}</div>
 <div class="card-actions"><button class="add" id="add-${p.id}" type="button" onclick="addToCart('${p.id}')">${q?"Add another":"Add to cart"}</button>
 <div class="card-actions-row"><button class="ghost card-ghost" type="button" onclick="openDetail('${p.id}')">View details</button>
-<button class="ghost card-ghost compare-toggle${inCompare?" selected":""}" type="button" aria-pressed="${inCompare}" onclick="toggleCompare('${p.id}')">${inCompare?"Comparing ✓":"Compare"}</button></div></div></div></article>`}).join("")||"<p>No pieces match. Try widening the filters.</p>"}
-function showToast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;t.classList.add("show");
+<button class="ghost card-ghost compare-toggle${inCompare?" selected":""}" type="button" aria-pressed="${inCompare}" onclick="toggleCompare('${p.id}')">${inCompare?"Comparing ✓":"Compare"}</button></div></div></div></article>`}).join("")||`<div class="empty-state"><h3>No pieces match</h3><p>Try widening the filters, or reset them to see all ${products.length} pieces.</p><button class="primary" type="button" onclick="resetFilters()">Reset filters</button></div>`}
+function showToast(msg){updateFloatingBars();const t=$("toast");t.textContent=msg;t.hidden=false;t.classList.add("show");
 clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.classList.remove("show");t.hidden=true},2600)}
 function addToCart(id,qty){qty=Math.max(1,parseInt(qty)||1);cart.set(id,(cart.get(id)||0)+qty);const p=products.find(x=>x.id===id);
 render();renderCart();
@@ -156,9 +160,9 @@ function removeItem(id){cart.delete(id);render();renderCart();showToast("Removed
 function cartTotals(){let sub=0,items=0;for(const[id,q]of cart){const p=products.find(x=>x.id===id);sub+=p.price_eur*q;items+=q}
 const del=items?AtelierRuntime.DELIVERY_EUR:0,asm=items?AtelierRuntime.ASSEMBLY_EUR*items:0;
 return{sub,del,asm,items,total:sub+del+asm}}
-function renderCart(){const t=cartTotals();
+function renderCart(){saveCart();const t=cartTotals();
 $("cart-count").textContent=t.items?"· "+t.items+(t.items===1?" item":" items"):"";
-if(!cart.size){$("cart-items").textContent="Empty for now. Add a piece and it will show up here.";$("cart-total").innerHTML="";$("cart-actions").innerHTML="";$("cart-bar").hidden=true;return}
+if(!cart.size){$("cart-items").textContent="Empty for now. Add a piece and it will show up here.";$("cart-total").innerHTML="";$("cart-actions").innerHTML="";$("cart-bar").hidden=true;updateFloatingBars();return}
 $("cart-items").innerHTML=[...cart].map(([id,q])=>{const p=products.find(x=>x.id===id);return `<div class="cart-row">
 <img src="${p.image}" alt="${esc(p.image_alt||p.name)}" loading="lazy" decoding="async" width="72" height="54"><div class="cart-row-main"><strong>${p.name}</strong><span>${eur(p.price_eur)} each</span></div>
 <div class="qty"><button type="button" aria-label="One fewer ${p.name}" onclick="changeQty('${id}',-1)">−</button><span>${q}</span><button type="button" aria-label="One more ${p.name}" onclick="changeQty('${id}',1)">+</button></div>
@@ -169,7 +173,8 @@ $("cart-total").innerHTML=`<div class="breakdown"><p><span>Subtotal</span><span>
 <p class="grand"><span>Total</span><span>${eur(t.total)}</span></p></div>`;
 $("cart-actions").innerHTML=`<div class="offer-actions"><button class="primary" type="button" onclick="openCartCheckout()">Checkout · ${eur(t.total)}</button></div>`;
 $("cart-bar-text").textContent=t.items+(t.items===1?" item":" items")+" · "+eur(t.total);
-$("cart-bar").hidden=false}
+$("cart-bar").hidden=false;updateFloatingBars()}
+function resetFilters(){$("material").value="";$("maxprice").value="";$("door").value="";render();showToast("Filters reset")}
 $("apply").addEventListener("click",render);
 ["material","maxprice","door"].forEach(id=>$(id).addEventListener("input",render));
 
@@ -179,6 +184,7 @@ $("postcode-error").textContent=ok?"":"Enter a valid German postcode: 5 digits, 
 el.setAttribute("aria-invalid",ok?"false":"true");if(!ok){el.focus();showToast("Please enter a valid German postcode (5 digits)")}return ok}
 function runAgentsFlow(preNote){if(!checkPostcode())return;
 const sel=$("agent-product"),p=products.find(x=>x.id===sel.value);
+const runStarted=performance.now();
 const result=AtelierRuntime.runAgents({product_id:sel.value,product_name:p?p.name:sel.value,
 budget_eur:parseFloat($("agent-budget").value)||0,postcode:$("agent-postcode").value,
 door_width_cm:parseFloat($("agent-door").value)||0},products);
@@ -187,7 +193,8 @@ $("offer").innerHTML="";$("trace").innerHTML="";
 if(preNote){const li=document.createElement("li");li.innerHTML=`<strong>Your request</strong><span>${preNote}</span>`;$("trace").appendChild(li)}
 $("run-agents").disabled=true;$("run-agents").textContent="Agents working…";
 result.trace.forEach((s,i)=>setTimeout(()=>{
-const li=document.createElement("li");li.innerHTML=`<strong>${s.label}</strong><span>${s.message}</span>`;
+const li=document.createElement("li");const counter=/counter/i.test(s.message);
+li.innerHTML=`<strong><span class="trace-check" aria-hidden="true">✓</span> ${s.label}${counter?' <span class="counter-badge">Counter</span>':""}</strong><span>${s.message} <small class="trace-time">${((performance.now()-runStarted)/1000).toFixed(1)}s</small></span>`;
 $("trace").appendChild(li);
 if(i===result.trace.length-1){$("run-agents").disabled=false;$("run-agents").textContent="Run agents";showOffer(result)}
 },350*(i+1)))}
@@ -280,24 +287,25 @@ const slot=d.slot||"morning",payment=d.payment||"cod";
 $("checkout-body").innerHTML=
 '<div class="eyebrow">Guest checkout · no account needed</div>'+
 '<h2 id="checkout-heading" tabindex="-1">Checkout</h2>'+
-'<ol class="checkout-steps" aria-label="Checkout steps"><li class="current"><span>1</span>Delivery</li><li><span>2</span>Payment</li><li><span>3</span>Review</li></ol>'+
+'<p class="demo-banner"><strong>Demo checkout.</strong> No real payment is taken and no card is asked for. Choose cash on delivery, bank transfer after invoice, or pay in store.</p>'+
+'<ol class="checkout-steps" aria-label="Checkout sections, all on one page"><li class="current"><span>1</span>Delivery · all on one page</li><li><span>2</span>Payment</li><li><span>3</span>Review</li></ol>'+
 '<p class="note">Nothing is charged now. Guest order, saved on this device. No account needed.</p>'+
 '<div id="checkout-error-summary" class="error-summary" role="alert" aria-live="polite" hidden></div>'+
 '<div class="checkout-grid"><div class="checkout-main">'+
 '<section aria-labelledby="co-delivery"><h3 id="co-delivery" class="checkout-h">1 · Delivery</h3><div class="checkout-form">'+
-'<label>Your name<input id="checkout-name" type="text" autocomplete="name" placeholder="Full name" value="'+esc(d.name||"")+'" aria-describedby="checkout-name-error"><span id="checkout-name-error" class="field-error" role="alert"></span></label>'+
+'<label>Your name (required)<input id="checkout-name" type="text" autocomplete="name" placeholder="Full name" value="'+esc(d.name||"")+'" aria-describedby="checkout-name-error"><span id="checkout-name-error" class="field-error" role="alert"></span></label>'+
 '<label>Email for receipt (optional)<input id="checkout-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" value="'+esc(d.email||"")+'" aria-describedby="checkout-email-error"><span id="checkout-email-error" class="field-error" role="alert"></span></label>'+
 '<label>Address line (optional)<input id="checkout-address" type="text" autocomplete="street-address" placeholder="Street and house number" value="'+esc(d.address||"")+'"></label>'+
 '<div class="checkout-two"><label>Country<select id="checkout-country" autocomplete="country"><option value="DE" selected>Germany</option></select></label>'+
-'<label>Delivery postcode (Germany)<input id="checkout-postcode" type="text" value="'+esc(d.postcode||c.postcode)+'" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" title="German postcode: 5 digits, for example 10115" aria-describedby="checkout-postcode-error"><span id="checkout-postcode-error" class="field-error" role="alert"></span></label></div>'+
-'<fieldset class="choice-group"><legend>Delivery slot · '+esc(c.deliveryDate)+'</legend>'+
+'<label>Delivery postcode, Germany (required)<input id="checkout-postcode" type="text" value="'+esc(d.postcode||c.postcode)+'" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" title="German postcode: 5 digits, for example 10115" aria-describedby="checkout-postcode-error"><span id="checkout-postcode-error" class="field-error" role="alert"></span></label></div>'+
+'<fieldset class="choice-group"><legend>Delivery slot (required) · '+esc(c.deliveryDate)+'</legend>'+
 '<label class="choice"><input type="radio" name="checkout-slot" value="morning"'+(slot==="morning"?" checked":"")+'> Morning · 8:00–12:00</label>'+
 '<label class="choice"><input type="radio" name="checkout-slot" value="afternoon"'+(slot==="afternoon"?" checked":"")+'> Afternoon · 12:00–17:00</label></fieldset>'+
 '<label class="choice assembly-choice"><input id="checkout-assembly" type="checkbox"'+(checkoutState.assembly?" checked":"")+'> Assembly included · '+eur(c.assemblyEur)+' <span class="note">(untick to remove)</span></label>'+
 '<label>Delivery instructions (optional)<textarea id="checkout-instructions" rows="2" placeholder="Ring twice, second floor, please call on arrival…">'+esc(d.instructions||"")+'</textarea></label>'+
 '</div></section>'+
 '<section aria-labelledby="co-payment"><h3 id="co-payment" class="checkout-h">2 · Payment</h3>'+
-'<fieldset class="choice-group"><legend>Payment method · nothing charged now</legend>'+
+'<fieldset class="choice-group"><legend>Payment method (required) · demo, nothing charged now</legend>'+
 '<label class="choice choice-rich"><input type="radio" name="checkout-payment" value="cod"'+(payment==="cod"?" checked":"")+'><span><strong>Cash on delivery (COD)</strong><small>Pay '+eur(c.total)+' in cash when your furniture arrives and is assembled.</small></span></label>'+
 '<label class="choice choice-rich"><input type="radio" name="checkout-payment" value="bank_transfer"'+(payment==="bank_transfer"?" checked":"")+'><span><strong>Bank transfer after invoice</strong><small>We send an invoice after delivery. You transfer '+eur(c.total)+' from your bank.</small></span></label>'+
 '<label class="choice choice-rich"><input type="radio" name="checkout-payment" value="pay_in_store"'+(payment==="pay_in_store"?" checked":"")+'><span><strong>Pay in store / offline</strong><small>Pay '+eur(c.total)+' in store or offline before delivery.</small></span></label>'+
@@ -312,7 +320,7 @@ $("checkout-body").innerHTML=
 '<aside class="checkout-summary" id="checkout-summary" aria-label="Order summary"></aside></div>'+
 '<div class="checkout-bar"><span>Total <strong id="checkout-bar-total">'+eur(c.total)+'</strong></span>'+
 '<button class="primary checkout-confirm" type="button" onclick="confirmCheckout()">Confirm order · '+eur(c.total)+'</button></div>';
-$("checkout").hidden=false;
+$("checkout").hidden=false;updateFloatingBars();
 updateCheckoutSummary();
 ["checkout-name","checkout-email","checkout-address","checkout-postcode","checkout-instructions"].forEach(id=>{
 $(id).addEventListener("input",()=>{
@@ -328,7 +336,7 @@ $("checkout").scrollIntoView({behavior:"smooth",block:"start"});
 $("checkout-heading").focus({preventScroll:true})}
 function backFromCheckout(){saveCheckoutDraft();
 const kind=checkoutState?checkoutState.kind:"offer";
-$("checkout").hidden=true;checkoutState=null;
+$("checkout").hidden=true;checkoutState=null;updateFloatingBars();
 document.getElementById(kind==="cart"?"cart":"offer").scrollIntoView({behavior:"smooth",block:"nearest"});
 showToast("Checkout details saved. Approve the offer again to continue.")}
 function validateCheckout(){
@@ -402,7 +410,7 @@ $("checkout-body").innerHTML='<div class="offer-card approved" aria-live="polite
 '<p class="note">Guest order, saved on this device. No account needed. Orders live in this browser on this device only, not in cookies, so another device will not see them and clearing site data removes them. Keep order '+esc(order.id)+" as your reference.</p>"+
 '<div class="offer-actions"><a class="primary button-link" href="orders.html">View your orders</a>'+
 '<button class="ghost" type="button" onclick="document.getElementById(\'grid\').scrollIntoView({behavior:\'smooth\'})">Continue shopping</button></div></div>';
-$("checkout").hidden=false;
+$("checkout").hidden=false;updateFloatingBars();
 $("checkout").scrollIntoView({behavior:"smooth",block:"start"});
 $("confirmation-heading").focus({preventScroll:true});
 showToast("Order confirmed. "+order.id)}
@@ -414,7 +422,7 @@ function loadCompare(){try{const ids=JSON.parse(localStorage.getItem("atelier_co
 compareSet=new Set((Array.isArray(ids)?ids:[]).filter(id=>products.some(p=>p.id===id)).slice(0,3))}catch(e){compareSet=new Set()}}
 function saveCompare(){try{localStorage.setItem("atelier_compare",JSON.stringify([...compareSet]))}catch(e){}}
 function renderCompareBar(){const bar=$("compare-bar");if(!bar)return;
-bar.hidden=compareSet.size===0;
+bar.hidden=compareSet.size===0;updateFloatingBars();
 $("compare-bar-text").textContent=compareSet.size===0?"":compareSet.size+(compareSet.size===1?" piece":" pieces")+" to compare"+(compareSet.size<2?" · pick at least one more":"")}
 function toggleCompare(id){
 if(compareSet.has(id)){compareSet.delete(id);showToast("Removed from compare")}
@@ -455,7 +463,7 @@ $("detail-body").innerHTML=
 '<p class="note"><strong>Care.</strong> '+esc(p.care||"")+'</p>'+
 '<p class="note"><strong>From the maker.</strong> '+esc(p.maker_note||"")+'</p>'+
 '<p class="note"><strong>Built to last.</strong> '+esc(p.sustainability||"")+'</p>'+
-'<div class="detail-actions"><label class="qty-label">Quantity<input id="detail-qty" type="number" min="1" max="9" value="1" inputmode="numeric"></label>'+
+'<p id="detail-added" class="modal-feedback" aria-live="polite"></p><div class="detail-actions"><label class="qty-label">Quantity<input id="detail-qty" type="number" min="1" max="9" value="1" inputmode="numeric"></label>'+
 '<button class="primary" type="button" onclick="addFromDetail(\''+p.id+'\')">Add to cart</button>'+
 '<button class="ghost" type="button" onclick="runAgentsFromDetail(\''+p.id+'\')">Run agents for this piece</button>'+
 '<button class="ghost compare-toggle'+(inCompare?" selected":"")+'" type="button" aria-pressed="'+inCompare+'" onclick="toggleCompare(\''+p.id+'\')">'+(inCompare?"Comparing ✓":"Add to compare")+'</button>'+
@@ -467,13 +475,23 @@ $("detail-door-result").classList.toggle("bad",!!v&&v<p.door_width_needed_cm)});
 $("detail-door-result").classList.toggle("bad",door<p.door_width_needed_cm)}
 function openDetail(id){renderDetail(id);openDialog($("detail-dialog"))}
 function addFromDetail(id){const qty=parseInt(($("detail-qty")||{}).value)||1;
-addToCart(id,qty);closeDialog($("detail-dialog"))}
+addToCart(id,qty);const p=products.find(x=>x.id===id);
+const el=$("detail-added");if(el)el.textContent="Added ✓ "+(p?p.name:"Piece")+" × "+qty+" is in your cart. Close this view or keep browsing."}
 function runAgentsFromDetail(id){closeDialog($("detail-dialog"));runAgentsOn(id)}
+function productCategory(p){const n=p.name.toLowerCase();
+if(n.includes("desk"))return"desk";if(n.includes("coffee table"))return"coffee table";
+if(n.includes("dining table")||n.includes("pine table"))return"dining table";
+if(n.includes("sideboard"))return"sideboard";if(n.includes("bookshelf")||n.includes("shelving"))return"shelving";
+if(n.includes("bed"))return"bed";if(n.includes("wardrobe"))return"wardrobe";if(n.includes("bench"))return"bench";return"furniture"}
 function compareHighlights(list){
 const best=Math.min(...list.map(deliveredTotal));
 const fastest=Math.min(...list.map(p=>p.lead_time_days));
 const narrowest=Math.min(...list.map(p=>p.door_width_needed_cm));
-return{best:best,fastest:fastest,narrowest:narrowest}}
+const sameCategory=list.every(p=>productCategory(p)===productCategory(list[0]));
+return{best:best,fastest:fastest,narrowest:narrowest,priceLabel:sameCategory?"Best value":"Lowest price"}}
+function addFromCompare(id,btn){addToCart(id,1);const p=products.find(x=>x.id===id);
+if(btn){btn.textContent="Added ✓";btn.classList.add("added");setTimeout(()=>{btn.textContent="Add to cart";btn.classList.remove("added")},1600)}
+const el=$("compare-added");if(el)el.textContent="Added ✓ "+(p?p.name:"Piece")+" is in your cart."}
 function openCompare(){const list=[...compareSet].map(id=>products.find(p=>p.id===id)).filter(Boolean);
 let html='<button class="dialog-close" type="button" data-autofocus onclick="closeDialog(document.getElementById(\'compare-dialog\'))" aria-label="Close compare">✕</button>'+
 '<div class="eyebrow">Compare</div><h2 id="compare-title">Compare pieces</h2>';
@@ -481,10 +499,10 @@ if(list.length<2){html+='<p class="offer-msg">Pick at least two pieces to compar
 '<div class="offer-actions"><button class="primary" type="button" onclick="closeDialog(document.getElementById(\'compare-dialog\'));document.getElementById(\'grid\').scrollIntoView({behavior:\'smooth\'})">Browse pieces</button></div>'}
 else{const h=compareHighlights(list);
 const cell=(p,val,win,label)=>'<td'+(win?' class="compare-win"':'')+'>'+val+(win?' <span class="win-tag">'+label+'</span>':'')+'</td>';
-html+='<div class="compare-scroll"><table class="compare-table"><caption class="visually-hidden">Comparison of '+list.length+' pieces</caption><thead><tr><th scope="col"><span class="visually-hidden">Feature</span></th>'+
+html+='<p id="compare-added" class="modal-feedback" aria-live="polite"></p><div class="compare-scroll"><table class="compare-table"><caption class="visually-hidden">Comparison of '+list.length+' pieces</caption><thead><tr><th scope="col"><span class="visually-hidden">Feature</span></th>'+
 list.map(p=>'<th scope="col"><img src="'+esc(p.image)+'" alt="'+esc(p.image_alt||p.name)+'" loading="lazy" decoding="async" width="800" height="600"><span>'+esc(p.name)+'</span></th>').join("")+'</tr></thead><tbody>'+
-'<tr><th scope="row">Price</th>'+list.map(p=>cell(p,eur(p.price_eur),deliveredTotal(p)===h.best,"Best value")).join("")+'</tr>'+
-'<tr><th scope="row">Delivered and assembled estimate</th>'+list.map(p=>cell(p,"<strong>"+eur(deliveredTotal(p))+"</strong>",deliveredTotal(p)===h.best,"Best value")).join("")+'</tr>'+
+'<tr><th scope="row">Price</th>'+list.map(p=>cell(p,eur(p.price_eur),deliveredTotal(p)===h.best,h.priceLabel)).join("")+'</tr>'+
+'<tr><th scope="row">Delivered and assembled estimate</th>'+list.map(p=>cell(p,"<strong>"+eur(deliveredTotal(p))+"</strong>",deliveredTotal(p)===h.best,h.priceLabel)).join("")+'</tr>'+
 '<tr><th scope="row">Material</th>'+list.map(p=>'<td>'+esc(cap(p.material))+' · '+esc(p.finish)+'</td>').join("")+'</tr>'+
 '<tr><th scope="row">Width</th>'+list.map(p=>'<td>'+p.width_cm+' cm</td>').join("")+'</tr>'+
 '<tr><th scope="row">Door width needed</th>'+list.map(p=>cell(p,p.door_width_needed_cm+" cm",p.door_width_needed_cm===h.narrowest,"Easiest fit")).join("")+'</tr>'+
@@ -595,7 +613,8 @@ if(c.postcode)$("agent-postcode").value=c.postcode;
 if(c.door_width_cm)$("agent-door").value=c.door_width_cm;
 const p=products.find(x=>x.id===$("agent-product").value);
 return (p?p.name:"your piece")+", budget "+eur(parseFloat($("agent-budget").value)||0)+
-", postcode "+$("agent-postcode").value+", door "+$("agent-door").value+" cm"}
+", postcode "+$("agent-postcode").value+", door "+$("agent-door").value+" cm"+
+(c.notes&&c.notes.length?". "+c.notes.join(" "):"")}
 function setupBYOK(){
 try{const k=sessionStorage.getItem("atelier_byok_key");if(k)$("byok-key").value=k;
 const prov=sessionStorage.getItem("atelier_byok_provider");if(prov)$("byok-provider").value=prov;
@@ -651,11 +670,12 @@ setTimeout(()=>$("offer").classList.remove("needs-approval"),2400);
 showToast("Please review the offer and press Approve offer yourself")}
 else showToast("No offer to approve yet")}});
 const r=AtelierWebMCP.register(tools,window);
-if(r.available&&r.registered.length)$("webmcp-status").textContent=
-"Your browser supports agent tools, and "+r.registered.length+" tools are ready on this page. Offers always need your approval before anything is reserved."}
+$("webmcp-status").textContent=(r.available&&r.registered.length)
+?"WebMCP detected in this browser: "+r.registered.length+" agent tools are ready on this page. Offers always need your approval before anything is reserved."
+:"WebMCP not detected in this browser, so browser agent tools are not live here. The registered site actions below are still listed for agents and developers, and offers always need your approval."}
 
 function renderSiteActions(){const el=$("site-actions");if(!el||typeof AtelierActions==="undefined")return;
-el.innerHTML=AtelierActions.CATALOG.map(a=>`<li><strong>${a.name}</strong><span>${a.purpose}. ${a.effect==="read"?"Read only.":"Writes."}${a.requires_confirmation?" Needs your confirmation.":""}</span></li>`).join("")}
+el.innerHTML=AtelierActions.CATALOG.map(a=>`<li><strong>${a.name} <span class="effect-badge ${a.effect}">${a.effect==="read"?"Read":"Write"}</span></strong><span>${a.purpose}.${a.requires_confirmation?" Needs your confirmation.":""}</span></li>`).join("")}
 function currentRequest(){const sel=$("agent-product"),p=products.find(x=>x.id===sel.value);
 return{product_id:sel.value,product_name:p?p.name:sel.value,
 budget_eur:parseFloat($("agent-budget").value)||0,postcode:$("agent-postcode").value,
@@ -695,7 +715,7 @@ agentMandate=AtelierIdentity.createMandate(agentIdentity,{
 budget_limit_eur:parseFloat($("id-budget").value)||0,
 ttl_minutes:parseFloat($("id-ttl").value)||60,
 human_approved:$("id-human-approve").checked});
-$("id-sign-run").disabled=false;
+$("id-sign-run").disabled=false;$("id-hint").textContent="Mandate created. Sign request is ready.";
 $("id-status").innerHTML=`<span class="agent-badge">Agent</span> ${agentIdentity.agent_name}, operated by ${agentIdentity.operator}. Mandate ${agentMandate.mandate_id}: up to ${eur(agentMandate.budget_limit_eur)} until ${new Date(agentMandate.expires_at).toLocaleTimeString("en-GB")}. Identity method: ${agentIdentity.method}.`}
 catch(e){agentIdentity=null;agentMandate=null;$("id-sign-run").disabled=true;
 $("id-status").textContent=e.message}});

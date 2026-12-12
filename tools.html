@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Agentify your shop — Atelier</title><meta name="description" content="A free tool for merchants and developers: generate the open agent files for your shop and check another agentic website."><link rel="stylesheet" href="assets/style.css?v=20261212-9"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Agentify your shop — Atelier"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Agentify your shop — Atelier"><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="orders.html">Orders</a></div></nav>
+<title>Agentify your shop — Atelier</title><meta name="description" content="A free tool for merchants and developers: generate the open agent files for your shop and check another agentic website."><link rel="stylesheet" href="assets/style.css?v=20261212-10"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Agentify your shop — Atelier"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Agentify your shop — Atelier"><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="orders.html">Orders</a><a href="tools.html" aria-current="page" class="active">Tools</a><a href="validator.html">Validator</a></div></nav>
 <header class="hero"><div class="eyebrow">Free tool for merchants and developers</div>
 <h1>Agentify <em>your shop.</em></h1>
 <p class="lede">Shoppers are starting to send agents instead of browsing themselves. This free tool creates the open files an agent needs to find your shop, understand your offer and ask for human approval, and it checks other agentic websites before you call them.</p></header>
@@ -39,8 +39,8 @@
 <a href="validator.html">Validator</a> · <a href="agent-manifest.json">agent-manifest.json</a> · <a href="atelier.network.json">atelier.network.json</a> · <a href="links.json">links.json</a>
 </footer>
 </main>
-<script src="peer.js?v=20261212-7"></script>
-<script src="tools.js?v=20261212-7"></script>
+<script src="peer.js?v=20261212-10"></script>
+<script src="tools.js?v=20261212-10"></script>
 <script>
 const $=id=>document.getElementById(id);
 function download(name,text){const blob=new Blob([text],{type:"application/json"});
@@ -52,8 +52,10 @@ site_url:$("f-site").value,delivery_eur:$("f-delivery").value,assembly_eur:$("f-
 lead_time_days:$("f-lead").value,max_budget_eur:$("f-budget").value});
 const files=[[bundle.filenames.manifest,bundle.manifest],[bundle.filenames.network,bundle.network],[bundle.filenames.links,bundle.links]];
 $("gen-result").innerHTML=`<p class="note">Your network is called <strong>${bundle.network_name}</strong>. Publish these three files at the root of your site, then other agents can call you at your site address plus <strong>/${bundle.network_name}</strong>.</p>
-<div class="download-row">${files.map(([name],i)=>`<button class="primary" type="button" data-file="${i}">Download ${name}</button>`).join("")}</div>
-<pre class="preview">${JSON.stringify(bundle.manifest,null,2).replace(/</g,"&lt;")}</pre>`;
+<div class="download-row"><button class="primary" type="button" id="download-all">Download all 3 files</button><button class="ghost" type="button" id="copy-manifest">Copy manifest JSON</button>${files.map(([name],i)=>`<button class="ghost" type="button" data-file="${i}">Download ${name}</button>`).join("")}</div>
+<details><summary>Preview manifest JSON</summary><pre class="preview">${JSON.stringify(bundle.manifest,null,2).replace(/</g,"&lt;")}</pre></details>`;
+$("download-all").addEventListener("click",()=>files.forEach(([name,data],i)=>setTimeout(()=>download(name,JSON.stringify(data,null,2)+"\n"),i*350)));
+$("copy-manifest").addEventListener("click",async e=>{try{await navigator.clipboard.writeText(JSON.stringify(bundle.manifest,null,2));e.target.textContent="Copied ✓"}catch(err){e.target.textContent="Copy failed"}});
 $("gen-result").querySelectorAll("[data-file]").forEach(btn=>btn.addEventListener("click",()=>{
 const [name,data]=files[Number(btn.dataset.file)];download(name,JSON.stringify(data,null,2)+"\n")}))});
 document.querySelectorAll("[data-peer]").forEach(btn=>btn.addEventListener("click",()=>{$("v-url").value=btn.dataset.peer;$("val-form").requestSubmit()}));

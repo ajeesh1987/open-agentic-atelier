@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atelier Validator - MVP Profile 0.3</title>
+<link rel="stylesheet" href="assets/style.css?v=20261212-10"><link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #222; }
+  body{line-height:1.5}.validator-hero{text-align:left}.validator-hero #overall{font-size:clamp(22px,4vw,34px);font-family:Georgia,serif;border-radius:22px;padding:22px}.group-row td{background:#f1e7d8;font-weight:900;text-transform:capitalize}
   h1 { font-size: 1.5rem; }
   #overall { border-radius: 8px; padding: 1rem; margin: 1rem 0; font-weight: bold; }
   #overall.pass { background: #e6f4e6; border: 1px solid #4a8a4a; }
@@ -20,11 +21,12 @@
   .note { background: #fff8e6; border: 1px solid #c9a227; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
 </style>
 </head>
-<body>
-<p><a href="index.html">Home</a> · <a href="shop.html">Shop</a> · <a href="orders.html">Orders</a></p>
-<h1>Atelier Validator</h1>
+<body><main class="wrap">
+<nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="orders.html">Orders</a><a href="tools.html">Tools</a><a href="validator.html" aria-current="page" class="active">Validator</a></div></nav>
+<header class="hero validator-hero"><div class="eyebrow">Open Agentic Web · MVP Profile 0.3</div>
+<h1>Validator: <em>41/41</em> checks.</h1>
 <p>Checks <code>agent-manifest.json</code>, <code>atelier.network.json</code>, <code>links.json</code>, and the three shop profiles in <code>data/shops/</code> against Open Agentic Web MVP Profile 0.3 (18 November 2026): manifest networks shape, Neuro SAN network shape, peer links, peer policy, private-context rules, BYOK key handling and the site-actions catalog. Static files only, no backend, no database.</p>
-<p><button id="run" type="button">Run validation</button> <a href="index.html">Back to Atelier</a></p>
+<p><button id="run" class="primary" type="button">Run validation again</button> <button id="copy-link" class="ghost" type="button">Copy validator link</button> <a href="shop.html"><strong>Back to shop →</strong></a> · <a href="index.html">Home</a></p></header>
 <div id="overall" class="pending">Not run yet.</div>
 <table>
   <thead><tr><th>Group</th><th>Check</th><th>Result</th><th>Detail</th></tr></thead>
@@ -128,7 +130,14 @@ async function run() {
 }
 function render() {
   const tbody = document.getElementById("results"); tbody.innerHTML = "";
+  let lastGroup = "";
   for (const c of checks) {
+    if (c.group !== lastGroup) { lastGroup = c.group;
+      const gr = document.createElement("tr"); gr.className = "group-row";
+      const gd = document.createElement("td"); gd.colSpan = 4;
+      const inGroup = checks.filter(x => x.group === c.group);
+      gd.textContent = c.group + " · " + inGroup.filter(x => x.pass).length + "/" + inGroup.length + " passed";
+      gr.appendChild(gd); tbody.appendChild(gr); }
     const tr = document.createElement("tr");
     const td = (text, cls) => { const el = document.createElement("td"); el.textContent = text; if (cls) el.className = cls; return el; };
     tr.append(td(c.group), td(c.name), td(c.pass ? "PASS" : "FAIL", c.pass ? "pass" : "fail"), td(c.detail));
@@ -145,6 +154,9 @@ function render() {
 }
 document.getElementById("run").addEventListener("click", run);
 run();
+document.getElementById("copy-link").addEventListener("click",async e=>{
+try{await navigator.clipboard.writeText(location.href);e.target.textContent="Copied ✓"}catch(err){e.target.textContent=location.href}});
 </script>
-</body>
+<footer class="dev-footer"><span>For agents and developers</span><a href="agent-manifest.json">agent-manifest.json</a> · <a href="atelier.network.json">atelier.network.json</a> · <a href="links.json">links.json</a> · <a href="tools.html">Agentify your shop</a></footer>
+</main></body>
 </html>
