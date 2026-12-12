@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hearth Store — Atelier</title><link rel="stylesheet" href="assets/style.css?v=20261212-4"></head><body><main class="wrap"><nav><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="shop.html">Shop</a><a href="orders.html">Orders</a></div></nav>
+<title>Hearth Store — Atelier</title><link rel="stylesheet" href="assets/style.css?v=20261212-5"></head><body><main class="wrap"><nav><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="shop.html">Shop</a><a href="orders.html">Orders</a></div></nav>
 <header class="hero"><div class="eyebrow">Hearth Store · Solid wood, made to last</div>
 <h1>Furniture that feels <em>calm</em> at home.</h1>
 <p class="lede">Twelve pieces in oak, walnut and pine. Clear prices, honest lead times, and a door-fit check before you fall in love with something that will not fit.</p></header>
@@ -54,7 +54,42 @@
 <li><strong>request_offer</strong><span>Ask the agents for one complete offer.</span></li>
 <li><strong>approve_offer</strong><span>Ask you to review and approve. It cannot book anything itself.</span></li>
 </ul>
+<h3 class="actions-heading">Registered site actions</h3>
+<p class="note">Every action declares its purpose, inputs and whether it only reads or also writes. Write actions that change your cart or order need your confirmation first.</p>
+<ul class="tool-list" id="site-actions"></ul>
 <p class="note">Open files for agents: <a href="agent-manifest.json">agent-manifest.json</a> · <a href="atelier.network.json">atelier.network.json</a> · <a href="links.json">links.json</a> · <a href="validator.html">validator</a></p>
+</section>
+
+<section class="agents-section" aria-label="Call another agentic website">
+<div class="eyebrow">Agent to agent</div>
+<h2>Call another agentic website.</h2>
+<p class="note">Enter another shop's agent address. We ask your permission before contacting it, load its published agent network, check it, and run it here in your browser. Your AI key and private details are never sent to the other site, and nothing is booked without your approval.</p>
+<div class="agent-form">
+<label class="peer-label">Other site's agent address<input id="peer-url" type="url" value="https://ajeesh1987.github.io/open-agentic-atelier/atelier"></label>
+<button class="primary" id="peer-review" type="button">Review and call peer</button>
+</div>
+<div id="peer-consent" aria-live="polite"></div>
+<ol id="peer-trace" class="trace" aria-live="polite"></ol>
+<div id="peer-result"></div>
+</section>
+
+<section class="agents-section" aria-label="Shopping as an agent">
+<div class="eyebrow">Agent identity</div>
+<h2>Shopping as an agent? Say so.</h2>
+<p class="note">Agents identify as agents here, not as humans. Name the agent and who operates it, set a spending mandate, and approve it yourself. The agent then signs its request, and we check the signature and the mandate before any offer counts.</p>
+<div class="agent-form">
+<label>Agent name<input id="id-agent-name" type="text" value="My shopping agent"></label>
+<label>Operated by<input id="id-operator" type="text" placeholder="Your name or company"></label>
+<label>Purpose<input id="id-purpose" type="text" value="Find a desk within budget"></label>
+<label>Mandate limit €<input id="id-budget" type="number" min="0" value="450"></label>
+<label>Valid for minutes<input id="id-ttl" type="number" min="1" value="60"></label>
+</div>
+<label class="mandate-check"><input id="id-human-approve" type="checkbox"> I am the human approving this mandate</label>
+<div class="offer-actions">
+<button class="primary" id="id-create" type="button">Create agent identity and mandate</button>
+<button class="ghost" id="id-sign-run" type="button" disabled>Sign request and run agents</button>
+</div>
+<p class="note" id="id-status" aria-live="polite"></p>
 </section>
 
 <section class="filters" aria-label="Filters">
@@ -68,17 +103,20 @@
 </main>
 <div id="cart-bar" class="cart-bar" hidden><span id="cart-bar-text"></span><button class="primary" type="button" onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">View cart</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script src="runtime.js?v=20261212-4"></script>
-<script src="byok.js?v=20261212-4"></script>
-<script src="webmcp.js?v=20261212-4"></script>
+<script src="runtime.js?v=20261212-5"></script>
+<script src="byok.js?v=20261212-5"></script>
+<script src="webmcp.js?v=20261212-5"></script>
+<script src="peer.js?v=20261212-5"></script>
+<script src="identity.js?v=20261212-5"></script>
+<script src="actions.js?v=20261212-5"></script>
 <script>
-let products=[],cart=new Map(),currentOffer=null,declinedOffer=null,toastTimer=null;
+let products=[],cart=new Map(),currentOffer=null,declinedOffer=null,toastTimer=null,agentIdentity=null,agentMandate=null,signedRequest=null;
 const eur=n=>"€"+Number(n).toLocaleString("en-IE",{minimumFractionDigits:2,maximumFractionDigits:2});
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const $=id=>document.getElementById(id);
 async function load(){const r=await fetch("data/products.json");if(!r.ok)throw new Error();products=(await r.json()).products;
 $("agent-product").innerHTML=products.map(p=>`<option value="${p.id}">${p.name} · ${eur(p.price_eur)}</option>`).join("");
-render();renderCart();renderSavedOffers();setupBYOK();setupWebMCP()}
+render();renderCart();renderSavedOffers();setupBYOK();setupWebMCP();setupPeer();setupIdentity();renderSiteActions()}
 function fits(p,d){return !d||p.door_width_needed_cm<=d}
 function render(){const mat=$("material").value,max=parseFloat($("maxprice").value)||Infinity,door=parseFloat($("door").value)||0;
 const list=products.filter(p=>(!mat||p.material===mat)&&p.price_eur<=max&&fits(p,door));
@@ -146,13 +184,20 @@ ${deal?`<div class="offer-actions"><button class="primary" type="button" onclick
 <button class="ghost" type="button" onclick="declineOffer()">Decline</button></div>`
 :`<p class="offer-msg">Raise the budget to ${eur(o.total_eur)} or choose another piece, then run the agents again.</p>`}</div>`;
 $("offer").scrollIntoView({behavior:"smooth",block:"nearest"})}
-function approveOffer(){if(!currentOffer)return;
+async function approveOffer(){if(!currentOffer)return;
+if(agentMandate){const mc=AtelierIdentity.checkMandate(agentMandate,currentOffer.total_eur);
+if(!mc.ok){showToast("Mandate check failed: "+mc.reason);
+$("offer").insertAdjacentHTML("beforeend",`<p class="offer-msg">This offer cannot be approved under the agent mandate: ${mc.reason}. Nothing was booked.</p>`);return}}
 const orders=JSON.parse(localStorage.getItem("atelier_orders")||"[]");
 const order=Object.assign({},currentOffer,{id:"ATL-"+Date.now().toString(36).toUpperCase(),
 approved_at:new Date().toISOString(),status:"Approved"});
+if(agentIdentity&&agentMandate){try{order.agent={agent_name:agentIdentity.agent_name,operator:agentIdentity.operator,
+mandate_id:agentMandate.mandate_id,method:agentIdentity.method};
+order.receipt=await AtelierIdentity.signReceipt(agentIdentity,agentMandate,order)}catch(e){}}
 orders.push(order);localStorage.setItem("atelier_orders",JSON.stringify(orders));
 $("offer").innerHTML=`<div class="offer-card approved"><h3>Approved ✓</h3>
 <p>${order.product_name} for <strong>${eur(order.total_eur)}</strong>, delivered and assembled in ${order.postcode}. Order ${order.id}.</p>
+${order.receipt?`<p class="note"><span class="agent-badge">Agent</span> ${order.agent.agent_name}, operated by ${order.agent.operator}. Signed receipt issued under mandate ${order.agent.mandate_id} (${order.agent.method}).</p>`:""}
 <p><a href="orders.html"><strong>See it on your orders page →</strong></a></p></div>`;
 currentOffer=null;showToast("Offer approved. Order "+order.id)}
 function declineOffer(){if(!currentOffer)return;declinedOffer=currentOffer;currentOffer=null;
@@ -303,5 +348,58 @@ else showToast("No offer to approve yet")}});
 const r=AtelierWebMCP.register(tools,window);
 if(r.available&&r.registered.length)$("webmcp-status").textContent=
 "Your browser supports agent tools, and "+r.registered.length+" tools are ready on this page. Offers always need your approval before anything is reserved."}
+
+function renderSiteActions(){const el=$("site-actions");if(!el||typeof AtelierActions==="undefined")return;
+el.innerHTML=AtelierActions.CATALOG.map(a=>`<li><strong>${a.name}</strong><span>${a.purpose}. ${a.effect==="read"?"Read only.":"Writes."}${a.requires_confirmation?" Needs your confirmation.":""}</span></li>`).join("")}
+function currentRequest(){const sel=$("agent-product"),p=products.find(x=>x.id===sel.value);
+return{product_id:sel.value,product_name:p?p.name:sel.value,
+budget_eur:parseFloat($("agent-budget").value)||0,postcode:$("agent-postcode").value,
+door_width_cm:parseFloat($("agent-door").value)||0}}
+function setupPeer(){
+$("peer-review").addEventListener("click",()=>{
+let parsed;try{parsed=AtelierPeer.parsePeerUrl($("peer-url").value)}
+catch(e){$("peer-consent").innerHTML=`<p class="offer-msg">${e.message}</p>`;return}
+$("peer-trace").innerHTML="";$("peer-result").innerHTML="";
+$("peer-consent").innerHTML=`<div class="consent-card"><h3>Contact ${parsed.origin}?</h3>
+<p class="note">Purpose: load its '${parsed.networkName}' agent network and run it here in your browser, using the piece, budget, postcode and door width from the form above. Your AI key and private details are not sent. Nothing is booked without your approval.</p>
+<div class="offer-actions"><button class="primary" id="peer-approve" type="button">Approve contact</button>
+<button class="ghost" id="peer-cancel" type="button">Cancel</button></div></div>`;
+$("peer-cancel").addEventListener("click",()=>{$("peer-consent").innerHTML=
+`<p class="offer-msg">Cancelled. The other site was not contacted.</p>`});
+$("peer-approve").addEventListener("click",async()=>{
+$("peer-consent").innerHTML="";$("peer-review").disabled=true;$("peer-review").textContent="Calling peer…";
+try{const peer=await AtelierPeer.loadPeer($("peer-url").value,{
+consent:async()=>true,
+onTrace:s=>{const li=document.createElement("li");
+li.innerHTML=`<strong>${s.label}</strong><span>${s.message}</span>`;$("peer-trace").appendChild(li)}});
+const result=AtelierPeer.runPeer(peer,currentRequest(),{runtime:AtelierRuntime,products:products});
+$("peer-trace").innerHTML=result.trace.map(s=>`<li><strong>${s.label}</strong><span>${s.message}</span></li>`).join("");
+$("peer-result").innerHTML=result.offer?`<div class="offer-card"><h3>Peer offer: ${eur(result.offer.total_eur)}</h3>
+<p class="note">${result.offer.product_name}, delivered and assembled to ${result.offer.postcode}. Status: ${result.status}. Nothing is booked. Use the offer panel above to approve an offer yourself.</p></div>`
+:`<p class="offer-msg">Peer network loaded and validated. No offer was made and nothing was booked.</p>`}
+catch(e){$("peer-result").innerHTML=`<p class="offer-msg">Peer call stopped: ${e.message}</p>`}
+finally{$("peer-review").disabled=false;$("peer-review").textContent="Review and call peer"}})})}
+function setupIdentity(){
+$("id-create").addEventListener("click",async()=>{
+try{agentIdentity=await AtelierIdentity.createIdentity({agent_name:$("id-agent-name").value,
+operator:$("id-operator").value,purpose:$("id-purpose").value});
+agentMandate=AtelierIdentity.createMandate(agentIdentity,{
+budget_limit_eur:parseFloat($("id-budget").value)||0,
+ttl_minutes:parseFloat($("id-ttl").value)||60,
+human_approved:$("id-human-approve").checked});
+$("id-sign-run").disabled=false;
+$("id-status").innerHTML=`<span class="agent-badge">Agent</span> ${agentIdentity.agent_name}, operated by ${agentIdentity.operator}. Mandate ${agentMandate.mandate_id}: up to ${eur(agentMandate.budget_limit_eur)} until ${new Date(agentMandate.expires_at).toLocaleTimeString("en-GB")}. Identity method: ${agentIdentity.method}.`}
+catch(e){agentIdentity=null;agentMandate=null;$("id-sign-run").disabled=true;
+$("id-status").textContent=e.message}});
+$("id-sign-run").addEventListener("click",async()=>{
+if(!agentIdentity||!agentMandate)return;
+try{const req=currentRequest();
+signedRequest=await AtelierIdentity.signRequest(agentIdentity,agentMandate,req);
+const verified=await AtelierIdentity.verifySigned(signedRequest,agentIdentity);
+if(!verified){$("id-status").textContent="Signature check failed. Nothing was sent. Failing closed.";return}
+const mc=AtelierIdentity.checkMandate(agentMandate,req.budget_eur);
+$("id-status").innerHTML=`<span class="agent-badge">Agent</span> ${agentIdentity.agent_name} (${agentIdentity.operator}) signed the request. Signature verified: yes. Mandate: ${mc.ok?"within limit":"check: "+mc.reason}.`;
+runAgentsFlow(`<span class="agent-badge">Agent</span> ${agentIdentity.agent_name}, operated by ${agentIdentity.operator}, mandate ${agentMandate.mandate_id} up to ${eur(agentMandate.budget_limit_eur)}. Signed request verified.`)}
+catch(e){$("id-status").textContent=e.message}})}
 load().catch(()=>$("grid").innerHTML="<p>Could not load products. Please refresh the page.</p>");
 </script></body></html>

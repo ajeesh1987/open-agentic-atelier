@@ -115,4 +115,5 @@
     });
   }
   global.AtelierRuntime = { runAgents: runAgents, alternativesFor: alternativesFor, estimateTotal: estimateTotal, DELIVERY_EUR: DELIVERY_EUR, ASSEMBLY_EUR: ASSEMBLY_EUR };
-})(window);
+  if (typeof module !== "undefined" && module.exports) module.exports = global.AtelierRuntime;
+})(typeof window !== "undefined" ? window : globalThis);

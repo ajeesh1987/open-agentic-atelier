@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Your orders — Atelier</title><link rel="stylesheet" href="assets/style.css?v=20261212-4"></head><body><main class="wrap">
+<title>Your orders — Atelier</title><link rel="stylesheet" href="assets/style.css?v=20261212-5"></head><body><main class="wrap">
 <nav><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="shop.html">Shop</a><a href="orders.html">Orders</a></div></nav>
 <header class="hero"><div class="eyebrow">Atelier</div><h1>Your orders</h1>
 <p class="lede">Offers you approved, with delivery and assembly included.</p></header>
@@ -11,6 +11,7 @@ document.getElementById("orders").innerHTML=orders.length?orders.slice().reverse
 <article class="panel order-card"><div class="top"><h3>${o.product_name}</h3><div class="price">${eur(o.total_eur)}</div></div>
 <p class="meta">Order ${o.id} · ${o.status} · approved ${new Date(o.approved_at).toLocaleString("en-GB")}<br>
 Delivery to ${o.postcode}, ready in ${o.lead_time_days} days, door ${o.door_width_cm} cm</p>
+${o.agent?`<p class="meta">Bought by agent ${o.agent.agent_name}, operated by ${o.agent.operator}, under mandate ${o.agent.mandate_id}. Signed receipt on file (${o.agent.method}).</p>`:""}
 <div class="breakdown"><p><span>Piece</span><span>${eur(o.product_price_eur)}</span></p>
 <p><span>Delivery</span><span>${eur(o.delivery_eur)}</span></p>
 <p><span>Assembly</span><span>${eur(o.assembly_eur)}</span></p>

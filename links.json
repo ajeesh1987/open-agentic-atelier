@@ -1,1 +1,11 @@
-{"home":"index.html","manifest":"agent-manifest.json","name":"atelier-links","network":"atelier.network.json","profile":"open-agentic-web-mvp","profile_version":"0.2","sites":[{"id":"hearth","manifest":"agent-manifest.json","name":"Hearth Store","profile":"data/shops/hearth.json","role":"store"},{"id":"oak-maker","manifest":"agent-manifest.json","name":"Oak Maker","profile":"data/shops/oak-maker.json","role":"maker"},{"id":"carry-fit","manifest":"agent-manifest.json","name":"Carry and Fit","profile":"data/shops/carry-fit.json","role":"delivery"}],"validator":"validator.html"}
+{
+  "version": 1,
+  "networks": {
+    "atelier": {
+      "hearth_store": "https://ajeesh1987.github.io/open-agentic-atelier/atelier",
+      "oak_maker": "https://ajeesh1987.github.io/open-agentic-atelier/atelier",
+      "carry_fit": "https://ajeesh1987.github.io/open-agentic-atelier/atelier",
+      "external_peer": null
+    }
+  }
+}

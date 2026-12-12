@@ -1,1 +1,333 @@
-{"agents":[{"description":"Greets, parses intent, routes to the other agents, and summarises the offer for the human.","id":"front_man","input_schema":{"properties":{"budget_eur":{"type":"number"},"date":{"type":"string"},"postcode":{"type":"string"},"user_text":{"type":"string"}},"required":["user_text"],"type":"object"},"max_calls":3,"name":"Shopper Agent","output_schema":{"properties":{"intent":{"type":"object"},"summary":{"type":"string"}},"required":["intent","summary"],"type":"object"},"role":"front_man","site":"hearth"},{"description":"Searches products by material, size, price, and stock. Read only.","id":"catalog_agent","input_schema":{"properties":{"in_stock_only":{"type":"boolean"},"material":{"type":"string"},"max_price_eur":{"type":"number"}},"required":[],"type":"object"},"max_calls":3,"name":"Catalog Agent","output_schema":{"properties":{"products":{"type":"array"}},"required":["products"],"type":"object"},"role":"catalog","site":"hearth"},{"description":"Returns a quote and lead time from Oak Maker. Does not reveal the discount floor.","id":"maker_agent","input_schema":{"properties":{"material":{"type":"string"},"product":{"type":"string"},"quantity":{"type":"number"},"size_cm":{"type":"number"}},"required":["product","material"],"type":"object"},"max_calls":3,"name":"Maker Agent","output_schema":{"properties":{"expiry":{"type":"string"},"lead_time_days":{"type":"number"},"quote_eur":{"type":"number"}},"required":["quote_eur","lead_time_days"],"type":"object"},"role":"maker","site":"oak-maker"},{"description":"Returns delivery slots, assembly price, and room fit for a postcode and date.","id":"delivery_agent","input_schema":{"properties":{"date":{"type":"string"},"door_width_cm":{"type":"number"},"lift":{"type":"boolean"},"postcode":{"type":"string"}},"required":["postcode"],"type":"object"},"max_calls":3,"name":"Delivery Agent","output_schema":{"properties":{"fits":{"type":"boolean"},"price_eur":{"type":"number"},"slot":{"type":"string"}},"required":["slot","price_eur","fits"],"type":"object"},"role":"delivery","site":"carry-fit"},{"description":"Audits price, stock, and policy across the three sites before an offer is shown.","id":"trust_agent","input_schema":{"properties":{"offer_draft":{"type":"object"}},"required":["offer_draft"],"type":"object"},"max_calls":3,"name":"Trust Agent","output_schema":{"properties":{"pass":{"type":"boolean"},"reasons":{"type":"array"}},"required":["pass","reasons"],"type":"object"},"role":"trust","site":"hearth"},{"description":"Fixed negotiation rule. Same inputs give the same output. One counter per booking.","id":"arbiter_agent","input_schema":{"properties":{"buyer_budget_eur":{"type":"number"},"maker_quote_eur":{"type":"number"}},"required":["buyer_budget_eur","maker_quote_eur"],"type":"object"},"max_calls":3,"name":"Arbiter Agent","output_schema":{"properties":{"deal":{"type":"boolean"},"final_price_eur":{"type":"number"},"reason":{"type":"string"}},"required":["deal","final_price_eur","reason"],"type":"object"},"role":"arbiter","site":"oak-maker"}],"description":"Resolved agent network for Atelier. Data only, no code. Six agents across three furniture businesses.","execution":{"fail_closed":true,"max_calls_per_agent":3,"max_steps":12,"timeout_seconds_per_call":20},"front_man":"front_man","manifest":"agent-manifest.json","name":"atelier","peers":["hearth","oak-maker","carry-fit"],"profile":"open-agentic-web-mvp","profile_version":"0.2","tools":[]}
+{
+  "metadata": {
+    "name": "atelier",
+    "description": "Open agentic furniture atelier: a shopper agent coordinates catalog, maker, delivery, trust and arbiter agents across Hearth Store, Oak Maker and Carry and Fit to build one complete offer for human approval.",
+    "front_man": "front_man",
+    "profile": "open-agentic-web-mvp",
+    "profile_version": "0.3",
+    "version": "0.3.0",
+    "external_networks": [
+      "hearth_store",
+      "oak_maker",
+      "carry_fit"
+    ]
+  },
+  "private_context": {
+    "default": "deny",
+    "sly_data": {
+      "default": "deny",
+      "allow": [
+        {
+          "fields": [
+            "product_id",
+            "budget_eur",
+            "postcode",
+            "door_width_cm"
+          ],
+          "to": [
+            "front_man",
+            "catalog_agent",
+            "maker_agent",
+            "delivery_agent",
+            "trust_agent",
+            "arbiter_agent"
+          ],
+          "requires_consent": true
+        }
+      ],
+      "never": [
+        "byok_api_key",
+        "api_key",
+        "credentials",
+        "session",
+        "payment_details"
+      ]
+    }
+  },
+  "execution": {
+    "max_steps": 12,
+    "max_calls_per_agent": 3,
+    "timeout_seconds_per_call": 20,
+    "fail_closed": true
+  },
+  "model_hints": {
+    "default": "deterministic, no model required",
+    "byok": "optional, visitor-selected router and model; model output is constraints only and cannot set price, discount, stock or delivery"
+  },
+  "tools": [
+    {
+      "name": "front_man",
+      "function": {
+        "description": "Public entry point. Greets, parses intent, routes to the other agents, and summarises the offer for the human.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "product_id": {
+              "type": "string"
+            },
+            "budget_eur": {
+              "type": "number"
+            },
+            "postcode": {
+              "type": "string"
+            },
+            "door_width_cm": {
+              "type": "number"
+            },
+            "user_text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "budget_eur",
+            "postcode",
+            "door_width_cm"
+          ]
+        }
+      },
+      "instructions": "Understand the shopper request, delegate to catalog, maker, delivery, trust and arbiter agents, and present one complete offer. Never reserve or charge anything without explicit human approval. Never reveal the maker discount floor.",
+      "tools": [
+        "catalog_agent",
+        "maker_agent",
+        "delivery_agent",
+        "trust_agent",
+        "arbiter_agent",
+        "hearth_store",
+        "oak_maker",
+        "carry_fit"
+      ],
+      "max_calls": 3,
+      "site": "hearth",
+      "display_name": "Shopper Agent",
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "offer": {
+            "type": "object"
+          },
+          "trace": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      }
+    },
+    {
+      "name": "catalog_agent",
+      "function": {
+        "description": "Searches products by material, size, price, and stock. Read only.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "material": {
+              "type": "string"
+            },
+            "max_price_eur": {
+              "type": "number"
+            },
+            "door_width_cm": {
+              "type": "number"
+            },
+            "in_stock_only": {
+              "type": "boolean"
+            }
+          },
+          "required": []
+        }
+      },
+      "instructions": "Return only grounded catalog facts: list price, stock, dimensions and door width needed. Do not invent products or prices.",
+      "tools": [],
+      "max_calls": 3,
+      "site": "hearth",
+      "display_name": "Catalog Agent",
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "products": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "products"
+        ]
+      }
+    },
+    {
+      "name": "maker_agent",
+      "function": {
+        "description": "Returns a quote and lead time from Oak Maker. Does not reveal the discount floor.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "product_id": {
+              "type": "string"
+            },
+            "quantity": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "product_id"
+          ]
+        }
+      },
+      "instructions": "Quote the list price and lead time. Apply at most the published counter rule through the arbiter. Never reveal the discount floor.",
+      "tools": [],
+      "max_calls": 3,
+      "site": "oak-maker",
+      "display_name": "Maker Agent",
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "quote_eur": {
+            "type": "number"
+          },
+          "lead_time_days": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "quote_eur",
+          "lead_time_days"
+        ]
+      }
+    },
+    {
+      "name": "delivery_agent",
+      "function": {
+        "description": "Returns delivery slots, assembly price, and room fit for a postcode and door width.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "postcode": {
+              "type": "string"
+            },
+            "door_width_cm": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "postcode",
+            "door_width_cm"
+          ]
+        }
+      },
+      "instructions": "Check door fit honestly and quote delivery and assembly from the published rates. Do not promise a slot before human approval.",
+      "tools": [],
+      "max_calls": 3,
+      "site": "carry-fit",
+      "display_name": "Delivery Agent",
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "fits": {
+            "type": "boolean"
+          },
+          "delivery_eur": {
+            "type": "number"
+          },
+          "assembly_eur": {
+            "type": "number"
+          },
+          "slot": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fits",
+          "delivery_eur",
+          "assembly_eur"
+        ]
+      }
+    },
+    {
+      "name": "trust_agent",
+      "function": {
+        "description": "Audits price, stock, door fit and policy before an offer is shown.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "offer_draft": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "offer_draft"
+          ]
+        }
+      },
+      "instructions": "Fail closed if stock, door fit, postcode, budget or mandate checks fail. Verify every number against catalog, maker and delivery outputs.",
+      "tools": [
+        "catalog_agent",
+        "maker_agent",
+        "delivery_agent"
+      ],
+      "max_calls": 3,
+      "site": "hearth",
+      "display_name": "Trust Agent",
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "pass": {
+            "type": "boolean"
+          },
+          "reasons": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "pass",
+          "reasons"
+        ]
+      }
+    },
+    {
+      "name": "arbiter_agent",
+      "function": {
+        "description": "Applies one deterministic counter rule when the first total is over budget, then presents the final offer for human approval.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "budget_eur": {
+              "type": "number"
+            },
+            "first_total_eur": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "budget_eur"
+          ]
+        }
+      },
+      "instructions": "Counter at most once and never below the maker floor. If the best total is still over budget or over the human mandate, say so plainly and book nothing.",
+      "tools": [
+        "maker_agent",
+        "delivery_agent",
+        "trust_agent"
+      ],
+      "max_calls": 3,
+      "site": "hearth",
+      "display_name": "Arbiter Agent",
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "total_eur": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      }
+    }
+  ]
+}

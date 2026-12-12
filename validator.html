@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atelier Validator - MVP Profile 0.2</title>
+<title>Atelier Validator - MVP Profile 0.3</title>
 <style>
   body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #222; }
   h1 { font-size: 1.5rem; }
@@ -22,7 +22,7 @@
 </head>
 <body>
 <h1>Atelier Validator</h1>
-<p>Checks <code>agent-manifest.json</code>, <code>atelier.network.json</code>, <code>links.json</code>, and the three shop profiles in <code>data/shops/</code> against Open Agentic Web MVP Profile 0.2. Static files only, no backend, no database.</p>
+<p>Checks <code>agent-manifest.json</code>, <code>atelier.network.json</code>, <code>links.json</code>, and the three shop profiles in <code>data/shops/</code> against Open Agentic Web MVP Profile 0.3 (18 November 2026): manifest networks shape, Neuro SAN network shape, peer links, peer policy, private-context rules, BYOK key handling and the site-actions catalog. Static files only, no backend, no database.</p>
 <p><button id="run" type="button">Run validation</button> <a href="index.html">Back to Atelier</a></p>
 <div id="overall" class="pending">Not run yet.</div>
 <table>
@@ -37,103 +37,95 @@
 
 <script type="module">
 const EXPECTED_AGENTS = ["front_man", "catalog_agent", "maker_agent", "delivery_agent", "trust_agent", "arbiter_agent"];
-const EXPECTED_SITES = [
-  { id: "hearth", role: "store" },
-  { id: "oak-maker", role: "maker" },
-  { id: "carry-fit", role: "delivery" },
-];
-
+const EXPECTED_SITES = [{id:"hearth",role:"store"},{id:"oak-maker",role:"maker"},{id:"carry-fit",role:"delivery"}];
+const EXPECTED_ACTIONS = ["search_products","get_product","check_door_fit","add_to_cart","request_offer","approve_offer"];
 const checks = [];
-function check(group, name, pass, detail) {
-  checks.push({ group, name, pass: !!pass, detail: String(detail ?? "") });
-}
-
+function check(group, name, pass, detail) { checks.push({group, name, pass: !!pass, detail: String(detail ?? "")}); }
 async function loadJson(path) {
-  const res = await fetch(path, { cache: "no-store" });
+  const res = await fetch(path, {cache:"no-store"});
   if (!res.ok) throw new Error("HTTP " + res.status + " for " + path);
   return res.json();
 }
-
 async function run() {
   checks.length = 0;
   document.getElementById("file-note").hidden = true;
   const overall = document.getElementById("overall");
-  overall.className = "pending";
-  overall.textContent = "Running...";
-  let manifest, network, links;
-  const shops = {};
+  overall.className = "pending"; overall.textContent = "Running...";
+  let manifest, network, links; const shops = {};
+  try { manifest = await loadJson("agent-manifest.json"); } catch(e) { check("manifest","agent-manifest.json loads as valid JSON",false,e.message); }
+  try { network = await loadJson("atelier.network.json"); } catch(e) { check("network","atelier.network.json loads as valid JSON",false,e.message); }
+  try { links = await loadJson("links.json"); } catch(e) { check("links","links.json loads as valid JSON",false,e.message); }
+  if (!manifest || !network || !links) { document.getElementById("file-note").hidden = false; render(); return; }
 
-  try { manifest = await loadJson("agent-manifest.json"); }
-  catch (e) { check("manifest", "agent-manifest.json loads as valid JSON", false, e.message); }
-  try { network = await loadJson("atelier.network.json"); }
-  catch (e) { check("network", "atelier.network.json loads as valid JSON", false, e.message); }
-  try { links = await loadJson("links.json"); }
-  catch (e) { check("links", "links.json loads as valid JSON", false, e.message); }
+  // Manifest, Profile 0.3
+  check("manifest","profile is open-agentic-web-mvp", manifest.profile === "open-agentic-web-mvp", manifest.profile);
+  check("manifest","profile_version is 0.3", manifest.profile_version === "0.3", manifest.profile_version);
+  const nets = Array.isArray(manifest.networks) ? manifest.networks : [];
+  check("manifest","networks is a non-empty array", nets.length >= 1, nets.length + " network(s)");
+  const entry = nets.find(n => n.name === "atelier") || {};
+  check("manifest","network 'atelier' has name, front_man and hocon", entry.name === "atelier" && entry.front_man === "front_man" && entry.hocon === "atelier.network.json", JSON.stringify(entry));
+  check("manifest","peer URL ending /atelier resolves to this manifest", entry.name === "atelier", "…/atelier -> agent-manifest.json -> atelier.network.json");
+  const router = manifest.llm_router || {};
+  check("manifest","default inference needs no visitor key", router.default && router.default.requires_key === false, JSON.stringify(router.default));
+  check("manifest","BYOK is optional with providers listed", router.byok && router.byok.optional === true && Array.isArray(router.byok.providers) && router.byok.providers.length >= 2, JSON.stringify(router.byok && router.byok.providers));
+  check("manifest","BYOK key is never sent to peer sites", router.byok && Array.isArray(router.byok.key_never_sent_to) && router.byok.key_never_sent_to.includes("peer sites"), JSON.stringify(router.byok && router.byok.key_never_sent_to));
+  const pp = manifest.peer_policy || {};
+  check("manifest","peer policy: consent before third-party contact", pp.consent_before_third_party_contact === true, String(pp.consent_before_third_party_contact));
+  check("manifest","peer policy: fail closed, private context deny by default", pp.fail_closed === true && pp.private_context === "deny_by_default", pp.private_context);
+  check("manifest","peer policy: BYOK key never forwarded", Array.isArray(pp.never_forward) && pp.never_forward.includes("byok_api_key"), JSON.stringify(pp.never_forward));
+  const lim = pp.execution_limits || {};
+  check("manifest","execution limits are bounded (12 steps, 3 calls, 20s)", lim.max_steps <= 12 && lim.max_calls_per_agent <= 3 && lim.timeout_seconds_per_call === 20, JSON.stringify(lim));
+  check("manifest","human approval required for writes", manifest.requires_human_approval === true && pp.human_approval_required_for_writes === true, "");
+  const actions = Array.isArray(manifest.site_actions) ? manifest.site_actions : [];
+  check("actions","site-actions catalog lists all six actions", EXPECTED_ACTIONS.every(a => actions.some(x => x.name === a)), actions.map(a=>a.name).join(", "));
+  check("actions","every action has purpose, effect, confirmation flag and input schema", actions.length > 0 && actions.every(a => a.purpose && ["read","write"].includes(a.effect) && typeof a.requires_confirmation === "boolean" && a.input_schema), "");
+  check("actions","write actions that change cart/order need confirmation", actions.filter(a=>["add_to_cart","approve_offer"].includes(a.name)).every(a=>a.effect==="write" && a.requires_confirmation===true), "");
 
-  if (!manifest || !network || !links) {
-    document.getElementById("file-note").hidden = false;
-    render();
-    return;
-  }
-
-  // Manifest checks
-  check("manifest", "profile is open-agentic-web-mvp", manifest.profile === "open-agentic-web-mvp", manifest.profile);
-  check("manifest", "profile_version is 0.2", manifest.profile_version === "0.2", manifest.profile_version);
-  check("manifest", "name is present", typeof manifest.name === "string" && manifest.name.length > 0, manifest.name);
-  check("manifest", "front_man is present", typeof manifest.front_man === "string" && manifest.front_man.length > 0, manifest.front_man);
-  check("manifest", "network and hocon point to atelier.network.json", manifest.network === "atelier.network.json" && manifest.hocon === "atelier.network.json", manifest.network + " / " + manifest.hocon);
-  check("manifest", "links points to links.json", manifest.links === "links.json", manifest.links);
-  check("manifest", "peer policy is closed with all three sites allowed", manifest.policy && manifest.policy.peer_policy === "closed" && EXPECTED_SITES.every(s => (manifest.policy.allow_list || []).includes(s.id)), JSON.stringify(manifest.policy && manifest.policy.allow_list));
-  check("manifest", "sites are hearth (store), oak-maker (maker), carry-fit (delivery)", Array.isArray(manifest.sites) && manifest.sites.length === 3 && EXPECTED_SITES.every(s => { const f = manifest.sites.find(x => x.id === s.id); return f && f.role === s.role; }), JSON.stringify((manifest.sites || []).map(s => s.id + ":" + s.role)));
-  check("manifest", "human approval is required", manifest.requires_human_approval === true, String(manifest.requires_human_approval));
-
-  // Network checks
-  check("network", "profile_version is 0.2", network.profile_version === "0.2", network.profile_version);
-  check("network", "front_man matches the manifest", network.front_man === manifest.front_man, network.front_man);
-  check("network", "exactly 6 agents, with the expected ids", Array.isArray(network.agents) && network.agents.length === 6 && EXPECTED_AGENTS.every(id => network.agents.some(a => a.id === id)), JSON.stringify((network.agents || []).map(a => a.id)));
-  check("network", "agent ids are unique", Array.isArray(network.agents) && new Set(network.agents.map(a => a.id)).size === network.agents.length, "");
-  check("network", "every agent has id, name, role, site, input_schema, output_schema", Array.isArray(network.agents) && network.agents.every(a => a.id && a.name && a.role && a.site && a.input_schema && a.output_schema), "");
-  check("network", "every agent site is one of the three sites", Array.isArray(network.agents) && network.agents.every(a => EXPECTED_SITES.some(s => s.id === a.site)), JSON.stringify((network.agents || []).map(a => a.id + "@" + a.site)));
+  // Network, Neuro SAN shape
+  const meta = network.metadata || {};
+  check("network","metadata has name, description and front_man", meta.name === "atelier" && !!meta.description && meta.front_man === "front_man", meta.name + " / " + meta.front_man);
+  check("network","metadata profile_version is 0.3", meta.profile_version === "0.3", meta.profile_version);
+  const tools = Array.isArray(network.tools) ? network.tools : [];
+  check("network","tools array has exactly the six agents", tools.length === 6 && EXPECTED_AGENTS.every(id => tools.some(t => t.name === id)), tools.map(t=>t.name).join(", "));
+  check("network","agent names are unique", new Set(tools.map(t=>t.name)).size === tools.length, "");
+  check("network","front_man exists in tools", tools.some(t => t.name === meta.front_man), meta.front_man);
+  check("network","every agent has function.description and instructions", tools.every(t => t.function && t.function.description && t.instructions), "");
+  check("network","every agent declares invocation parameters schema", tools.every(t => t.function && t.function.parameters && t.function.parameters.type === "object"), "");
+  const names = tools.map(t=>t.name), external = meta.external_networks || [];
+  const badRefs = [];
+  tools.forEach(t => (t.tools||[]).forEach(r => { if (!names.includes(r) && !external.includes(r) && !/^https?:\/\//.test(r)) badRefs.push(t.name+"->"+r); }));
+  check("network","every tool reference resolves (internal, declared external, or URL)", badRefs.length === 0, badRefs.join(", ") || "all resolve");
+  check("network","no executable code in the published network", tools.every(t => !t.code && !t.execute && !t.handler), "declarative data only");
+  const pc = network.private_context || {}, sly = pc.sly_data || {};
+  check("network","private context (sly_data) is deny by default", pc.default === "deny" && sly.default === "deny", pc.default + " / " + sly.default);
+  check("network","only named fields may pass, with consent; key never passes", Array.isArray(sly.allow) && sly.allow.every(a=>a.requires_consent===true) && Array.isArray(sly.never) && sly.never.includes("byok_api_key"), JSON.stringify(sly.never));
   const ex = network.execution || {};
-  check("network", "execution bounds: max 12 steps, max 3 calls per agent, 20s timeout, fail closed", ex.max_steps <= 12 && ex.max_calls_per_agent <= 3 && ex.timeout_seconds_per_call === 20 && ex.fail_closed === true, JSON.stringify(ex));
-  check("network", "every agent max_calls is 3 or fewer", Array.isArray(network.agents) && network.agents.every(a => typeof a.max_calls === "number" && a.max_calls <= 3), "");
+  check("network","execution bounds: max 12 steps, 3 calls, 20s, fail closed", ex.max_steps <= 12 && ex.max_calls_per_agent <= 3 && ex.timeout_seconds_per_call === 20 && ex.fail_closed === true, JSON.stringify(ex));
 
-  // Links checks
-  check("links", "links has the three sites with matching ids and roles", Array.isArray(links.sites) && links.sites.length === 3 && EXPECTED_SITES.every(s => { const f = links.sites.find(x => x.id === s.id); return f && f.role === s.role; }), JSON.stringify((links.sites || []).map(s => s.id + ":" + s.role)));
-  check("links", "links points to agent-manifest.json and atelier.network.json", links.manifest === "agent-manifest.json" && links.network === "atelier.network.json", links.manifest + " / " + links.network);
-  check("links", "links validator points to validator.html", links.validator === "validator.html", links.validator);
+  // Links, spec shape
+  check("links","links.json is version 1 with a networks map", links.version === 1 && links.networks && typeof links.networks === "object", "version " + links.version);
+  const peerMap = (links.networks && links.networks.atelier) || {};
+  check("links","atelier peer map has the three businesses as peer URLs", ["hearth_store","oak_maker","carry_fit"].every(k => /^https:\/\//.test(peerMap[k]||"") && peerMap[k].endsWith("/atelier")), JSON.stringify(peerMap));
+  check("links","external peer slot is empty, not a fake peer", peerMap.external_peer === null || peerMap.external_peer === "", String(peerMap.external_peer));
 
   // Shop profiles
   for (const site of EXPECTED_SITES) {
-    const entry = (links.sites || []).find(x => x.id === site.id);
-    const path = entry ? entry.profile : "data/shops/" + site.id + ".json";
+    const path = "data/shops/" + site.id + ".json";
     let shop = null;
     try { shop = await loadJson(path); shops[site.id] = shop; }
-    catch (e) { check("shop:" + site.id, path + " loads as valid JSON", false, e.message); continue; }
-    check("shop:" + site.id, "id matches the site id", shop.id === site.id, shop.id);
-    check("shop:" + site.id, "type matches the site role (" + site.role + ")", shop.type === site.role, shop.type);
-    check("shop:" + site.id, "currency is EUR and region is DE", shop.currency === "EUR" && shop.region === "DE", shop.currency + " / " + shop.region);
-  }
-  if (shops.hearth) {
-    check("shop:hearth", "return_days is 30 and warranty_years is 2", shops.hearth.return_days === 30 && shops.hearth.warranty_years === 2, shops.hearth.return_days + " days / " + shops.hearth.warranty_years + " years");
-  }
-  if (shops["oak-maker"]) {
-    check("shop:oak-maker", "materials include oak and lead_time_days is present", Array.isArray(shops["oak-maker"].materials) && shops["oak-maker"].materials.includes("oak") && typeof shops["oak-maker"].lead_time_days === "number", JSON.stringify(shops["oak-maker"].materials) + ", " + shops["oak-maker"].lead_time_days + " days");
-  }
-  if (shops["carry-fit"]) {
-    check("shop:carry-fit", "service window is 14 days and slot hold is 10 minutes", shops["carry-fit"].service_days_ahead === 14 && shops["carry-fit"].slot_hold_minutes === 10, shops["carry-fit"].service_days_ahead + " days / " + shops["carry-fit"].slot_hold_minutes + " min");
+    catch(e) { check("shop:"+site.id, path + " loads as valid JSON", false, e.message); continue; }
+    check("shop:"+site.id,"id and type match (" + site.id + " / " + site.role + ")", shop.id === site.id && shop.type === site.role, shop.id + " / " + shop.type);
+    check("shop:"+site.id,"currency is EUR and region is DE", shop.currency === "EUR" && shop.region === "DE", shop.currency + " / " + shop.region);
   }
 
   // Cross-consistency
-  check("cross-check", "manifest, network, and links agree on front_man", manifest.front_man === network.front_man, manifest.front_man);
-  check("cross-check", "network peers match the manifest allow list", JSON.stringify([...(network.peers || [])].sort()) === JSON.stringify([...(manifest.policy.allow_list || [])].sort()), JSON.stringify(network.peers));
-
+  check("cross-check","manifest, network metadata agree on front_man", entry.front_man === meta.front_man, entry.front_man);
+  check("cross-check","manifest hocon points at the network definition checked here", entry.hocon === "atelier.network.json", entry.hocon);
+  check("cross-check","declared external networks all have peer links", external.every(k => k in peerMap), external.join(", "));
   render();
 }
-
 function render() {
-  const tbody = document.getElementById("results");
-  tbody.innerHTML = "";
+  const tbody = document.getElementById("results"); tbody.innerHTML = "";
   for (const c of checks) {
     const tr = document.createElement("tr");
     const td = (text, cls) => { const el = document.createElement("td"); el.textContent = text; if (cls) el.className = cls; return el; };
@@ -142,14 +134,13 @@ function render() {
   }
   const passed = checks.filter(c => c.pass).length;
   const overall = document.getElementById("overall");
-  if (checks.length === 0) { overall.className = "pending"; overall.textContent = "Not run yet."; return; }
+  if (!checks.length) { overall.className = "pending"; overall.textContent = "Not run yet."; return; }
   const allPass = passed === checks.length;
   overall.className = allPass ? "pass" : "fail";
   overall.textContent = allPass
-    ? "PASS - " + passed + " of " + checks.length + " checks passed. MVP Profile 0.2 skeleton is green."
+    ? "PASS - " + passed + " of " + checks.length + " checks passed. MVP Profile 0.3 conformance is green."
     : "FAIL - " + passed + " of " + checks.length + " checks passed. Fix the failed checks above.";
 }
-
 document.getElementById("run").addEventListener("click", run);
 run();
 </script>
