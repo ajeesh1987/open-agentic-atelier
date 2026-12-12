@@ -80,5 +80,39 @@
     return { trace: trace, offer: offer, status: "no-deal" };
   }
 
-  global.AtelierRuntime = { runAgents: runAgents, DELIVERY_EUR: DELIVERY_EUR, ASSEMBLY_EUR: ASSEMBLY_EUR };
+
+  function estimateTotal(product, budget) {
+    var first = round2(product.price_eur + DELIVERY_EUR + ASSEMBLY_EUR);
+    var floor = round2(product.price_eur * (1 - MAX_DISCOUNT_PERCENT / 100) + DELIVERY_EUR + ASSEMBLY_EUR);
+    if (first <= budget) return first;
+    return floor;
+  }
+  function alternativesFor(reason, offer, products) {
+    if (!offer || reason === "browsing") return [];
+    var current = (products || []).find(function (x) { return x.id === offer.product_id; });
+    if (!current) return [];
+    var pool = (products || []).filter(function (x) {
+      return x.id !== current.id && x.stock > 0 && x.door_width_needed_cm <= offer.door_width_cm;
+    });
+    if (reason === "expensive") {
+      pool = pool.filter(function (x) { return x.price_eur < current.price_eur; })
+        .sort(function (a, b) { return b.price_eur - a.price_eur; });
+    } else if (reason === "slow") {
+      pool = pool.filter(function (x) { return x.lead_time_days < current.lead_time_days; })
+        .sort(function (a, b) { return a.lead_time_days - b.lead_time_days || a.price_eur - b.price_eur; });
+    } else if (reason === "wrong") {
+      var type = current.name.split(" ")[1] || "";
+      pool = pool.filter(function (x) {
+        return (x.material !== current.material || x.name.indexOf(type) === -1) &&
+          estimateTotal(x, offer.budget_eur) <= offer.budget_eur;
+      }).sort(function (a, b) {
+        var am = a.material !== current.material ? 0 : 1, bm = b.material !== current.material ? 0 : 1;
+        return am - bm || b.price_eur - a.price_eur;
+      });
+    } else return [];
+    return pool.slice(0, 3).map(function (x) {
+      return Object.assign({}, x, { estimated_total_eur: estimateTotal(x, offer.budget_eur) });
+    });
+  }
+  global.AtelierRuntime = { runAgents: runAgents, alternativesFor: alternativesFor, estimateTotal: estimateTotal, DELIVERY_EUR: DELIVERY_EUR, ASSEMBLY_EUR: ASSEMBLY_EUR };
 })(window);

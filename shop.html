@@ -17,6 +17,7 @@
 </div>
 <ol id="trace" class="trace" aria-live="polite"></ol>
 <div id="offer"></div>
+<div id="saved-offers"></div>
 </section>
 
 <section class="filters" aria-label="Filters">
@@ -32,13 +33,13 @@
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script src="runtime.js"></script>
 <script>
-let products=[],cart=new Map(),currentOffer=null,toastTimer=null;
+let products=[],cart=new Map(),currentOffer=null,declinedOffer=null,toastTimer=null;
 const eur=n=>"€"+Number(n).toLocaleString("en-IE",{minimumFractionDigits:2,maximumFractionDigits:2});
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const $=id=>document.getElementById(id);
 async function load(){const r=await fetch("data/products.json");if(!r.ok)throw new Error();products=(await r.json()).products;
 $("agent-product").innerHTML=products.map(p=>`<option value="${p.id}">${p.name} · ${eur(p.price_eur)}</option>`).join("");
-render();renderCart()}
+render();renderCart();renderSavedOffers()}
 function fits(p,d){return !d||p.door_width_needed_cm<=d}
 function render(){const mat=$("material").value,max=parseFloat($("maxprice").value)||Infinity,door=parseFloat($("door").value)||0;
 const list=products.filter(p=>(!mat||p.material===mat)&&p.price_eur<=max&&fits(p,door));
@@ -56,7 +57,7 @@ render();renderCart();
 const b=$("add-"+id);if(b){const old=b.textContent;b.textContent="Added ✓";b.classList.add("added");
 setTimeout(()=>{b.textContent=old;b.classList.remove("added")},1400)}
 showToast(p.name+" added to your cart")}
-function changeQty(id,delta){const q=(cart.get(id)||0)+delta;if(q<=0)cart.delete(id);else cart.set(id,q);render();renderCart()}
+function changeQty(id,delta){const q=(cart.get(id)||0)+delta;if(q<=0)cart.delete(id);else cart.set(id,q);render();renderCart();renderSavedOffers()}
 function removeItem(id){cart.delete(id);render();renderCart();showToast("Removed from your cart")}
 function cartTotals(){let sub=0,items=0;for(const[id,q]of cart){const p=products.find(x=>x.id===id);sub+=p.price_eur*q;items+=q}
 const del=items?AtelierRuntime.DELIVERY_EUR:0,asm=items?AtelierRuntime.ASSEMBLY_EUR*items:0;
@@ -77,7 +78,7 @@ $("cart-bar").hidden=false}
 $("apply").addEventListener("click",render);
 ["material","maxprice","door"].forEach(id=>$(id).addEventListener("input",render));
 
-$("run-agents").addEventListener("click",()=>{
+function runAgentsFlow(){
 const sel=$("agent-product"),p=products.find(x=>x.id===sel.value);
 const result=AtelierRuntime.runAgents({product_id:sel.value,product_name:p?p.name:sel.value,
 budget_eur:parseFloat($("agent-budget").value)||0,postcode:$("agent-postcode").value,
@@ -89,7 +90,8 @@ result.trace.forEach((s,i)=>setTimeout(()=>{
 const li=document.createElement("li");li.innerHTML=`<strong>${s.label}</strong><span>${s.message}</span>`;
 $("trace").appendChild(li);
 if(i===result.trace.length-1){$("run-agents").disabled=false;$("run-agents").textContent="Run agents";showOffer(result)}
-},350*(i+1)))});
+},350*(i+1)))}
+$("run-agents").addEventListener("click",runAgentsFlow);
 function showOffer(result){
 if(!result.offer){$("offer").innerHTML=`<p class="offer-msg">No offer this time. Adjust the request and run the agents again.</p>`;return}
 const o=result.offer,deal=result.status==="deal";
@@ -113,7 +115,65 @@ $("offer").innerHTML=`<div class="offer-card approved"><h3>Approved ✓</h3>
 <p>${order.product_name} for <strong>${eur(order.total_eur)}</strong>, delivered and assembled in ${order.postcode}. Order ${order.id}.</p>
 <p><a href="orders.html"><strong>See it on your orders page →</strong></a></p></div>`;
 currentOffer=null;showToast("Offer approved. Order "+order.id)}
-function declineOffer(){currentOffer=null;
-$("offer").innerHTML=`<p class="offer-msg">Declined. Nothing was reserved or charged. Adjust the request and run the agents again whenever you like.</p>`}
+function declineOffer(){if(!currentOffer)return;declinedOffer=currentOffer;currentOffer=null;
+const o=declinedOffer;
+$("offer").innerHTML=`<div class="decline-card"><h3>No problem. What put you off?</h3>
+<p class="note">Nothing was reserved or charged. Tell the agents why and they will find a better fit, or save this offer for later.</p>
+<div class="chips" role="group" aria-label="Why did you decline">
+<button type="button" class="chip" onclick="declineReason('expensive',this)">Too expensive</button>
+<button type="button" class="chip" onclick="declineReason('slow',this)">Delivery too slow</button>
+<button type="button" class="chip" onclick="declineReason('wrong',this)">Wrong piece</button>
+<button type="button" class="chip" onclick="declineReason('browsing',this)">Just browsing</button></div>
+<div id="decline-next"></div>
+<div class="budget-adjust"><label>Or adjust your budget
+<span class="budget-row"><input id="decline-budget" type="range" min="200" max="1000" step="10" value="${o.budget_eur}">
+<strong id="decline-budget-out">${eur(o.budget_eur)}</strong></span></label>
+<button class="primary" type="button" onclick="rerunWithBudget()">Re-run agents with this budget</button></div></div>`;
+const slider=$("decline-budget");
+slider.addEventListener("input",()=>$("decline-budget-out").textContent=eur(slider.value));
+$("offer").scrollIntoView({behavior:"smooth",block:"nearest"})}
+function altCards(list,emptyMsg){
+if(!list.length)return `<p class="offer-msg">${emptyMsg}</p>`;
+return `<div class="alt-grid">${list.map(p=>`<article class="alt-card">
+<img src="${p.image}" alt="${p.image_alt||p.name}" loading="lazy">
+<h4>${p.name}</h4>
+<p class="meta">${cap(p.material)} · ${eur(p.price_eur)} · ready in ${p.lead_time_days} days<br>Needs a ${p.door_width_needed_cm} cm door · ${p.stock} in stock</p>
+<p class="alt-total">About ${eur(p.estimated_total_eur)} delivered and assembled</p>
+<button class="add" type="button" onclick="runAgentsOn('${p.id}')">Run agents on this</button></article>`).join("")}</div>`}
+function declineReason(reason,btn){
+document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("selected",c===btn));
+const o=declinedOffer;if(!o)return;
+const alts=AtelierRuntime.alternativesFor(reason,o,products);
+let html="";
+if(reason==="expensive")html=`<h4>Cheaper pieces that fit your ${o.door_width_cm} cm door</h4>`+
+altCards(alts,"No cheaper piece fits that door. Try raising the budget below.");
+else if(reason==="slow")html=`<h4>In stock and ready sooner than ${o.lead_time_days} days</h4>`+
+altCards(alts,"Nothing in stock is ready sooner and fits that door.");
+else if(reason==="wrong")html=`<h4>Different pieces within your ${eur(o.budget_eur)} budget</h4>`+
+altCards(alts,"No alternative fits that door and budget together. Try adjusting the budget below.");
+else if(reason==="browsing"){saveOffer(o);
+html=`<p class="offer-msg">Saved for later below. It is not a reservation, so price and stock can change. Keep browsing the collection, and restore it any time.</p>
+<p><button class="primary" type="button" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Keep browsing</button></p>`}
+$("decline-next").innerHTML=html}
+function runAgentsOn(id){$("agent-product").value=id;
+document.querySelector(".agent-panel").scrollIntoView({behavior:"smooth"});
+runAgentsFlow()}
+function rerunWithBudget(){const v=parseFloat($("decline-budget").value)||0;
+$("agent-budget").value=v;runAgentsFlow()}
+function savedOffers(){try{return JSON.parse(localStorage.getItem("atelier_saved_offers")||"[]")}catch(e){return[]}}
+function saveOffer(o){const list=savedOffers().filter(s=>!(s.product_id===o.product_id&&s.total_eur===o.total_eur));
+list.push(Object.assign({},o,{saved_at:new Date().toISOString()}));
+localStorage.setItem("atelier_saved_offers",JSON.stringify(list));renderSavedOffers();showToast("Offer saved for later")}
+function renderSavedOffers(){const el=$("saved-offers");if(!el)return;const list=savedOffers();
+el.innerHTML=list.length?`<div class="saved-box"><h3>Saved for later</h3>
+<p class="note">Saved offers are not reservations. Nothing is held or charged until you restore one and approve it.</p>
+${list.map((s,i)=>`<div class="saved-row"><div><strong>${s.product_name}</strong>
+<span>${eur(s.total_eur)} delivered and assembled to ${s.postcode}</span></div>
+<div class="saved-actions"><button class="primary" type="button" onclick="restoreSaved(${i})">Restore offer</button>
+<button class="ghost" type="button" onclick="removeSaved(${i})">Remove</button></div></div>`).join("")}</div>`:""}
+function restoreSaved(i){const s=savedOffers()[i];if(!s)return;currentOffer=s;declinedOffer=null;
+showOffer({status:"deal",offer:s});showToast("Saved offer restored")}
+function removeSaved(i){const list=savedOffers();list.splice(i,1);
+localStorage.setItem("atelier_saved_offers",JSON.stringify(list));renderSavedOffers()}
 load().catch(()=>$("grid").innerHTML="<p>Could not load products. Please refresh the page.</p>");
 </script></body></html>
