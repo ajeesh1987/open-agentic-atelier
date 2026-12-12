@@ -95,8 +95,25 @@
         headers: { "Accept": "application/json" },
         signal: controller ? controller.signal : undefined
       });
-      if (!res.ok) throw new Error("HTTP " + res.status + " fetching " + url);
-      return await res.json();
+      if (!res.ok) {
+        var httpErr = new Error("HTTP " + res.status + " fetching " + url);
+        httpErr.kind = res.status === 404 ? "http-404" : "http";
+        httpErr.status = res.status; httpErr.url = url;
+        throw httpErr;
+      }
+      try { return await res.json(); }
+      catch (jsonErr) {
+        var badJson = new Error("Invalid JSON at " + url + ": " + jsonErr.message);
+        badJson.kind = "invalid-json"; badJson.url = url;
+        throw badJson;
+      }
+    } catch (err) {
+      if (err && err.kind) throw err;
+      var fetchErr = new Error("Failed to fetch " + url + " (CORS or network): " +
+        (err && err.message ? err.message : err));
+      fetchErr.kind = err && err.name === "AbortError" ? "timeout" : "cors-or-network";
+      fetchErr.url = url;
+      throw fetchErr;
     } finally { if (timer) clearTimeout(timer); }
   }
 

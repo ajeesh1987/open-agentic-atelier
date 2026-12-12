@@ -385,3 +385,11 @@ body.checkout-open .cart-bar,body.checkout-open .compare-bar{display:none!import
 .negotiation-badge.failed{background:#9c3b2e}
 .breakdown .saving{color:#2f5d3a;font-weight:800}
 .breakdown s{color:var(--muted)}
+
+/* Tools: readable wrapped JSON preview, validator summary */
+pre.preview{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;overflow-x:hidden;overflow-y:auto;max-height:320px;line-height:1.55;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.validator-summary{border-radius:16px;padding:14px 18px;font-weight:900;font-size:17px;margin:16px 0 4px;border:1px solid var(--line)}
+.validator-summary.pass{background:#e7f0e4;color:#2f5d3a;border-color:#b9d2b2}
+.validator-summary.fail{background:#fdf0ee;color:#8c2b1d;border-color:#e5b4ac}
+#gen-result details summary{cursor:pointer;font-weight:800;padding:10px 0}
+.check-list li{overflow-wrap:anywhere}

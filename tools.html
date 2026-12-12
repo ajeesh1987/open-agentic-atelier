@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Agentify your shop — Atelier</title><meta name="description" content="A free tool for merchants and developers: generate the open agent files for your shop and check another agentic website."><link rel="stylesheet" href="assets/style.css?v=20261212-12"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Agentify your shop — Atelier"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Agentify your shop — Atelier"><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="orders.html">Orders</a><a href="tools.html" aria-current="page" class="active">Tools</a><a href="validator.html">Validator</a></div></nav>
+<title>Agentify your shop — Atelier</title><meta name="description" content="A free tool for merchants and developers: generate the open agent files for your shop and check another agentic website."><link rel="stylesheet" href="assets/style.css?v=20261212-15"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Agentify your shop — Atelier"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Agentify your shop — Atelier"><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="orders.html">Orders</a><a href="tools.html" aria-current="page" class="active">Tools</a><a href="validator.html">Validator</a></div></nav>
 <header class="hero"><div class="eyebrow">Free tool for merchants and developers</div>
 <h1>Agentify <em>your shop.</em></h1>
 <p class="lede">Shoppers are starting to send agents instead of browsing themselves. This free tool creates the open files an agent needs to find your shop, understand your offer and ask for human approval, and it checks other agentic websites before you call them.</p></header>
@@ -39,8 +39,8 @@
 <a href="validator.html">Validator</a><a href="agent-manifest.json">agent-manifest.json</a><a href="atelier.network.json">atelier.network.json</a><a href="links.json">links.json</a>
 </footer>
 </main>
-<script src="peer.js?v=20261212-13"></script>
-<script src="tools.js?v=20261212-10"></script>
+<script src="peer.js?v=20261212-14"></script>
+<script src="tools.js?v=20261212-11"></script>
 <script>
 const $=id=>document.getElementById(id);
 function download(name,text){const blob=new Blob([text],{type:"application/json"});
@@ -55,15 +55,20 @@ $("gen-result").innerHTML=`<p class="note">Your network is called <strong>${bund
 <div class="download-row"><button class="primary" type="button" id="download-all">Download all 3 files</button><button class="ghost" type="button" id="copy-manifest">Copy manifest JSON</button>${files.map(([name],i)=>`<button class="ghost" type="button" data-file="${i}">Download ${name}</button>`).join("")}</div>
 <details><summary>Preview manifest JSON</summary><pre class="preview">${JSON.stringify(bundle.manifest,null,2).replace(/</g,"&lt;")}</pre></details>`;
 $("download-all").addEventListener("click",()=>files.forEach(([name,data],i)=>setTimeout(()=>download(name,JSON.stringify(data,null,2)+"\n"),i*350)));
-$("copy-manifest").addEventListener("click",async e=>{try{await navigator.clipboard.writeText(JSON.stringify(bundle.manifest,null,2));e.target.textContent="Copied ✓"}catch(err){e.target.textContent="Copy failed"}});
+$("copy-manifest").addEventListener("click",async e=>{const btn=e.currentTarget,original="Copy manifest JSON";clearTimeout(btn._resetTimer);try{await navigator.clipboard.writeText(JSON.stringify(bundle.manifest,null,2));btn.textContent="Copied ✓"}catch(err){btn.textContent="Copy failed"}btn._resetTimer=setTimeout(()=>{btn.textContent=original},2500)});
 $("gen-result").querySelectorAll("[data-file]").forEach(btn=>btn.addEventListener("click",()=>{
 const [name,data]=files[Number(btn.dataset.file)];download(name,JSON.stringify(data,null,2)+"\n")}))});
 document.querySelectorAll("[data-peer]").forEach(btn=>btn.addEventListener("click",()=>{$("v-url").value=btn.dataset.peer;$("val-form").requestSubmit()}));
+const escapeHtml=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 $("val-form").addEventListener("submit",async e=>{e.preventDefault();
 $("val-result").innerHTML=`<p class="note">Checking public files only…</p>`;
 try{const result=await AgentifyTool.validatePeer($("v-url").value,{});
-$("val-result").innerHTML=`<ul class="check-list">${result.checks.map(c=>`<li><span class="${c.pass?"ok":"bad"}">${c.pass?"PASS":"FAIL"}</span> ${c.name}${c.detail?` — ${c.detail}`:""}</li>`).join("")}</ul>
-<p class="note">${result.pass?"This peer is ready to call, with consent, from another agentic website.":"This peer did not pass. Do not call it until the failed checks are fixed."}</p>`}
-catch(err){$("val-result").innerHTML=`<ul class="check-list"><li><span class="bad">FAIL</span> ${err.message}</li></ul>
-<p class="note">The peer may not be deployed yet, may use a different network name, or may not allow cross-origin access. Nothing was booked and no key was sent.</p>`}});
+const summary=result.summary||AgentifyTool.summariseChecks(result.checks);
+$("val-result").innerHTML=`<p class="validator-summary ${summary.pass?"pass":"fail"}" role="status">${escapeHtml(summary.label)}</p>
+<ul class="check-list">${result.checks.map(c=>`<li><span class="${c.pass?"ok":"bad"}">${c.pass?"PASS":"FAIL"}</span> ${escapeHtml(c.name)}${c.detail?` — ${escapeHtml(c.detail)}`:""}</li>`).join("")}</ul>
+<p class="note">${result.pass?"This peer is ready to call, with consent, from another agentic website.":escapeHtml((result.error&&result.error.guidance)||"This peer did not pass. Do not call it until the failed checks are fixed.")} Nothing was booked and no key was sent.</p>`}
+catch(err){const classified=AgentifyTool.classifyPeerError(err,$("v-url").value);
+$("val-result").innerHTML=`<p class="validator-summary fail" role="status">FAIL 0 of 1 checks passed</p>
+<ul class="check-list"><li><span class="bad">FAIL</span> ${escapeHtml(classified.message)}</li></ul>
+<p class="note">${escapeHtml(classified.guidance)} Nothing was booked and no key was sent.</p>`}});
 </script></body></html>

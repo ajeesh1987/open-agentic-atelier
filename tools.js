@@ -101,28 +101,72 @@
     }
     return { checks: checks, entry: entry || null, pass: checks.every(function (c) { return c.pass; }) };
   }
+  function classifyPeerError(err, peerUrl) {
+    var message = err && err.message ? err.message : String(err || "Unknown error");
+    var kind = err && err.kind, status = err && err.status, url = (err && err.url) || peerUrl || "";
+    var httpMatch = message.match(/HTTP\s+(\d{3})/);
+    if (!kind && httpMatch) { status = Number(httpMatch[1]); kind = status === 404 ? "http-404" : "http"; }
+    if (!kind && /failed to fetch|networkerror|load failed/i.test(message)) kind = "cors-or-network";
+    if (!kind && err && err.name === "AbortError") kind = "timeout";
+    if (!kind) kind = "validation";
+    var guidance;
+    if (kind === "http-404") guidance = "HTTP 404: the file was not found at " + url +
+      ". Check the peer is deployed, the network name at the end of the address is correct, " +
+      "and agent-manifest.json is published at the site root shown in the address.";
+    else if (kind === "http") guidance = "HTTP " + status + ": the peer server answered but returned an error for " + url +
+      ". This is a hosting or server problem on the peer side, not a network-name problem. Try again later or ask the peer to check their hosting.";
+    else if (kind === "cors-or-network") guidance = "The browser could not fetch " + url +
+      ". This usually means the peer does not send CORS headers (Access-Control-Allow-Origin) for its public JSON files, " +
+      "or the site is offline, or DNS/TLS failed. Browsers deliberately do not say which of these it was. " +
+      "Ask the peer to serve agent-manifest.json and the network file as public JSON with CORS enabled, then try again.";
+    else if (kind === "timeout") guidance = "Fetching " + url + " timed out. The peer may be slow or offline. Try again, or ask the peer to check their hosting.";
+    else if (kind === "invalid-json") guidance = "The file at " + url + " was fetched but is not valid JSON. Ask the peer to publish valid JSON at that address.";
+    else guidance = message + " Nothing was booked and no key was sent.";
+    return { kind: kind, status: status || null, url: url, message: message, guidance: guidance };
+  }
+  function summariseChecks(checks) {
+    var total = checks.length;
+    var passed = checks.filter(function (c) { return c.pass; }).length;
+    var pass = total > 0 && passed === total;
+    return { passed: passed, total: total, pass: pass,
+      label: (pass ? "PASS" : "FAIL") + " " + passed + " of " + total +
+        (pass ? " — ready to call" : " checks passed") };
+  }
   async function validatePeer(peerUrl, deps) {
     deps = deps || {};
     var peerApi = deps.peerApi || global.AtelierPeer;
     if (!peerApi) throw new Error("Peer validator is not loaded.");
     var checks = [];
     function add(name, pass, detail) { checks.push({ name: name, pass: !!pass, detail: detail || "" }); }
-    var parsed = peerApi.parsePeerUrl(peerUrl);
-    add("peer URL ends with a network name", true, parsed.networkName + " at " + parsed.origin);
-    var peer = await peerApi.loadPeer(peerUrl, {
-      fetchImpl: deps.fetchImpl, consent: async function () { return true; },
-      onTrace: function () {} });
-    add("agent-manifest.json fetched", true, parsed.manifestUrl);
-    add("exact network match with front_man and hocon", true,
-      peer.entry.name + " / " + peer.entry.front_man + " / " + peer.entry.hocon);
-    add("network definition fetched and validated", true,
-      peer.network.tools.length + " agents: " + peer.network.tools.map(function (t) { return t.name; }).join(", "));
-    add("front agent exists in the network", peer.network.tools.some(function (t) {
-      return t.name === peer.entry.front_man; }), peer.entry.front_man);
-    return { checks: checks, peer: peer, pass: checks.every(function (c) { return c.pass; }) };
+    var parsed;
+    try {
+      parsed = peerApi.parsePeerUrl(peerUrl);
+      add("peer URL ends with a network name", true, parsed.networkName + " at " + parsed.origin);
+      var peer = await peerApi.loadPeer(peerUrl, {
+        fetchImpl: deps.fetchImpl, consent: async function () { return true; },
+        onTrace: function () {} });
+      add("agent-manifest.json fetched", true, parsed.manifestUrl);
+      add("exact network match with front_man and hocon", true,
+        peer.entry.name + " / " + peer.entry.front_man + " / " + peer.entry.hocon);
+      add("network definition fetched and validated", true,
+        peer.network.tools.length + " agents: " + peer.network.tools.map(function (t) { return t.name; }).join(", "));
+      add("front agent exists in the network", peer.network.tools.some(function (t) {
+        return t.name === peer.entry.front_man; }), peer.entry.front_man);
+      var summary = summariseChecks(checks);
+      return { checks: checks, peer: peer, pass: summary.pass, summary: summary, error: null };
+    } catch (err) {
+      var classified = classifyPeerError(err, peerUrl);
+      add(classified.kind === "http-404" ? "peer file found (not HTTP 404)" :
+          classified.kind === "http" ? "peer server answered without an HTTP error" :
+          classified.kind === "cors-or-network" ? "peer files fetchable cross-origin (CORS/network)" :
+          "peer validation", false, classified.message);
+      var failSummary = summariseChecks(checks);
+      return { checks: checks, peer: null, pass: false, summary: failSummary, error: classified };
+    }
   }
   var api = { slugify: slugify, buildBundle: buildBundle,
-    validateManifestData: validateManifestData, validatePeer: validatePeer };
+    validateManifestData: validateManifestData, validatePeer: validatePeer,
+    classifyPeerError: classifyPeerError, summariseChecks: summariseChecks };
   global.AgentifyTool = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
