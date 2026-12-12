@@ -1,9 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Walnut Coffee Table">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eadfd6"/><stop offset="1" stop-color="#e7d8c3"/></linearGradient></defs>
-<rect width="800" height="600" fill="url(#g)"/>
-<path d="M190 540 L190 250 Q190 90 400 90 Q610 90 610 250 L610 540Z" fill="#fffaf2" opacity=".72"/>
-<circle cx="640" cy="140" r="58" fill="#e8c98a" opacity=".55"/>
-<ellipse cx="400" cy="505" rx="285" ry="34" fill="#3a2a1e" opacity=".16"/>
-<ellipse cx="400" cy="310" rx="255" ry="48" fill="#6b4632"/><ellipse cx="400" cy="298" rx="255" ry="48" fill="#9a6b52"/><path d="M230 335 L205 470 M570 335 L595 470 M400 350 L400 470" stroke="#4e2f22" stroke-width="16" stroke-linecap="round"/><rect x="330" y="252" width="110" height="16" rx="4" fill="#2b2622"/><rect x="345" y="236" width="80" height="14" rx="4" fill="#c96f4a"/><circle cx="510" cy="272" r="20" fill="#fffaf2"/><circle cx="510" cy="272" r="11" fill="#6b4632"/>
-<text x="400" y="562" text-anchor="middle" font-family="Georgia,serif" font-size="27" fill="#4a3828">Walnut Coffee Table</text>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#faf3e8"/><stop offset=".72" stop-color="#f0e2cd"/><stop offset="1" stop-color="#e6d3b8"/></linearGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a7050"/><stop offset=".5" stop-color="#7a5238"/><stop offset="1" stop-color="#5c3d29"/></linearGradient>
+<radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f2d49a" stop-opacity=".9"/><stop offset="1" stop-color="#f2d49a" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<path d="M210 500 L210 230 Q210 70 400 70 Q590 70 590 230 L590 500 Z" fill="#fffaf1" opacity=".78"/>
+<circle cx="625" cy="128" r="105" fill="url(#sun)"/>
+<rect y="492" width="800" height="108" fill="#e9d8bf"/><line x1="0" y1="492" x2="800" y2="492" stroke="#d8c3a2" stroke-width="3"/>
+<ellipse cx="400" cy="512" rx="292" ry="34" fill="#8a6a48" opacity=".18"/>
+<ellipse cx="400" cy="506" rx="255" ry="27" fill="#f7ead4" opacity=".85"/>
+<g stroke="#46301f" stroke-width="2" opacity=".28" fill="none"><path d="M120 520 q140-18 280 0 t280 0"/></g>
+<ellipse cx="400" cy="356" rx="258" ry="42" fill="url(#wood)"/><path d="M142 356 a258 42 0 0 0 516 0 v18 a258 42 0 0 1-516 0Z" fill="#5c3d29"/>
+<rect x="205" y="392" width="22" height="104" rx="7" fill="#5c3d29" transform="rotate(7 216 444)"/><rect x="573" y="392" width="22" height="104" rx="7" fill="#5c3d29" transform="rotate(-7 584 444)"/>
+<rect x="285" y="316" width="108" height="18" rx="5" fill="#2f4638"/><rect x="300" y="300" width="78" height="16" rx="5" fill="#e9dcc4"/>
+<circle cx="500" cy="322" r="27" fill="#fffaf1"/><circle cx="500" cy="322" r="17" fill="#a85d3b"/><path d="M526 314 q28 4 0 24" stroke="#fffaf1" stroke-width="8" fill="none"/>
+<g><path d="M678 492 q-6-72 26-112 M678 492 q4-58-34-92 M678 492 q18-48 52-66" stroke="#7d8f6a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M650 492 h58 l-8 48 h-42 Z" fill="#b4654a"/><rect x="644" y="484" width="70" height="14" rx="6" fill="#9c543e"/></g>
 </svg>

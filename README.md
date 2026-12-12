@@ -1,0 +1,186 @@
+# Atelier — Open Agentic Furniture
+
+A furniture store agents can shop, with you in control: three connected
+businesses, six agents, one complete offer, and a human approval gate
+before anything is reserved.
+
+- **Live site:** https://ajeesh1987.github.io/open-agentic-atelier/
+- **Repository:** https://github.com/ajeesh1987/open-agentic-atelier
+- **Shop:** https://ajeesh1987.github.io/open-agentic-atelier/shop.html
+- **Validator:** https://ajeesh1987.github.io/open-agentic-atelier/validator.html
+
+Built for the Cognizant Open Agentic Web Challenge. Plain HTML, CSS and
+JavaScript on static hosting. No backend, no build step, no database.
+
+## What it does
+
+Atelier is three fictional furniture businesses that agents can find,
+talk to and buy from in the browser:
+
+- **Hearth Store** — the customer-facing shop: twelve solid-wood pieces
+  in oak, walnut and pine, clear prices, stock, lead times, door-fit
+  checks, filters and a cart.
+- **Oak Maker** — the workshop that quotes each piece and may counter
+  once within its own discount limit. The floor price is never shown.
+- **Carry & Fit** — delivery and assembly, with door-fit and slot checks.
+
+A shopper — human or agent — asks for a piece, a budget, a postcode and
+a door width. Six agents build one complete offer with a visible trace.
+Nothing is reserved or charged until a human approves the final offer.
+
+## Demo flow
+
+Open the shop and press **Run agents** with the prefilled request:
+
+- Piece: Oak Desk 140, list price €429.00
+- Budget: €450, postcode 91074, door width 78 cm
+- First total: €429 + €29 delivery + €25 assembly = **€483**, over budget
+- The arbiter asks the maker for one counter: €386.10
+- Final offer: €386.10 + €29 + €25 = **€440.10**, under budget
+
+Approve it and the order appears on the orders page. Decline it and the
+site asks why — too expensive, delivery too slow, wrong piece, or just
+browsing — then offers cheaper or faster alternatives that fit the same
+door, a budget slider to re-run, or saving the offer for later. Saving
+is not a reservation.
+
+You can also describe the request in your own words, for example
+"a calm oak desk for a small room, under 450, fits a 78 cm door,
+delivered to 91074".
+
+## Architecture
+
+### Six agents, deterministic pricing
+
+`runtime.js` runs the agent network in the browser:
+
+1. **Shopper agent** (`front_man`) — takes the request, routes it, and
+   summarises the offer for the human.
+2. **Catalog agent** — finds the piece, list price, stock and door width.
+3. **Maker agent** — quotes the piece and lead time, counters once
+   within its discount limit.
+4. **Delivery agent** — delivery and assembly price, slot, door fit.
+5. **Trust agent** — checks price, stock, door fit and slot agree.
+6. **Arbiter agent** — applies the budget rule, requests at most one
+   counter, and presents the final offer for human approval.
+
+One owner per number: the catalog owns list price, stock and door width;
+the maker owns the discount; delivery owns delivery (€29) and assembly
+(€25). Pricing is deterministic code, so the same request always gives
+the same correct maths and a visitor run costs no model tokens.
+
+### Optional BYOK (bring your own key)
+
+Visitors may configure their own LLM provider, model and API key
+(OpenAI, OpenRouter, Google Gemini, or a custom OpenAI-compatible
+endpoint). The model only turns free-text words into constraints —
+piece, budget, postcode, door width. It can never set price, discount,
+stock or delivery: those fields are dropped before the deterministic
+agents run. Without a key, simple keyword parsing still works, and the
+full form flow needs no key at all.
+
+### WebMCP tools and registered site actions
+
+When the browser supports WebMCP, the shop registers five tools for
+browser agents: `search_products`, `get_product`, `check_door_fit`
+(read-only), `request_offer` and `approve_offer` (consequential).
+`approve_offer` can never book anything itself; it asks the human to
+review and approve on the page.
+
+The shop also publishes a registered site-actions catalog (`actions.js`):
+each action declares its name, purpose, input schema and read/write
+effect, and write actions need user confirmation first.
+
+### Calling another agentic website, and being called
+
+The shop includes a "Call another agentic website" panel. Given a peer
+address such as `https://ajeesh1987.github.io/open-agentic-atelier/atelier`,
+the runtime:
+
+1. Shows a consent step naming the external origin and purpose, and
+   contacts nothing before the user agrees.
+2. Fetches `agent-manifest.json` from the site base (the path before
+   the final network name).
+3. Selects the network whose name exactly matches, or fails closed.
+4. Resolves and fetches the network definition, validates it
+   (duplicate or missing agent references and an invalid front agent
+   are rejected), then runs it locally in the caller's browser with
+   bounded steps.
+5. Never sends the visitor's BYOK key or private context to the peer.
+
+The same convention lets another agentic website call Atelier: use the
+peer address `https://ajeesh1987.github.io/open-agentic-atelier/atelier`,
+read the public manifest, and load the `atelier` network. Public agent
+files are plain JSON over HTTPS; cross-origin use depends on the
+hosting serving CORS headers, as with any static site.
+
+### Agent identity and mandate
+
+An agent shopping here must identify itself as an agent, not pretend to
+be human. It gives its name, operator and purpose; a human approves a
+mandate with a budget limit and expiry; the browser generates a key
+pair (WebCrypto ECDSA P-256 where available, with a clearly labelled
+demo-hash fallback), the agent signs its request, and the site verifies
+the signature and mandate in the trace with an Agent badge. Over-budget
+or expired mandates fail closed. Approving issues a signed receipt
+stored with the order.
+
+## Conformance
+
+Atelier follows the Open Agentic Web MVP Profile 0.3
+(https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md).
+
+| Challenge requirement | Where it lives |
+| --- | --- |
+| Public conforming JSON describing the agent network | `agent-manifest.json` (networks array with `name`, `front_man`, `hocon`), `atelier.network.json` (Neuro SAN shape: `metadata` plus `tools`, each agent with function description, instructions, parameters schema and callable agents), `links.json` (`version: 1`, symbolic peer names mapped to peer URLs) |
+| Runtime file that runs the network in the browser | `runtime.js`, plus `peer.js` (peer loading), `identity.js` (identity/mandate), `byok.js`, `webmcp.js`, `actions.js` |
+| Interface for users or agents | `index.html`, `shop.html` (agent panel, trace, offer, decline recovery, cart), `orders.html`, WebMCP tools, registered site actions |
+| Optional LLM and key configuration | BYOK panel on the shop page; router metadata declared in the manifest |
+| Interact with the website, other agentic websites, or be called by them | Site actions act on the shop; the peer panel loads another site's network after consent; the public manifest and `/atelier` peer address let other sites call this one |
+
+`validator.html` checks the published files against Profile 0.3 in the
+browser and reports pass/fail per check.
+
+## Run locally
+
+Serve the folder over HTTP — opening files with `file://` will not work,
+because browsers block the JSON fetches:
+
+```bash
+cd open-agentic-atelier
+python3 -m http.server 8000
+# then open http://localhost:8000/
+```
+
+## Privacy and security
+
+- The BYOK key stays in the visitor's browser tab, is sent only to the
+  provider the visitor chose, and is never sent to a peer site, put in
+  a URL, or logged. A Clear key button removes it.
+- Private context is deny-by-default across site boundaries. Only
+  product, budget, postcode and door width may pass to a peer, and only
+  with consent.
+- Peer contact needs explicit consent naming the origin and purpose.
+  Invalid networks, wrong network names, over-budget requests and
+  expired mandates fail closed with a visible error.
+- The runtime, not the model, owns confirmation. Write actions and
+  final approval always need the human.
+- Execution is bounded: limited steps, calls per agent and elapsed time.
+
+## Honest limits
+
+- Orders are demo orders stored in the browser (`localStorage`).
+  No real payment is taken and nothing is really reserved or delivered.
+- The catalogue, businesses and prices are fictional.
+- BYOK needs a key from a provider that allows browser calls; WebMCP
+  needs a browser that supports it. Both are optional — the core flow
+  works without either.
+- A peer network that is not Atelier-shaped will load, validate and be
+  summarised locally; only Atelier-shaped networks produce a priced
+  offer, because pricing rules are site-owned.
+- Agent identity keys are tab-scoped and not persisted; the signed
+  receipt and public key are stored with the order for verification.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).

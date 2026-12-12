@@ -17,7 +17,7 @@
       "finish": "natural oil",
       "gtin": "4260000000001",
       "image": "assets/products/oak-desk-140.svg",
-      "image_alt": "Oak Desk 140 in oak"
+      "image_alt": "Oak Desk 140 in oak, illustrated in a calm light room"
     },
     {
       "id": "oak-desk-160",
@@ -35,7 +35,7 @@
       "finish": "natural oil",
       "gtin": "4260000000002",
       "image": "assets/products/oak-desk-160.svg",
-      "image_alt": "Oak Desk 160 in oak"
+      "image_alt": "Oak Desk 160 in oak, illustrated in a calm light room"
     },
     {
       "id": "walnut-desk-140",
@@ -53,7 +53,7 @@
       "finish": "natural oil",
       "gtin": "4260000000003",
       "image": "assets/products/walnut-desk-140.svg",
-      "image_alt": "Walnut Desk 140 in walnut"
+      "image_alt": "Walnut Desk 140 in walnut, illustrated in a calm light room"
     },
     {
       "id": "pine-table-180",
@@ -71,7 +71,7 @@
       "finish": "natural oil",
       "gtin": "4260000000004",
       "image": "assets/products/pine-table-180.svg",
-      "image_alt": "Pine Table 180 in pine"
+      "image_alt": "Pine Table 180 in pine, illustrated in a calm light room"
     },
     {
       "id": "oak-dining-200",
@@ -89,7 +89,7 @@
       "finish": "natural oil",
       "gtin": "4260000000005",
       "image": "assets/products/oak-dining-200.svg",
-      "image_alt": "Oak Dining Table 200 in oak"
+      "image_alt": "Oak Dining Table 200 in oak, illustrated in a calm light room"
     },
     {
       "id": "walnut-sideboard",
@@ -107,7 +107,7 @@
       "finish": "natural oil",
       "gtin": "4260000000006",
       "image": "assets/products/walnut-sideboard.svg",
-      "image_alt": "Walnut Sideboard in walnut"
+      "image_alt": "Walnut Sideboard in walnut, illustrated in a calm light room"
     },
     {
       "id": "oak-bookshelf",
@@ -125,7 +125,7 @@
       "finish": "natural oil",
       "gtin": "4260000000007",
       "image": "assets/products/oak-bookshelf.svg",
-      "image_alt": "Oak Bookshelf in oak"
+      "image_alt": "Oak Bookshelf in oak, illustrated in a calm light room"
     },
     {
       "id": "pine-bed-160",
@@ -143,7 +143,7 @@
       "finish": "natural oil",
       "gtin": "4260000000008",
       "image": "assets/products/pine-bed-160.svg",
-      "image_alt": "Pine Bed Frame 160 in pine"
+      "image_alt": "Pine Bed Frame 160 in pine, illustrated in a calm light room"
     },
     {
       "id": "oak-wardrobe",
@@ -161,7 +161,7 @@
       "finish": "natural oil",
       "gtin": "4260000000009",
       "image": "assets/products/oak-wardrobe.svg",
-      "image_alt": "Oak Wardrobe in oak"
+      "image_alt": "Oak Wardrobe in oak, illustrated in a calm light room"
     },
     {
       "id": "walnut-coffee",
@@ -179,7 +179,7 @@
       "finish": "natural oil",
       "gtin": "4260000000010",
       "image": "assets/products/walnut-coffee.svg",
-      "image_alt": "Walnut Coffee Table in walnut"
+      "image_alt": "Walnut Coffee Table in walnut, illustrated in a calm light room"
     },
     {
       "id": "oak-bench",
@@ -197,7 +197,7 @@
       "finish": "natural oil",
       "gtin": "4260000000011",
       "image": "assets/products/oak-bench.svg",
-      "image_alt": "Oak Bench in oak"
+      "image_alt": "Oak Bench in oak, illustrated in a calm light room"
     },
     {
       "id": "pine-shelving",
@@ -215,7 +215,7 @@
       "finish": "natural oil",
       "gtin": "4260000000012",
       "image": "assets/products/pine-shelving.svg",
-      "image_alt": "Pine Shelving Unit in pine"
+      "image_alt": "Pine Shelving Unit in pine, illustrated in a calm light room"
     }
   ]
 }
