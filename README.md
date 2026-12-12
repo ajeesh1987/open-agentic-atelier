@@ -16,6 +16,29 @@ before anything is reserved.
 Built for the Cognizant Open Agentic Web Challenge. Plain HTML, CSS and
 JavaScript on static hosting. No backend, no build step, no database.
 
+## Judge demo: first 60 seconds
+
+1. **Negotiation (0 to 25s):** open the
+   [shop agent panel](https://ajeesh1987.github.io/open-agentic-atelier/shop.html#agent-offer),
+   press **Run agents**. First total is €483 against a €450 budget, the
+   arbiter opens Negotiation round 1, the maker accepts a counter, and
+   the final offer is €440.10 delivered and assembled. Nothing is
+   reserved until the human approves.
+2. **Peer consent (25 to 45s):** in the shop peer panel, choose
+   **Oak Maker**. The consent step names the external origin, purpose
+   and exact fields shared, and states the BYOK key and private context
+   are never sent. Approve it and the separate Oak Maker site returns a
+   maker quote, loaded and validated locally.
+3. **Community tool (45 to 60s):** open
+   [Agentify your shop](https://ajeesh1987.github.io/open-agentic-atelier/tools.html).
+   Generate agent files for a sample shop, then validate the Atelier
+   peer preset. The validator reports PASS 5 of 5, ready to call.
+
+Then, if time allows: decline the offer for alternatives and
+renegotiation, approve it for guest checkout with cash on delivery, and
+open the [validator](https://ajeesh1987.github.io/open-agentic-atelier/validator.html)
+for the Profile 0.3 checks, 41 of 41 PASS.
+
 ## What it does
 
 Atelier is three fictional furniture businesses that agents can find,
@@ -33,23 +56,21 @@ a door width. Six agents build one complete offer with a visible trace.
 Nothing is reserved or charged until a human approves the final offer.
 
 
-## Screenshots
+## See it live
 
-Live site: https://ajeesh1987.github.io/open-agentic-atelier/ ·
-Shop: https://ajeesh1987.github.io/open-agentic-atelier/shop.html
+- **Homepage:** https://ajeesh1987.github.io/open-agentic-atelier/
+- **Negotiation demo:** [shop agent panel](https://ajeesh1987.github.io/open-agentic-atelier/shop.html#agent-offer),
+  press **Run agents** for the trace and the €440.10 offer card.
+- **Validator:** [Profile 0.3 checks](https://ajeesh1987.github.io/open-agentic-atelier/validator.html),
+  41 of 41 PASS with grouped checks.
+- **Community tool:** [Agentify your shop](https://ajeesh1987.github.io/open-agentic-atelier/tools.html),
+  generate agent files and validate a peer site.
+- **Oak Maker peer:** https://ajeesh1987.github.io/oak-maker-agent/
 
-![Atelier shop with product cards](assets/products/oak-desk-140.jpg)
+![Oak Desk 140, the demo piece](assets/products/oak-desk-140.jpg)
 
-Capture these two screens for the submission gallery (live links, so
-they always show the current build):
-
-- **Agent offer:** open the [shop agent panel](https://ajeesh1987.github.io/open-agentic-atelier/shop.html#agent-offer),
-  press **Run agents**, screenshot the trace and the €440.10 offer card.
-- **Validator:** open the [validator](https://ajeesh1987.github.io/open-agentic-atelier/validator.html)
-  and screenshot the 41/41 PASS hero with grouped checks.
-
-Product imagery used across the shop (generated catalogue photography,
-consistent light room): [oak desk](assets/products/oak-desk-140.jpg) ·
+Product imagery used across the shop is generated catalogue photography
+in a consistent light room: [oak desk](assets/products/oak-desk-140.jpg) ·
 [walnut sideboard](assets/products/walnut-sideboard.jpg) ·
 [pine bed frame](assets/products/pine-bed-160.jpg).
 
@@ -158,11 +179,9 @@ pasted with the default preset is detected and switched to the EU
 endpoint, and 401/421 errors explain the region check before falling
 back to keyword parsing.
 
-Honest status: Otari support is implemented and mock-tested, but has
-not yet been tested with a live Otari account. If it is used for the
-Devpost submission, add the Otari account email and a sentence or two
-of real feedback (a problem faced and how Otari could improve) to the
-submission, as the challenge asks.
+Honest status: Otari support is implemented and mock-tested, with a
+live account test still pending. No live Otari usage is claimed here.
+The core shop, negotiation and peer flows work without any key.
 
 ### WebMCP tools and registered site actions
 
@@ -312,7 +331,7 @@ form, download the three agent files, and validate another shop's agent
 address before calling it. It is free, runs entirely in the browser, and
 is linked from the homepage for merchants and developers.
 
-### Devpost-ready summary
+### Summary
 
 - **Problem:** independent shops are invisible to agent shoppers because
   their catalogue, prices and rules are not machine-readable.
