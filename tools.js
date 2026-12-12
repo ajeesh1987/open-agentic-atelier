@@ -11,6 +11,20 @@
     return s || "my_shop";
   }
   function num(v, fallback) { var n = Number(v); return isFinite(n) && n >= 0 ? n : fallback; }
+  function validateSiteUrl(value) {
+    var raw = String(value || "").trim();
+    if (!raw) return { ok: false, url: "", error: "Enter your website address. It is required so agents know where to find your files." };
+    var parsed;
+    try { parsed = new URL(raw); } catch (e) {
+      return { ok: false, url: "", error: "Enter a full website address, for example https://example.github.io/my-shop/." };
+    }
+    if (parsed.protocol !== "https:") return { ok: false, url: "", error: "Use an https:// website address. Agents should only call your shop over HTTPS." };
+    if (!parsed.hostname || parsed.hostname.indexOf(".") === -1) return { ok: false, url: "", error: "Enter a public website address with a domain, for example https://example.github.io/my-shop/." };
+    if (parsed.username || parsed.password) return { ok: false, url: "", error: "Remove any username or password from the website address." };
+    parsed.hash = ""; parsed.search = "";
+    var url = parsed.toString().replace(/\/?$/, "/");
+    return { ok: true, url: url, error: "" };
+  }
   function buildBundle(input) {
     input = input || {};
     var shopName = String(input.shop_name || "My Shop").trim() || "My Shop";
@@ -19,7 +33,9 @@
     var delivery = num(input.delivery_eur, 29), assembly = num(input.assembly_eur, 25);
     var lead = Math.round(num(input.lead_time_days, 7)) || 7;
     var maxBudget = num(input.max_budget_eur, 1000) || 1000;
-    var siteUrl = String(input.site_url || "").trim().replace(/\/?$/, "/");
+    var siteCheck = validateSiteUrl(input.site_url);
+    if (!siteCheck.ok) { var siteError = new Error(siteCheck.error); siteError.field = "site_url"; throw siteError; }
+    var siteUrl = siteCheck.url;
     var manifest = {
       profile: "open-agentic-web-mvp", profile_version: "0.3",
       name: shopName,
@@ -80,7 +96,7 @@
     };
     var links = { version: 1, networks: {} };
     links.networks[networkName] = {
-      self: (siteUrl || "https://example.github.io/my-shop/") + networkName,
+      self: siteUrl + networkName,
       external_peer: null
     };
     return { manifest: manifest, network: network, links: links, network_name: networkName,
@@ -164,7 +180,7 @@
       return { checks: checks, peer: null, pass: false, summary: failSummary, error: classified };
     }
   }
-  var api = { slugify: slugify, buildBundle: buildBundle,
+  var api = { slugify: slugify, validateSiteUrl: validateSiteUrl, buildBundle: buildBundle,
     validateManifestData: validateManifestData, validatePeer: validatePeer,
     classifyPeerError: classifyPeerError, summariseChecks: summariseChecks };
   global.AgentifyTool = api;

@@ -457,3 +457,12 @@ body.has-floating-bar{padding-bottom:118px}
  .cart-bar,.compare-bar{bottom:10px;width:calc(100vw - 20px);justify-content:space-between;font-size:13px;padding:6px 6px 6px 14px}
  .cart-bar .primary,.compare-bar .primary{padding:8px 14px;font-size:13px;white-space:nowrap}
 }
+
+/* Judge polish: best path, build stamp, inline URL error */
+.best-path{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0 26px}
+.best-path span,.best-path a{background:#fffdf9;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800;text-decoration:none}
+.best-path span{background:#dfe9dc;color:var(--accent2);text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+.best-path a:hover{background:var(--ink);color:#fff}
+.dev-footer .build-stamp{margin-left:auto;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:none}
+input[aria-invalid="true"]{border-color:#b42318;outline:2px solid rgba(180,35,24,.18)}
+@media(max-width:640px){.best-path{gap:6px}.best-path span,.best-path a{padding:7px 10px;font-size:12px}.dev-footer .build-stamp{margin-left:0}}

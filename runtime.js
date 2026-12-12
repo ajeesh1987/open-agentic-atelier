@@ -43,8 +43,10 @@
       product.name + " found at Hearth Store. List price " + eur(product.price_eur) +
       ", " + product.stock + " in stock, needs a " + product.door_width_needed_cm + " cm door.");
 
+    var isOak = String(product.material || "").toLowerCase() === "oak" || /^oak\b/i.test(product.name || "");
     step("maker_agent", "Maker Agent",
-      "Oak Maker quote " + eur(product.price_eur) + ". Ready in " + product.lead_time_days + " days.");
+      (isOak ? "Oak Maker quote " : "Maker quote ") + eur(product.price_eur) +
+      ". Ready in " + product.lead_time_days + " days.");
 
     var fits = door >= product.door_width_needed_cm;
     step("delivery_agent", "Delivery Agent",
