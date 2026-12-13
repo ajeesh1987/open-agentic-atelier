@@ -179,16 +179,18 @@
       var discount = Math.min(Math.max(Number(rules.max_discount_percent) || 0, 0), 90);
       var quote = Math.round(list * (1 - discount / 100) * 100) / 100;
       trace.push({ label: "Peer maker quote",
-        message: peer.parsed.origin + " quotes " + quote.toFixed(2) + " EUR for " + request.product_id +
-          " (list " + list.toFixed(2) + " EUR, maker counter applied). Delivery and assembly are quoted by the delivery business. Nothing is booked." });
+        message: "Quote calculated locally in your browser from " + peer.parsed.origin +
+          "\u2019s published quote rules: " + quote.toFixed(2) + " EUR for " + request.product_id +
+          " (list " + list.toFixed(2) + " EUR, maker counter applied). The peer site was fetched for its manifest and network only; it did not return a remote quote. Delivery and assembly are separate. Nothing is booked." });
       return { status: "quoted", offer: null, quote_eur: quote, list_price_eur: list,
+        quote_source: "calculated_locally_from_peer_published_rules", peer_origin: peer.parsed.origin,
         lead_time_days: rules.lead_time_days || null, trace: trace, booked: false,
         human_approval_required: true };
     }
     trace.push({ label: "Peer result",
       message: "The peer network loaded and validated. Its front agent is " + peer.entry.front_man +
-        ". No offer was made and nothing was booked." });
-    return { status: "loaded", offer: null, trace: trace, booked: false,
+        ". Load and validate only: no quote or offer was made and nothing was booked." });
+    return { status: "loaded", offer: null, quote_eur: null, proof: "load_and_validate_only", trace: trace, booked: false,
       human_approval_required: true };
   }
 

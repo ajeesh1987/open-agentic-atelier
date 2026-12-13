@@ -18,24 +18,35 @@ JavaScript on static hosting. No backend, no build step, no database.
 
 ## Demo path
 
-1. **Negotiation:** open the
-   [shop agent panel](https://ajeesh1987.github.io/open-agentic-atelier/shop.html#agent-offer)
-   and press **Run agents**. First total is €483 against a €450 budget, the
-   arbiter opens Negotiation round 1, the maker accepts a counter, and
-   the final offer is €440.10 delivered and assembled. Nothing is
-   reserved until the human approves.
-2. **Peer consent:** in the shop peer panel, choose **Oak Maker**. The
+1. **Door-fit test:** open
+   [Will it fit through 72 cm?](https://ajeesh1987.github.io/open-agentic-atelier/shop.html?test=door72#agent-offer).
+   The Oak Desk 140 is selected and the agents run automatically. It
+   needs a 78 cm door, so they stop before making an offer and suggest
+   three pieces that fit a 72 cm door. Nothing is reserved.
+2. **Negotiation test:** open
+   [Can you get it under €450?](https://ajeesh1987.github.io/open-agentic-atelier/shop.html?test=under450#agent-offer).
+   The Oak Desk 140 runs automatically with a 78 cm door. First total
+   is €483 against a €450 budget, the arbiter opens Negotiation round
+   1, the maker accepts a counter, and the final offer is €440.10
+   delivered and assembled. Nothing is reserved until the human
+   approves.
+3. **Peer consent:** in the shop peer panel, choose **Oak Maker**. The
    consent step names the external origin, purpose and exact fields
    shared, and states the BYOK key and private context are never sent.
-   Approve it and the separate Oak Maker site returns a maker quote,
-   loaded and validated locally.
-3. **Community tool:** open
+   Approve it and the separate Oak Maker site's manifest and network
+   are fetched and validated; the €386.10 maker quote is then
+   calculated locally in the browser from the peer's published quote
+   rules. It is not a remote quote returned by a server. AgentGate is
+   a load-and-validate proof only: its network loads and validates
+   cross-origin, with no quote expected.
+4. **Community tool:** open
    [Agentify your shop](https://ajeesh1987.github.io/open-agentic-atelier/tools.html).
    Generate agent files for a sample shop, then validate the Atelier
    peer preset. The validator reports PASS 5 of 5, ready to call.
-4. **Decline, checkout and validation:** decline the offer for
-   alternatives and renegotiation, approve it for guest checkout with
-   cash on delivery, and open the
+5. **Decline, checkout and validation:** decline the offer for
+   alternatives and renegotiation, approve it for demo-only guest
+   checkout (Use demo details fills Test User and postcode 10115;
+   nothing booked, no payment due), and open the
    [validator](https://ajeesh1987.github.io/open-agentic-atelier/validator.html)
    for the Profile 0.3 checks, 41 of 41 PASS.
 
@@ -59,8 +70,7 @@ Nothing is reserved or charged until a human approves the final offer.
 ## See it live
 
 - **Homepage:** https://ajeesh1987.github.io/open-agentic-atelier/
-- **Negotiation demo:** [shop agent panel](https://ajeesh1987.github.io/open-agentic-atelier/shop.html#agent-offer),
-  press **Run agents** for the trace and the €440.10 offer card.
+- **One-click tests:** [Will it fit through 72 cm?](https://ajeesh1987.github.io/open-agentic-atelier/shop.html?test=door72#agent-offer) stops before an offer and suggests fitting pieces; [Can you get it under €450?](https://ajeesh1987.github.io/open-agentic-atelier/shop.html?test=under450#agent-offer) auto-runs negotiation to the €440.10 offer card.
 - **Validator:** [Profile 0.3 checks](https://ajeesh1987.github.io/open-agentic-atelier/validator.html),
   41 of 41 PASS with grouped checks.
 - **Community tool:** [Agentify your shop](https://ajeesh1987.github.io/open-agentic-atelier/tools.html),
@@ -84,21 +94,25 @@ Open the shop and press **Run agents** with the prefilled request:
 - The arbiter asks the maker for one counter: €386.10
 - Final offer: €386.10 + €29 + €25 = **€440.10**, under budget
 
-Approve it and a premium guest checkout opens — no account, no card
-fields, nothing charged now. One page, three clear sections: 1 Delivery,
+Approve it and a premium guest checkout opens — demo only, no
+account, no card fields, nothing booked and no payment due. A Use
+demo details button fills Test User, demo@example.com, Demo Street 1
+and postcode 10115. One page, three clear sections: 1 Delivery,
 2 Payment, 3 Review, with a sticky order summary (photo, maker price and
 counter saving, delivery, assembly, total, VAT included, no hidden fees,
 estimated delivery date, door-fit and within-budget badges). Guest details
 are name, optional email for the receipt, optional address and delivery
 instructions, country Germany with 5-digit postcode validation, morning or
 afternoon slot on the estimated delivery date, and an assembly toggle that
-updates the total live. Payment is offline only: cash on delivery (COD,
-default, pay on delivery), bank transfer after invoice, or pay in store,
-each with the amount due stated. Inline validation with an error summary,
-data preserved if you go back to edit the offer, a processing state that
-prevents double submit, and a confirmation with order number, payment and
-amount due, delivery slot and date, next-steps timeline and signed receipt
-if an agent mandate is present. Orders are guest orders saved in this
+updates the total live. Payment choices are simulated labels only: cash on delivery (COD,
+default), bank transfer after invoice, or pay in store, each shown as
+a demo total with "Demo only. Nothing booked. No payment due." The
+final button, receipt and order history keep that wording. Inline
+validation with an error summary, data preserved if you go back to
+edit the offer, a processing state that prevents double submit, and a
+demo receipt with demo order number, simulated payment choice and
+delivery details, and a signed receipt if an agent mandate is present.
+Demo orders are guest orders saved in this
 browser's localStorage on this device only — not cookies, no account, no
 tracking — and the order number is the reference. The cart uses the same
 checkout. Decline it and the
@@ -212,7 +226,13 @@ When the browser supports WebMCP, the shop registers five tools for
 browser agents: `search_products`, `get_product`, `check_door_fit`
 (read-only), `request_offer` and `approve_offer` (consequential).
 `approve_offer` can never book anything itself; it asks the human to
-review and approve on the page.
+review and approve on the page. Agents get the same recovery path as
+humans: a blocked `request_offer` returns `can_approve: false`, a
+structured `reason_code` such as `door_too_narrow` or `over_budget`,
+`required_door_cm`, `user_door_cm`, and three fitting `alternatives`
+with estimated totals. An over-budget quote is explicitly not
+approvable, and `approve_offer` repeats that reason instead of
+pretending approval is possible.
 
 The shop also publishes a registered site-actions catalog (`actions.js`):
 each action declares its name, purpose, input schema and read/write
@@ -288,16 +308,24 @@ The shop peer panel has three presets, all behind the same consent step:
   [`peer-site/oak-maker/`](peer-site/oak-maker/), deployed as its own
   GitHub Pages site at `https://ajeesh1987.github.io/oak-maker-agent/`
   with peer address `.../oak_maker`. It publishes its own manifest,
-  Neuro SAN network, links, runtime and validator, and returns a maker
-  quote (Oak Desk 140: list 429 EUR, quote 386.10 EUR) that the calling
-  shop combines with delivery and assembly. That second site is now
-  deployed and live at the address above, and the peer call books
-  nothing on its own.
+  Neuro SAN network, links, runtime and validator. After consent, the
+  calling shop fetches and validates those public files, then
+  calculates the maker quote locally in the browser from the peer's
+  published quote rules (Oak Desk 140: list 429 EUR, quote 386.10 EUR).
+  The peer site does not return a remote quote from a server, and the
+  call books nothing.
 - **AgentGate** — another public challenge entry,
   `https://daohuutrong2404.github.io/agentgate-agentic-web/agent_gate_commerce`.
-  Our runtime was tested loading and validating its live manifest and
-  network cross-origin (exact name match, front agent
-  `front_desk_coordinator`, three agents validated, nothing booked).
+  This is a load-and-validate proof only: our runtime was tested
+  loading and validating its live manifest and network cross-origin
+  (exact name match, front agent `front_desk_coordinator`, three
+  agents validated, nothing booked). No quote was obtained from
+  AgentGate, and none is expected in the peer panel.
+
+The next interoperability proof is a structured quote from an
+independent service on a different domain, returned by that service
+rather than calculated locally from published rules, with the human
+approval step still intact before anything is booked.
 
 `links.json` maps `oak_maker` and `external_peer` to the Oak Maker peer
 address and `agentgate_peer` to the AgentGate address.
@@ -364,14 +392,18 @@ is linked from the homepage for merchants and developers.
   links; browser runtime; BYOK optional including Mozilla Otari presets; WebMCP tools and registered
   site actions; peer loading with consent, exact name match and
   fail-closed validation.
-- **Interoperability:** calls a separate Oak Maker agentic website and
-  was tested against AgentGate, another challenge entry; other sites
-  can call Atelier at its `/atelier` peer address.
+- **Interoperability:** fetches and validates a separate Oak Maker
+  agentic website and calculates its maker quote locally from its
+  published rules; AgentGate is load-and-validate only, with no quote;
+  other sites can call Atelier at its `/atelier` peer address. Next
+  proof: a structured quote returned by an independent service on a
+  different domain, with human approval intact.
 - **Trust:** agents identify as agents, sign requests under a
   human-approved mandate, and approve-offer can never book by itself.
 - **Product experience:** product detail and compare, decline recovery
-  with alternatives, premium guest checkout with cash on delivery and
-  offline payment, order history on the device.
+  with alternatives, premium demo-only guest checkout with simulated
+  cash on delivery and offline payment choices (nothing booked, no
+  payment due), demo order history on the device.
 - **Community tool:** Agentify your shop generates agent files for
   other merchants and validates peer sites, shared free at `tools.html`.
 - **Demo in one line:** Oak Desk 140, budget 450 EUR, door 78 cm:
@@ -396,7 +428,13 @@ is linked from the homepage for merchants and developers.
 ## Honest limits
 
 - Orders are demo orders stored in the browser (`localStorage`).
-  No real payment is taken and nothing is really reserved or delivered.
+  The checkout button, receipt and order history say demo only:
+  nothing booked, no payment due. No real payment is taken and
+  nothing is really reserved or delivered.
+- Peer quotes are precise about their source: Oak Maker's quote is
+  calculated locally from its published rules after fetching its
+  files; AgentGate proves cross-domain load and validation only, not
+  a quote. An independent structured quote is the next proof.
 - The catalogue, businesses and prices are fictional.
 - BYOK needs a key from a provider that allows browser calls; WebMCP
   needs a browser that supports it. Both are optional — the core flow

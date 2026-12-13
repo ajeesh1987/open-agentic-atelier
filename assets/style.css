@@ -466,3 +466,7 @@ body.has-floating-bar{padding-bottom:118px}
 .dev-footer .build-stamp{margin-left:auto;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:none}
 input[aria-invalid="true"]{border-color:#b42318;outline:2px solid rgba(180,35,24,.18)}
 @media(max-width:640px){.best-path{gap:6px}.best-path span,.best-path a{padding:7px 10px;font-size:12px}.dev-footer .build-stamp{margin-left:0}}
+
+/* Instinct fixes: one-click demo tests */
+.demo-tests{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 4px}.demo-tests .demo-test{background:var(--accent2);color:#fff}.demo-tests .demo-test:hover{background:var(--ink)}
+@media(max-width:640px){.demo-tests .demo-test{width:100%;text-align:center}}

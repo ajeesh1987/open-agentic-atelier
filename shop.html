@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hearth Store — Atelier</title><meta name="description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><link rel="stylesheet" href="assets/style.css?v=20261212-19"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Hearth Store — Atelier"><meta property="og:description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><meta property="og:url" content="https://ajeesh1987.github.io/open-agentic-atelier/shop.html"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hearth Store — Atelier"><meta name="twitter:description" content="Solid-wood furniture agents can shop, with your approval before anything is reserved."><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html" aria-current="page" class="active">Shop</a><a href="orders.html">Orders</a><a href="tools.html">Tools</a><a href="validator.html">Validator</a></div></nav>
+<title>Hearth Store — Atelier</title><meta name="description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><link rel="stylesheet" href="assets/style.css?v=20261213-20"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Hearth Store — Atelier"><meta property="og:description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><meta property="og:url" content="https://ajeesh1987.github.io/open-agentic-atelier/shop.html"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hearth Store — Atelier"><meta name="twitter:description" content="Solid-wood furniture agents can shop, with your approval before anything is reserved."><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html" aria-current="page" class="active">Shop</a><a href="orders.html">Orders</a><a href="tools.html">Tools</a><a href="validator.html">Validator</a></div></nav>
 <header class="hero"><div class="eyebrow">Hearth Store · Solid wood, made to last</div>
 <h1>Furniture that feels <em>calm</em> at home.</h1>
 <p class="lede">Twelve pieces in oak, walnut and pine. Clear prices, honest lead times, and a door-fit check before you fall in love with something that will not fit.</p></header>
@@ -83,8 +83,8 @@
 <button class="ghost" id="peer-reset" type="button">Reset demo scenario</button>
 </div>
 <p class="note" id="peer-expected" aria-live="polite"></p><p class="note">Reset demo scenario restores the oak desk request and clears cart, compare and saved offers on this device. Orders and your AI key are untouched.</p>
-<ul class="peer-outcomes"><li><strong>Atelier self-peer:</strong> runs the current form above and returns a validated offer or a clear no-deal, nothing booked.</li><li><strong>Oak Maker:</strong> returns a maker quote for the selected piece, delivery separate.</li><li><strong>AgentGate:</strong> expect its network to load and validate, or a clear fail-closed error.</li></ul>
-<p class="note">Oak Maker is a separate agentic website with its own manifest and network, live on its own site. Nothing is contacted beyond the address you approved, and the call books nothing on its own.</p>
+<ul class="peer-outcomes"><li><strong>Atelier self-peer:</strong> runs the current form above and returns a validated offer or a clear no-deal, nothing booked.</li><li><strong>Oak Maker:</strong> its manifest and network are fetched from the separate Oak Maker site, then the maker quote is calculated locally in your browser from the peer’s published quote rules. Delivery is separate. It is not a remote quote service and nothing is booked.</li><li><strong>AgentGate:</strong> load and validate only. Expect its network to load and validate, or a clear fail-closed error. No quote is expected from AgentGate.</li></ul>
+<p class="note">Oak Maker is a separate agentic website with its own manifest and network, live on its own site. After consent, those public files are fetched and the quote is calculated locally here from its published rules. Nothing is contacted beyond the address you approved, and the call books nothing.</p>
 <div id="peer-consent" aria-live="polite"></div>
 <ol id="peer-trace" class="trace" aria-live="polite"></ol>
 <div id="peer-result"></div>
@@ -109,7 +109,7 @@
 <p class="note" id="id-hint">Sign request stays disabled until you create an identity and a human-approved mandate above.</p><p class="note" id="id-status" aria-live="polite"></p>
 </details>
 
-<footer class="dev-footer"><span>Atelier</span><a href="index.html">Home</a><a href="tools.html">Tools</a><a href="validator.html">Validator</a><span class="build-stamp" aria-label="Build version">v2026.12.12</span></footer>
+<footer class="dev-footer"><span>Atelier</span><a href="index.html">Home</a><a href="tools.html">Tools</a><a href="validator.html">Validator</a><span class="build-stamp" aria-label="Build version">v2026.12.13</span></footer>
 </main>
 
 <div id="compare-bar" class="compare-bar" hidden><span id="compare-bar-text"></span><button class="primary" type="button" onclick="openCompare()">Compare now</button><button class="ghost compare-clear" type="button" onclick="clearCompare()">Clear</button></div>
@@ -119,20 +119,30 @@
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script src="runtime.js?v=20261212-19"></script>
 <script src="byok.js?v=20261212-20"></script>
-<script src="webmcp.js?v=20261212-10"></script>
-<script src="peer.js?v=20261212-14"></script>
+<script src="webmcp.js?v=20261213-11"></script>
+<script src="peer.js?v=20261213-15"></script>
 <script src="identity.js?v=20261212-14"></script>
 <script src="actions.js?v=20261212-10"></script>
 <script>
-let products=[],cart=new Map(),currentOffer=null,activeMinimum=null,checkoutState=null,declinedOffer=null,toastTimer=null,agentIdentity=null,agentMandate=null,signedRequest=null;
+let products=[],cart=new Map(),currentOffer=null,lastAgentResult=null,activeMinimum=null,checkoutState=null,declinedOffer=null,toastTimer=null,agentIdentity=null,agentMandate=null,signedRequest=null;
 const eur=n=>"€"+Number(n).toLocaleString("en-IE",{minimumFractionDigits:2,maximumFractionDigits:2});
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PAYMENT_LABELS={cod:"Cash on delivery (COD)",bank_transfer:"Bank transfer after invoice",pay_in_store:"Pay in store / offline"};
+const PAYMENT_LABELS={cod:"Cash on delivery (COD, demo only)",bank_transfer:"Bank transfer after invoice (demo only)",pay_in_store:"Pay in store / offline (demo only)"};
 async function load(){const r=await fetch("data/products.json");if(!r.ok)throw new Error();products=(await r.json()).products;
 $("agent-product").innerHTML=`<option value="" id="agent-product-nomatch" disabled hidden>No matching piece: choose a piece</option>`+products.map(p=>`<option value="${p.id}">${p.name} · ${eur(p.price_eur)}</option>`).join("");$("agent-product").value=products[0].id;
-loadCart();loadCompare();if(location.hash==="#peer-panel")$("peer-panel").open=true;render();renderCart();renderSavedOffers();renderCompareBar();setupBYOK();setupWebMCP();setupPeer();setupIdentity();renderSiteActions()}
+loadCart();loadCompare();if(location.hash==="#peer-panel")$("peer-panel").open=true;render();renderCart();renderSavedOffers();renderCompareBar();setupBYOK();setupWebMCP();setupPeer();setupIdentity();renderSiteActions();applyDemoTestFromUrl()}
+function applyDemoTestFromUrl(){const q=new URLSearchParams(location.search);const test=q.get("test");
+const presets={"door72":{door:72,text:"Oak desk under 450 delivered to 10115, door 72 wide",note:"One-click test: Will it fit through 72 cm? Oak Desk 140 needs a 78 cm door, so the agents should stop before an offer and suggest pieces that fit."},
+"under450":{door:78,text:"Oak desk under 450 delivered to 10115, door 78 wide",note:"One-click test: Can you get it under \u20ac450? First total \u20ac483, then negotiation should bring it to \u20ac440.10 delivered and assembled."}};
+const preset=presets[test];if(!preset&&q.get("autorun")!=="1")return;
+activeMinimum=null;$("agent-product").value=q.get("product")||"oak-desk-140";
+$("agent-budget").value=q.get("budget")||"450";$("agent-postcode").value=q.get("postcode")||"10115";
+$("agent-door").value=q.get("door")||String(preset?preset.door:78);
+if(preset)$("free-request").value=preset.text;clearNoMatchPiece();notifyAgentFormChanged();
+document.getElementById("agent-offer").scrollIntoView({behavior:"smooth",block:"start"});
+runAgentsFlow(preset?preset.note:"One-click agent test.")}
 function loadCart(){try{const rows=JSON.parse(localStorage.getItem("atelier_cart")||"[]");
 cart=new Map((Array.isArray(rows)?rows:[]).filter(([id,q])=>products.some(p=>p.id===id)&&q>0))}catch(e){cart=new Map()}}
 function saveCart(){try{localStorage.setItem("atelier_cart",JSON.stringify([...cart]))}catch(e){}}
@@ -178,7 +188,7 @@ $("cart-items").innerHTML=[...cart].map(([id,q])=>{const p=products.find(x=>x.id
 $("cart-total").innerHTML=`<div class="breakdown"><p><span>Subtotal</span><span>${eur(t.sub)}</span></p>
 <p><span>Delivery</span><span>${eur(t.del)}</span></p><p><span>Assembly</span><span>${eur(t.asm)}</span></p>
 <p class="grand"><span>Total</span><span>${eur(t.total)}</span></p></div>`;
-$("cart-actions").innerHTML=`<div class="offer-actions"><button class="primary" type="button" onclick="openCartCheckout()">Checkout · ${eur(t.total)}</button></div>`;
+$("cart-actions").innerHTML=`<div class="offer-actions"><button class="primary" type="button" onclick="openCartCheckout()">Demo checkout · Demo only · ${eur(t.total)}</button></div>`;
 $("cart-bar-text").textContent=t.items+(t.items===1?" item":" items")+" · "+eur(t.total);
 $("cart-bar").hidden=false;updateFloatingBars()}
 function resetFilters(){$("material").value="";$("maxprice").value="";$("door").value="";render();showToast("Filters reset")}
@@ -205,7 +215,7 @@ min_budget_eur:activeMinimum?activeMinimum.amount:null,
 min_exclusive:activeMinimum?activeMinimum.exclusive:false,
 postcode:$("agent-postcode").value,
 door_width_cm:parseFloat($("agent-door").value)||0},products);
-currentOffer=result.status==="deal"?result.offer:null;
+currentOffer=result.status==="deal"?result.offer:null;lastAgentResult=result;
 $("offer").innerHTML="";$("trace").innerHTML="";
 if(preNote){const li=document.createElement("li");li.className="understood-note flash-highlight";li.innerHTML=`<strong>Your request</strong><span>${preNote}</span>`;$("trace").appendChild(li);setTimeout(()=>li.classList.remove("flash-highlight"),2600)}
 $("run-agents").disabled=true;$("run-agents").textContent="Agents working…";
@@ -300,9 +310,9 @@ const asm=checkoutState.assembly?b.assemblyEur:0;
 return Object.assign({},b,{assemblyCharged:asm,total:Math.round((b.productEur+b.deliveryEur+asm)*100)/100,
 saving:Math.round((b.listEur-b.productEur)*100)/100,deliveryDate:deliveryDateFor(b.lead)})}
 function paymentDueText(method,total){
-if(method==="cod")return "Pay "+eur(total)+" in cash on delivery. Nothing is charged now.";
-if(method==="bank_transfer")return "We email an invoice after delivery. Pay "+eur(total)+" by bank transfer. Nothing is charged now.";
-return "Pay "+eur(total)+" in store or offline before delivery. Nothing is charged now."}
+if(method==="cod")return "Demo only: cash on delivery would be "+eur(total)+". Nothing booked. No payment due.";
+if(method==="bank_transfer")return "Demo only: bank transfer after invoice would be "+eur(total)+". Nothing booked. No payment due.";
+return "Demo only: pay in store would be "+eur(total)+". Nothing booked. No payment due."}
 function summaryHtml(c){
 let h="";
 if(c.image)h+='<img class="checkout-thumb" src="'+esc(c.image)+'" alt="'+esc(c.alt)+'">';
@@ -316,18 +326,18 @@ h+="<p><span>Maker price"+(c.saving>0?" (counter, was "+eur(c.listEur)+")":"")+"
 if(c.saving>0)h+='<p class="saving"><span>You save</span><span>−'+eur(c.saving)+"</span></p>";
 h+="<p><span>Delivery</span><span>"+eur(c.deliveryEur)+"</span></p>";
 h+="<p><span>Assembly"+(checkoutState.assembly?"":" (removed)")+"</span><span>"+eur(c.assemblyCharged)+"</span></p>";
-h+='<p class="grand"><span>Total</span><span>'+eur(c.total)+"</span></p></div>";
-h+='<p class="note">VAT included. No hidden fees. Estimated delivery: <strong>'+esc(c.deliveryDate)+"</strong>.</p>";
+h+='<p class="grand"><span>Demo total</span><span>'+eur(c.total)+"</span></p></div>";
+h+='<p class="note demo-banner"><strong>Demo only.</strong> Nothing booked. No payment due. VAT included in the demo total. Simulated delivery date: <strong>'+esc(c.deliveryDate)+"</strong>.</p>";
 return h}
 function updateCheckoutSummary(){
 const c=checkoutCalc();
 $("checkout-summary").innerHTML=summaryHtml(c);
 const method=(document.querySelector('input[name="checkout-payment"]:checked')||{}).value||"cod";
 const slot=(document.querySelector('input[name="checkout-slot"]:checked')||{}).value||"morning";
-$("checkout-review").innerHTML="<p><strong>Total "+eur(c.total)+"</strong> · "+esc(PAYMENT_LABELS[method])+"</p>"+
-"<p class=\"note\">"+esc(paymentDueText(method,c.total))+" Delivery "+esc(c.deliveryDate)+", "+esc(slot)+" slot"+
-(checkoutState.assembly?", assembly included.":", assembly removed.")+"</p>";
-document.querySelectorAll(".checkout-confirm").forEach(b=>{if(!checkoutProcessing)b.textContent="Confirm order · "+eur(c.total)});
+$("checkout-review").innerHTML="<p><strong>Demo total "+eur(c.total)+"</strong> · "+esc(PAYMENT_LABELS[method])+"</p>"+
+"<p class=\"note\"><strong>Demo only. Nothing booked. No payment due.</strong> "+esc(paymentDueText(method,c.total))+" Simulated delivery "+esc(c.deliveryDate)+", "+esc(slot)+" slot"+
+(checkoutState.assembly?", assembly included in the demo total.":", assembly removed from the demo total.")+"</p>";
+document.querySelectorAll(".checkout-confirm").forEach(b=>{if(!checkoutProcessing)b.textContent="Confirm demo order · Demo only · "+eur(c.total)});
 const bar=$("checkout-bar-total");if(bar)bar.textContent=eur(c.total);
 return c}
 function saveCheckoutDraft(){
@@ -346,11 +356,12 @@ checkoutProcessing=false;confirmedOrderId=null;
 const c=checkoutCalc();const d=checkoutDraft;
 const slot=d.slot||"morning",payment=d.payment||"cod";
 $("checkout-body").innerHTML=
-'<div class="eyebrow">Guest checkout · no account needed</div>'+
-'<h2 id="checkout-heading" tabindex="-1">Checkout</h2>'+
-'<p class="demo-banner"><strong>Demo checkout.</strong> No real payment is taken and no card is asked for. Choose cash on delivery, bank transfer after invoice, or pay in store.</p>'+
+'<div class="eyebrow">Guest checkout · demo only · no account needed</div>'+
+'<h2 id="checkout-heading" tabindex="-1">Checkout (demo only)</h2>'+
+'<p class="demo-banner"><strong>Demo only. Nothing booked. No payment due.</strong> No real payment is taken, no card is asked for, and no delivery is booked. Payment choices below only change the simulated receipt.</p>'+
+'<div class="offer-actions"><button class="ghost" type="button" onclick="useDemoDetails()">Use demo details</button><span class="note">Fills Test User, demo@example.com, Demo Street 1, postcode 10115.</span></div>'+
 '<ol class="checkout-steps" aria-label="Checkout sections, all on one page"><li class="current"><span>1</span>Delivery · all on one page</li><li><span>2</span>Payment</li><li><span>3</span>Review</li></ol>'+
-'<p class="note">Nothing is charged now. Guest order, saved on this device. No account needed.</p>'+
+'<p class="note"><strong>Demo only.</strong> Nothing booked. No payment due. Guest demo order, saved on this device only. No account needed.</p>'+
 '<div id="checkout-error-summary" class="error-summary" role="alert" aria-live="polite" hidden></div>'+
 '<div class="checkout-grid"><div class="checkout-main">'+
 '<section aria-labelledby="co-delivery"><h3 id="co-delivery" class="checkout-h">1 · Delivery</h3><div class="checkout-form">'+
@@ -359,28 +370,28 @@ $("checkout-body").innerHTML=
 '<label>Address line (optional)<input id="checkout-address" type="text" autocomplete="street-address" placeholder="Street and house number" value="'+esc(d.address||"")+'"></label>'+
 '<div class="checkout-two"><label>Country<select id="checkout-country" autocomplete="country"><option value="DE" selected>Germany</option></select></label>'+
 '<label>Delivery postcode, Germany (required)<input id="checkout-postcode" type="text" value="'+esc(d.postcode||c.postcode)+'" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" title="German postcode: 5 digits, for example 10115" aria-describedby="checkout-postcode-error"><span id="checkout-postcode-error" class="field-error" role="alert"></span></label></div>'+
-'<fieldset class="choice-group"><legend>Delivery slot (required) · '+esc(c.deliveryDate)+'</legend>'+
+'<fieldset class="choice-group"><legend>Simulated delivery slot (required) · '+esc(c.deliveryDate)+' · demo only</legend>'+
 '<label class="choice"><input type="radio" name="checkout-slot" value="morning"'+(slot==="morning"?" checked":"")+'> Morning · 8:00–12:00</label>'+
 '<label class="choice"><input type="radio" name="checkout-slot" value="afternoon"'+(slot==="afternoon"?" checked":"")+'> Afternoon · 12:00–17:00</label></fieldset>'+
 '<label class="choice assembly-choice"><input id="checkout-assembly" type="checkbox"'+(checkoutState.assembly?" checked":"")+'> Assembly included · '+eur(c.assemblyEur)+' <span class="note">(untick to remove)</span></label>'+
 '<label>Delivery instructions (optional)<textarea id="checkout-instructions" rows="2" placeholder="Ring twice, second floor, please call on arrival…">'+esc(d.instructions||"")+'</textarea></label>'+
 '</div></section>'+
 '<section aria-labelledby="co-payment"><h3 id="co-payment" class="checkout-h">2 · Payment</h3>'+
-'<fieldset class="choice-group"><legend>Payment method (required) · demo, nothing charged now</legend>'+
-'<label class="choice choice-rich"><input type="radio" name="checkout-payment" value="cod"'+(payment==="cod"?" checked":"")+'><span><strong>Cash on delivery (COD)</strong><small>Pay '+eur(c.total)+' in cash when your furniture arrives and is assembled.</small></span></label>'+
-'<label class="choice choice-rich"><input type="radio" name="checkout-payment" value="bank_transfer"'+(payment==="bank_transfer"?" checked":"")+'><span><strong>Bank transfer after invoice</strong><small>We send an invoice after delivery. You transfer '+eur(c.total)+' from your bank.</small></span></label>'+
-'<label class="choice choice-rich"><input type="radio" name="checkout-payment" value="pay_in_store"'+(payment==="pay_in_store"?" checked":"")+'><span><strong>Pay in store / offline</strong><small>Pay '+eur(c.total)+' in store or offline before delivery.</small></span></label>'+
+'<fieldset class="choice-group"><legend>Payment method (required) · demo only, no payment due</legend>'+
+'<label class="choice choice-rich"><input type="radio" name="checkout-payment" value="cod"'+(payment==="cod"?" checked":"")+'><span><strong>Cash on delivery (COD, demo only)</strong><small>Demo total '+eur(c.total)+'. In a real shop this would be cash on delivery. Here nothing is booked and no payment is due.</small></span></label>'+
+'<label class="choice choice-rich"><input type="radio" name="checkout-payment" value="bank_transfer"'+(payment==="bank_transfer"?" checked":"")+'><span><strong>Bank transfer after invoice (demo only)</strong><small>Demo total '+eur(c.total)+'. No invoice is sent, nothing is booked and no payment is due.</small></span></label>'+
+'<label class="choice choice-rich"><input type="radio" name="checkout-payment" value="pay_in_store"'+(payment==="pay_in_store"?" checked":"")+'><span><strong>Pay in store / offline (demo only)</strong><small>Demo total '+eur(c.total)+'. Nothing is booked and no payment is due.</small></span></label>'+
 '</fieldset></section>'+
 '<section aria-labelledby="co-review"><h3 id="co-review" class="checkout-h">3 · Review</h3>'+
 '<div id="checkout-review" class="review-box"></div>'+
-'<div class="trust-row"><span>✓ Human approval, always</span><span>✓ Agents identify themselves</span><span>✓ Signed receipt with a mandate</span><span>✓ 30-day returns</span><span>✓ 2-year warranty</span></div>'+
-'<p class="note">Guest order, saved on this device. No account needed, no tracking cookies. Your order number is your reference.</p>'+
-'<div class="offer-actions"><button class="primary checkout-confirm" type="button" onclick="confirmCheckout()">Confirm order · '+eur(c.total)+'</button>'+
+'<div class="trust-row"><span>✓ Demo only</span><span>✓ Nothing booked</span><span>✓ No payment due</span><span>✓ Human approval, always</span><span>✓ Agents identify themselves</span><span>✓ Signed receipt with a mandate</span></div>'+
+'<p class="note"><strong>Demo only.</strong> Nothing booked. No payment due. Guest demo order, saved on this device. No account needed, no tracking cookies. Your demo order number is your reference.</p>'+
+'<div class="offer-actions"><button class="primary checkout-confirm" type="button" onclick="confirmCheckout()">Confirm demo order · Demo only · '+eur(c.total)+'</button>'+
 '<button class="ghost" type="button" onclick="backFromCheckout()">'+(kind==="offer"?"Edit offer":"Back to cart")+'</button></div>'+
 '</section></div>'+
 '<aside class="checkout-summary" id="checkout-summary" aria-label="Order summary"></aside></div>'+
 '<div class="checkout-bar"><span>Total <strong id="checkout-bar-total">'+eur(c.total)+'</strong></span>'+
-'<button class="primary checkout-confirm" type="button" onclick="confirmCheckout()">Confirm order · '+eur(c.total)+'</button></div>';
+'<button class="primary checkout-confirm" type="button" onclick="confirmCheckout()">Confirm demo order · Demo only · '+eur(c.total)+'</button></div>';
 $("checkout").hidden=false;updateFloatingBars();
 updateCheckoutSummary();
 ["checkout-name","checkout-email","checkout-address","checkout-postcode","checkout-instructions"].forEach(id=>{
@@ -395,6 +406,16 @@ $("checkout-assembly").addEventListener("change",e=>{
 checkoutState.assembly=e.target.checked;saveCheckoutDraft();updateCheckoutSummary()});
 $("checkout").scrollIntoView({behavior:"smooth",block:"start"});
 $("checkout-heading").focus({preventScroll:true})}
+function useDemoDetails(){if(!$("checkout-name"))return;
+$("checkout-name").value="Test User";$("checkout-email").value="demo@example.com";
+$("checkout-address").value="Demo Street 1";$("checkout-postcode").value="10115";
+$("checkout-instructions").value="Demo order. Nothing booked. No payment due.";
+const slot=document.querySelector('input[name="checkout-slot"][value="morning"]');if(slot)slot.checked=true;
+const pay=document.querySelector('input[name="checkout-payment"][value="cod"]');if(pay)pay.checked=true;
+["checkout-name","checkout-email","checkout-postcode"].forEach(id=>{const e=$(id);if(e)e.setAttribute("aria-invalid","false")});
+["checkout-name-error","checkout-email-error","checkout-postcode-error"].forEach(id=>{const e=$(id);if(e)e.textContent=""});
+const box=$("checkout-error-summary");if(box){box.hidden=true;box.innerHTML=""}
+saveCheckoutDraft();updateCheckoutSummary();showToast("Demo details filled. Demo only: nothing booked, no payment due.")}
 function backFromCheckout(){saveCheckoutDraft();
 const kind=checkoutState?checkoutState.kind:"offer";
 $("checkout").hidden=true;checkoutState=null;updateFloatingBars();
@@ -431,7 +452,7 @@ if(!mc.ok){const box=$("checkout-error-summary");box.hidden=false;
 box.textContent="This order cannot be confirmed under the agent mandate: "+mc.reason+". Nothing was booked.";
 showToast("Mandate check failed: "+mc.reason);return}}
 checkoutProcessing=true;
-document.querySelectorAll(".checkout-confirm").forEach(b=>{b.disabled=true;b.textContent="Confirming…"});
+document.querySelectorAll(".checkout-confirm").forEach(b=>{b.disabled=true;b.textContent="Confirming demo order…"});
 await new Promise(r=>setTimeout(r,600));
 const slot=document.querySelector('input[name="checkout-slot"]:checked').value;
 const payment=document.querySelector('input[name="checkout-payment"]:checked').value;
@@ -440,7 +461,7 @@ if(checkoutState.kind==="offer"){order=Object.assign({},currentOffer)}
 else{order={product_name:c.title,items:c.items,product_price_eur:c.productEur,
 lead_time_days:c.lead,door_width_cm:c.door,budget_eur:c.total}}
 Object.assign(order,{id:"ATL-"+Date.now().toString(36).toUpperCase(),
-approved_at:new Date().toISOString(),status:"Confirmed",
+approved_at:new Date().toISOString(),status:"Demo only",demo_only:true,booked:false,payment_due_eur:0,
 customer_name:$("checkout-name").value.trim(),
 customer_email:$("checkout-email").value.trim()||null,
 address_line:$("checkout-address").value.trim()||null,
@@ -460,21 +481,22 @@ const kind=checkoutState.kind;checkoutState=null;checkoutDraft={};
 if(kind==="offer")currentOffer=null;else{cart.clear();render();renderCart()}
 $("checkout-body").innerHTML='<div class="offer-card approved" aria-live="polite">'+
 '<div class="success-check" aria-hidden="true">✓</div>'+
-'<h3 id="confirmation-heading" tabindex="-1">Order confirmed</h3>'+
-"<p>Thank you, "+esc(order.customer_name)+". Order <strong>"+esc(order.id)+"</strong> for <strong>"+eur(order.total_eur)+"</strong>.</p>"+
-'<p class="note">Delivery to '+esc(order.postcode)+", Germany, on "+esc(order.delivery_date)+", "+esc(order.delivery_slot)+" slot"+(order.assembly_included?", assembly included.":", assembly not included.")+"</p>"+
-'<p class="note">Payment: '+esc(PAYMENT_LABELS[order.payment_method]||order.payment_method)+". "+esc(paymentDueText(order.payment_method,order.total_eur))+"</p>"+
-'<ol class="next-steps"><li><strong>Maker confirms</strong><span>Oak Maker confirms your piece and lead time.</span></li>'+
-'<li><strong>Delivery booked</strong><span>Carry &amp; Fit books your '+esc(order.delivery_slot)+' slot for '+esc(order.delivery_date)+'.</span></li>'+
-'<li><strong>Assembly</strong><span>'+(order.assembly_included?"We assemble it in the room and take the packaging away.":"Delivered to your door, ready for you to assemble.")+"</span></li></ol>"+
+'<h3 id="confirmation-heading" tabindex="-1">Demo order recorded (demo only)</h3>'+
+'<p class="demo-banner"><strong>Demo only. Nothing booked. No payment due.</strong> This receipt is simulated and saved only in this browser.</p>'+
+"<p>Thank you, "+esc(order.customer_name)+". Demo order <strong>"+esc(order.id)+"</strong>, demo total <strong>"+eur(order.total_eur)+"</strong>.</p>"+
+'<p class="note">Simulated delivery details: postcode '+esc(order.postcode)+", Germany, "+esc(order.delivery_date)+", "+esc(order.delivery_slot)+" slot"+(order.assembly_included?", assembly included in the demo total.":", assembly removed from the demo total.")+" No delivery is booked.</p>"+
+'<p class="note">Payment choice (demo only): '+esc(PAYMENT_LABELS[order.payment_method]||order.payment_method)+". "+esc(paymentDueText(order.payment_method,order.total_eur))+"</p>"+
+'<ol class="next-steps"><li><strong>Demo receipt saved</strong><span>Stored only in this browser on this device.</span></li>'+
+'<li><strong>Nothing booked</strong><span>No maker, delivery or assembly booking was made.</span></li>'+
+'<li><strong>No payment due</strong><span>Cash on delivery and other choices are simulated labels only.</span></li></ol>'+
 (order.receipt?'<p class="note"><span class="agent-badge">Agent</span> '+esc(order.agent.agent_name)+", operated by "+esc(order.agent.operator)+". Signed receipt issued under mandate "+esc(order.agent.mandate_id)+" ("+esc(order.agent.method)+").</p>":"")+
-'<p class="note">Guest order, saved on this device. No account needed. Orders live in this browser on this device only, not in cookies, so another device will not see them and clearing site data removes them. Keep order '+esc(order.id)+" as your reference.</p>"+
-'<div class="offer-actions"><a class="primary button-link" href="orders.html">View your orders</a>'+
+'<p class="note"><strong>Demo only.</strong> Nothing booked. No payment due. Guest demo order, saved on this device. No account needed. Demo orders live in this browser on this device only, not in cookies, so another device will not see them and clearing site data removes them. Keep demo order '+esc(order.id)+" as your reference.</p>"+
+'<div class="offer-actions"><a class="primary button-link" href="orders.html">View your demo orders</a>'+
 '<button class="ghost" type="button" onclick="document.getElementById(\'grid\').scrollIntoView({behavior:\'smooth\'})">Continue shopping</button></div></div>';
 $("checkout").hidden=false;updateFloatingBars();
 $("checkout").scrollIntoView({behavior:"smooth",block:"start"});
 $("confirmation-heading").focus({preventScroll:true});
-showToast("Order confirmed. "+order.id)}
+showToast("Demo order recorded. Nothing booked. No payment due. "+order.id)}
 
 /* Product detail and compare */
 let compareSet=new Set(),lastFocused=null,detailProductId=null;
@@ -825,11 +847,15 @@ handleConstraints(c,summary,"Understood from your words: ")}
 finally{$("understand").disabled=false;$("understand").textContent="Understand my request"}}
 function setupWebMCP(){
 const tools=AtelierWebMCP.createTools({
-getProducts:()=>products,runtime:AtelierRuntime,getCurrentOffer:()=>currentOffer,
+getProducts:()=>products,runtime:AtelierRuntime,getCurrentOffer:()=>currentOffer,getLastResult:()=>lastAgentResult,
 onToolCall:(name,message)=>{const li=document.createElement("li");
 li.innerHTML=`<strong>AI agent tool</strong><span>${message}</span>`;$("trace").appendChild(li);
 document.querySelector(".agent-panel").scrollIntoView({behavior:"smooth",block:"nearest"})},
-onOffer:result=>{currentOffer=result.status==="deal"?result.offer:null;
+onOffer:result=>{lastAgentResult=result;currentOffer=result.status==="deal"?result.offer:null;
+if(result.request){activeMinimum=null;if(result.request.product_id)$("agent-product").value=result.request.product_id;
+if(result.request.budget_eur!=null)$("agent-budget").value=result.request.budget_eur;
+if(result.request.postcode)$("agent-postcode").value=result.request.postcode;
+if(result.request.door_width_cm!=null)$("agent-door").value=result.request.door_width_cm;clearNoMatchPiece();notifyAgentFormChanged()}
 $("trace").innerHTML=result.trace.map(s=>`<li><strong>${s.label}</strong><span>${s.message}</span></li>`).join("");
 showOffer(result)},
 requestHumanApproval:offer=>{if(offer){$("offer").scrollIntoView({behavior:"smooth",block:"center"});
@@ -856,8 +882,8 @@ function updatePeerExpected(){
 const req=currentRequest();const url=$("peer-url").value;
 const isDemo=req.product_id==="oak-desk-140"&&req.budget_eur===450&&req.postcode==="10115"&&req.door_width_cm===78;
 let expected;
-if(url.indexOf("oak-maker-agent")!==-1)expected="Expected: Oak Maker maker quote for "+req.product_name+(isDemo?" of 386.10 EUR":"")+", budget cap "+(req.budget_eur?eur(req.budget_eur):"none stated")+", postcode "+req.postcode+", door "+req.door_width_cm+" cm, delivery and assembly separate, nothing booked.";
-else if(url.indexOf("agentgate")!==-1)expected="Expected: AgentGate network loads and validates for "+req.product_name+", budget cap "+(req.budget_eur?eur(req.budget_eur):"none stated")+", postcode "+req.postcode+", door "+req.door_width_cm+" cm, or fails closed with a clear error. No offer is promised and nothing is booked.";
+if(url.indexOf("oak-maker-agent")!==-1)expected="Expected: Oak Maker manifest and network are fetched from its separate site, then its maker quote for "+req.product_name+(isDemo?" of 386.10 EUR":"")+" is calculated locally in your browser from the peer\u2019s published quote rules. Budget cap "+(req.budget_eur?eur(req.budget_eur):"none stated")+", postcode "+req.postcode+", door "+req.door_width_cm+" cm. Delivery and assembly separate, nothing booked.";
+else if(url.indexOf("agentgate")!==-1)expected="Expected: AgentGate load and validate only for "+req.product_name+", budget cap "+(req.budget_eur?eur(req.budget_eur):"none stated")+", postcode "+req.postcode+", door "+req.door_width_cm+" cm, or fails closed with a clear error. No quote is expected, no offer is promised and nothing is booked.";
 else if(url.indexOf("open-agentic-atelier")!==-1)expected="Expected: Atelier self-peer validates and runs "+req.product_name+", budget cap "+(req.budget_eur?eur(req.budget_eur):"none stated")+", postcode "+req.postcode+", door "+req.door_width_cm+" cm"+(isDemo?", giving the 440.10 EUR negotiated offer":"")+". Nothing booked.";
 else expected="Expected: the peer at that address is validated first, then run with "+req.product_name+", budget cap "+(req.budget_eur?eur(req.budget_eur):"none stated")+", postcode "+req.postcode+", door "+req.door_width_cm+" cm, or it fails closed. Nothing booked.";
 $("peer-expected").textContent=expected}
@@ -906,8 +932,8 @@ $("peer-trace").innerHTML=result.trace.map(s=>`<li><strong>${s.label}</strong><s
 $("peer-result").innerHTML=result.offer?`<div class="offer-card"><h3>Peer offer: ${eur(result.offer.total_eur)}</h3>
 <p class="note">${result.offer.product_name}, delivered and assembled to ${result.offer.postcode}. Status: ${result.status}. Nothing is booked. Use the offer panel above to approve an offer yourself.</p></div>`
 :result.quote_eur!=null?`<div class="offer-card"><h3>Peer maker quote: ${eur(result.quote_eur)}</h3>
-<p class="note">Maker quote only, list ${eur(result.list_price_eur)}${result.lead_time_days?`, ready in ${result.lead_time_days} days`:""}. Delivery and assembly are separate. Nothing is booked.</p></div>`
-:`<p class="offer-msg">Peer network loaded and validated. No offer was made and nothing was booked.</p>`}
+<p class="note">Calculated locally in your browser from the peer\u2019s published quote rules after fetching its manifest and network. Maker quote only, list ${eur(result.list_price_eur)}${result.lead_time_days?`, ready in ${result.lead_time_days} days`:""}. Delivery and assembly are separate. Nothing is booked.</p></div>`
+:`<p class="offer-msg">Peer network loaded and validated. No quote or offer was made and nothing was booked. For AgentGate this load-and-validate result is the expected proof.</p>`}
 catch(e){$("peer-result").innerHTML=`<p class="offer-msg">Peer call stopped: ${e.message} If this peer is not deployed yet, or it does not allow cross-origin access, try the Atelier self-peer preset. Nothing was booked.</p>`}
 finally{$("peer-review").disabled=false;$("peer-review").textContent="Review and call peer"}})})}
 function setupIdentity(){
