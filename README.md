@@ -153,12 +153,21 @@ Eval here means simple checks between agent steps, like a checklist a
 good shop assistant would run before showing an offer. They are
 deterministic rules in code, not an AI judge scoring the agents.
 
-The offer and no-offer cards show pass, fail or pending for: door fit,
-budget cap or stated minimum, German postcode validity, human approval
-required, nothing booked before approval, and, after a peer call, peer
-consent with the AI key not shared. A 72 cm door for a piece needing
-78 cm fails door fit and no offer is shown. An over-budget floor total
-fails budget. A valid negotiated offer passes the checks that apply.
+The offer and no-offer cards group pass, fail or pending checks into
+measured checks (door fit, budget cap or stated minimum, and German
+postcode format), safeguards (human approval required and nothing
+booked before approval), and peer privacy. Peer consent and key not
+shared are separate badges: consent passes after a consented peer call,
+while key not shared passes only when an API key was present in the tab
+for that peer run and was not sent; without a key it stays pending as
+not tested. A 72 cm door for a piece needing 78 cm fails door fit and
+no offer is shown. An over-budget floor total fails budget. A valid
+negotiated offer passes the measured checks that apply.
+
+If the piece, budget, postcode, door width or free-text request changes
+after a result, that result is marked stale, its eval checks stop
+showing as fresh passes, and Approve, Decline and offer checkout stay
+disabled until the agents run again and produce a fresh result.
 
 These checks do not set prices and do not replace the validator. They
 make the guardrails visible at the moment a person or another agent

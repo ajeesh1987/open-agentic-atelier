@@ -479,3 +479,10 @@ input[aria-invalid="true"]{border-color:#b42318;outline:2px solid rgba(180,35,24
 .eval-strip li span{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
 .eval-strip li b{display:block;font-size:13px;margin:2px 0}.eval-strip li small{color:var(--muted);line-height:1.35}
 .eval-pass span{color:#2f5d3a}.eval-fail{border-color:#c46a5a!important;background:#fdf0ec!important}.eval-fail span{color:#9c3b2e}.eval-pending span{color:#8a6d1f}
+
+/* Eval grouping and stale offers */
+.eval-group{margin-top:12px}.eval-group h4{font-family:Inter,system-ui,sans-serif;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 7px}
+.eval-stale{border-color:#d9b45b!important;background:#fff8e6!important}.eval-stale span{color:#8a6d1f}
+.offer-card.stale-offer,.decline-card.stale-offer{border-color:#b45309;background:#fffaf0}
+.stale-banner{background:#fff3d6;border:1px solid #d9b45b;border-radius:14px;padding:12px 15px;font-weight:750;color:#7c4a03}
+.offer-actions button:disabled,.decline-card button:disabled,.checkout-confirm:disabled{opacity:.48;cursor:not-allowed;transform:none}

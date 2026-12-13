@@ -175,6 +175,13 @@
         execute: async function () {
           var offer = deps.getCurrentOffer ? deps.getCurrentOffer() : null;
           var last = deps.getLastResult ? deps.getLastResult() : null;
+          if (deps.isOfferStale && deps.isOfferStale()) {
+            note("approve_offer", "An AI agent asked for approval, but the offer is stale because the request inputs changed. Nothing is booked.");
+            return { status: "stale_offer", can_approve: false, reason_code: "stale_offer",
+              approval_blocked_reason: "stale_offer", booked: false, human_approval_required: true,
+              offer: null, alternatives: [],
+              message: "This offer is stale because the request inputs changed after it was created. Run request_offer again, then the person must approve the fresh offer on the page." };
+          }
           if (!offer && last && last.structured && !last.structured.can_approve) {
             note("approve_offer", "An AI agent asked for approval, but the last offer cannot be approved: " + last.structured.reason_code + ". Nothing is booked.");
             return Object.assign({

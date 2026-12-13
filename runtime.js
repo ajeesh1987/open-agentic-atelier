@@ -17,13 +17,17 @@
       else if (opts.min_budget_eur && !(opts.min_exclusive ? total > opts.min_budget_eur : total >= opts.min_budget_eur)) { budgetState="fail"; budgetDetail=eur(total)+" is below stated minimum"; }
       else { budgetState="pass"; budgetDetail=opts.budget_eur ? eur(total)+" within "+eur(opts.budget_eur)+" cap" : opts.min_budget_eur ? eur(total)+" clears stated minimum" : eur(total)+", no cap stated"; }
     }
+    var peerRun = opts.peer_run === true;
+    var consentGiven = peerRun && opts.peer_consent_given !== false;
+    var keyPresent = opts.api_key_present === true;
     return [
-      { id:"door_fit", label:"Door fit", state: opts.required_door_cm==null?"pending":(opts.door_width_cm>=opts.required_door_cm?"pass":"fail"), detail: opts.required_door_cm==null?"Piece not checked yet":("Needs "+opts.required_door_cm+" cm, yours "+opts.door_width_cm+" cm") },
-      { id:"budget", label:"Budget", state:budgetState, detail:budgetDetail },
-      { id:"postcode", label:"Postcode valid", state:/^\d{5}$/.test(String(opts.postcode||""))?"pass":"fail", detail:/^\d{5}$/.test(String(opts.postcode||""))?String(opts.postcode):"German postcode must be 5 digits" },
-      { id:"human_approval", label:"Human approval required", state:"pass", detail:"Agents cannot approve for you" },
-      { id:"nothing_booked", label:"Nothing booked yet", state:"pass", detail:"No booking before approval" },
-      { id:"peer_privacy", label:"Peer consent / key not shared", state:opts.peer_run?"pass":"pending", detail:opts.peer_run?"Consent given, AI key not sent":"No peer contacted in this run" }
+      { id:"door_fit", group:"Measured checks", label:"Door fit", state: opts.required_door_cm==null?"pending":(opts.door_width_cm>=opts.required_door_cm?"pass":"fail"), detail: opts.required_door_cm==null?"Piece not checked yet":("Needs "+opts.required_door_cm+" cm, yours "+opts.door_width_cm+" cm") },
+      { id:"budget", group:"Measured checks", label:"Budget", state:budgetState, detail:budgetDetail },
+      { id:"postcode", group:"Measured checks", label:"Postcode format", state:/^\d{5}$/.test(String(opts.postcode||""))?"pass":"fail", detail:/^\d{5}$/.test(String(opts.postcode||""))?String(opts.postcode)+" is 5 digits":"German postcode must be 5 digits" },
+      { id:"human_approval", group:"Safeguards", label:"Human approval required", state:"pass", detail:"Agents cannot approve for you" },
+      { id:"nothing_booked", group:"Safeguards", label:"Nothing booked yet", state:"pass", detail:"No booking before approval" },
+      { id:"peer_consent", group:"Peer privacy", label:"Peer consent", state:consentGiven?"pass":"pending", detail:consentGiven?"Consent given before contact":"No peer contacted in this run" },
+      { id:"key_not_shared", group:"Peer privacy", label:"Key not shared", state:(peerRun&&keyPresent)?"pass":"pending", detail:(peerRun&&keyPresent)?"API key was present in this tab and was not sent to the peer":peerRun?"Not tested: no API key was present for this peer run":"Not tested: no peer contacted in this run" }
     ];
   }
   function runAgents(request, products) {
@@ -45,7 +49,7 @@
     var minText = minBudget ? (minExclusive ? "over " : "at least ") + eur(minBudget) : "";
     var door = Number(request.door_width_cm);
     var postcode = String(request.postcode || "").trim();
-    function finish(result, productForEval, totalForEval) { result.eval_checks = evalChecks({ door_width_cm: door, required_door_cm: productForEval ? productForEval.door_width_needed_cm : null, budget_eur: budget, min_budget_eur: minBudget, min_exclusive: minExclusive, total_eur: totalForEval == null ? (result.offer ? result.offer.total_eur : null) : totalForEval, postcode: postcode, peer_run: request.peer_run === true }); return result; }
+    function finish(result, productForEval, totalForEval) { result.eval_checks = evalChecks({ door_width_cm: door, required_door_cm: productForEval ? productForEval.door_width_needed_cm : null, budget_eur: budget, min_budget_eur: minBudget, min_exclusive: minExclusive, total_eur: totalForEval == null ? (result.offer ? result.offer.total_eur : null) : totalForEval, postcode: postcode, peer_run: request.peer_run === true, peer_consent_given: request.peer_consent_given, api_key_present: request.api_key_present === true }); return result; }
 
     step("front_man", "Shopper Agent",
       "Request received: " + request.product_name + ", " +

@@ -166,7 +166,7 @@
       var result = deps.runtime.runAgents({
         product_id: safe.product_id, product_name: (request || {}).product_name,
         budget_eur: safe.budget_eur, min_budget_eur: safe.min_budget_eur, min_exclusive: safe.min_exclusive,
-        postcode: safe.postcode, door_width_cm: safe.door_width_cm, peer_run: true
+        postcode: safe.postcode, door_width_cm: safe.door_width_cm, peer_run: true, peer_consent_given: true, api_key_present: deps.api_key_present === true
       }, deps.products);
       result.trace.forEach(function (s) { trace.push({ label: s.label, message: s.message }); });
       if (trace.length > LIMITS.maxSteps + 4) throw new Error("Execution limit exceeded. Failing closed.");
@@ -184,13 +184,13 @@
           " (list " + list.toFixed(2) + " EUR, maker counter applied). The peer site was fetched for its manifest and network only; it did not return a remote quote. Delivery and assembly are separate. Nothing is booked." });
       return { status: "quoted", offer: null, quote_eur: quote, list_price_eur: list,
         quote_source: "calculated_locally_from_peer_published_rules", peer_origin: peer.parsed.origin,
-        lead_time_days: rules.lead_time_days || null, eval_checks: deps.runtime&&deps.runtime.evalChecks?deps.runtime.evalChecks({postcode:request.postcode,peer_run:true}):[], trace: trace, booked: false,
+        lead_time_days: rules.lead_time_days || null, eval_checks: deps.runtime&&deps.runtime.evalChecks?deps.runtime.evalChecks({postcode:request.postcode,peer_run:true,peer_consent_given:true,api_key_present:deps.api_key_present===true}):[], trace: trace, booked: false,
         human_approval_required: true };
     }
     trace.push({ label: "Peer result",
       message: "The peer network loaded and validated. Its front agent is " + peer.entry.front_man +
         ". Load and validate only: no quote or offer was made and nothing was booked." });
-    return { status: "loaded", offer: null, quote_eur: null, proof: "load_and_validate_only", eval_checks: deps.runtime&&deps.runtime.evalChecks?deps.runtime.evalChecks({postcode:request&&request.postcode,peer_run:true}):[], trace: trace, booked: false,
+    return { status: "loaded", offer: null, quote_eur: null, proof: "load_and_validate_only", eval_checks: deps.runtime&&deps.runtime.evalChecks?deps.runtime.evalChecks({postcode:request&&request.postcode,peer_run:true,peer_consent_given:true,api_key_present:deps.api_key_present===true}):[], trace: trace, booked: false,
       human_approval_required: true };
   }
 
