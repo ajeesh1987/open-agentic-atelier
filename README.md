@@ -147,6 +147,23 @@ offers **Renegotiate with a new budget**, a slider that re-runs the
 agents at the new cap. Nothing is reserved during negotiation; the
 human still approves the final offer.
 
+## Eval checks
+
+Eval here means simple checks between agent steps, like a checklist a
+good shop assistant would run before showing an offer. They are
+deterministic rules in code, not an AI judge scoring the agents.
+
+The offer and no-offer cards show pass, fail or pending for: door fit,
+budget cap or stated minimum, German postcode validity, human approval
+required, nothing booked before approval, and, after a peer call, peer
+consent with the AI key not shared. A 72 cm door for a piece needing
+78 cm fails door fit and no offer is shown. An over-budget floor total
+fails budget. A valid negotiated offer passes the checks that apply.
+
+These checks do not set prices and do not replace the validator. They
+make the guardrails visible at the moment a person or another agent
+decides whether to trust the result.
+
 ## Architecture
 
 ### Six agents, deterministic pricing

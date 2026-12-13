@@ -470,3 +470,12 @@ input[aria-invalid="true"]{border-color:#b42318;outline:2px solid rgba(180,35,24
 /* Instinct fixes: one-click demo tests */
 .demo-tests{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 4px}.demo-tests .demo-test{background:var(--accent2);color:#fff}.demo-tests .demo-test:hover{background:var(--ink)}
 @media(max-width:640px){.demo-tests .demo-test{width:100%;text-align:center}}
+
+/* Eval checks: deterministic guardrails between agent steps */
+.eval-strip{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:#fbf6ee;text-align:left}
+.eval-strip>strong{display:block;font-size:15px}.eval-note{display:block;color:var(--muted);font-size:13px;margin:2px 0 10px}
+.eval-strip ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.eval-strip li{border-radius:12px;padding:9px 10px;background:#fff;border:1px solid var(--line)}
+.eval-strip li span{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.eval-strip li b{display:block;font-size:13px;margin:2px 0}.eval-strip li small{color:var(--muted);line-height:1.35}
+.eval-pass span{color:#2f5d3a}.eval-fail{border-color:#c46a5a!important;background:#fdf0ec!important}.eval-fail span{color:#9c3b2e}.eval-pending span{color:#8a6d1f}

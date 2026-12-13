@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hearth Store — Atelier</title><meta name="description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><link rel="stylesheet" href="assets/style.css?v=20261213-20"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Hearth Store — Atelier"><meta property="og:description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><meta property="og:url" content="https://ajeesh1987.github.io/open-agentic-atelier/shop.html"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hearth Store — Atelier"><meta name="twitter:description" content="Solid-wood furniture agents can shop, with your approval before anything is reserved."><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html" aria-current="page" class="active">Shop</a><a href="orders.html">Orders</a><a href="tools.html">Tools</a><a href="validator.html">Validator</a></div></nav>
+<title>Hearth Store — Atelier</title><meta name="description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><link rel="stylesheet" href="assets/style.css?v=20261213-21"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Hearth Store — Atelier"><meta property="og:description" content="Browse solid-wood furniture and let agents build one complete offer for your approval."><meta property="og:url" content="https://ajeesh1987.github.io/open-agentic-atelier/shop.html"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hearth Store — Atelier"><meta name="twitter:description" content="Solid-wood furniture agents can shop, with your approval before anything is reserved."><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html">Home</a><a href="shop.html" aria-current="page" class="active">Shop</a><a href="orders.html">Orders</a><a href="tools.html">Tools</a><a href="validator.html">Validator</a></div></nav>
 <header class="hero"><div class="eyebrow">Hearth Store · Solid wood, made to last</div>
 <h1>Furniture that feels <em>calm</em> at home.</h1>
 <p class="lede">Twelve pieces in oak, walnut and pine. Clear prices, honest lead times, and a door-fit check before you fall in love with something that will not fit.</p></header>
@@ -117,10 +117,10 @@
 <dialog id="compare-dialog" class="compare-dialog" aria-labelledby="compare-title"><div id="compare-body"></div></dialog>
 <div id="cart-bar" class="cart-bar" hidden><span id="cart-bar-text"></span><button class="primary" type="button" onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">View cart</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script src="runtime.js?v=20261212-19"></script>
+<script src="runtime.js?v=20261213-20"></script>
 <script src="byok.js?v=20261212-20"></script>
 <script src="webmcp.js?v=20261213-11"></script>
-<script src="peer.js?v=20261213-15"></script>
+<script src="peer.js?v=20261213-16"></script>
 <script src="identity.js?v=20261212-14"></script>
 <script src="actions.js?v=20261212-10"></script>
 <script>
@@ -250,6 +250,9 @@ const keep=a.keep_minimum?"true":"false";
 return `<div class="saved-row"><div><strong>${esc(a.product_name)}</strong>
 <span>${eur(a.total_eur)} delivered and assembled${a.door_blocked||a.door_width_needed_cm>door?" · ⚠ needs a "+a.door_width_needed_cm+" cm door, yours is "+door+" cm, so it will not fit":" · fits your "+door+" cm door"}</span></div>
 <div class="saved-actions"><button class="primary" type="button" onclick="chooseAlternative('${a.product_id}',${a.total_eur},${keep})">Run agents on this</button></div></div>`}
+function evalStripHtml(checks){if(!checks||!checks.length)return "";
+const icon={pass:"✓ Pass",fail:"✗ Fail",pending:"… Pending"};
+return `<div class="eval-strip" aria-label="Eval checks"><strong>Eval checks</strong><span class="eval-note">Simple rules checked between agent steps. No AI judge.</span><ul>${checks.map(c=>`<li class="eval-${esc(c.state)}"><span>${icon[c.state]||esc(c.state)}</span><b>${esc(c.label)}</b><small>${esc(c.detail)}</small></li>`).join("")}</ul></div>`}
 function showOffer(result){
 if(!result.offer){
 const door=parseFloat($("agent-door").value)||0;
@@ -262,7 +265,7 @@ const detail=doorBlocked&&current?current.name+" needs a "+current.door_width_ne
 const alts=noOfferAlternatives(current?current.id:null);
 $("offer").innerHTML=`<div class="offer-card no-offer-card" role="alert"><h3 tabindex="-1">${heading}</h3>
 <p class="no-offer-detail">${esc(detail)}</p>
-${alts.length?`<h4>${activeMinimum?"Fitting options above your minimum":"Pieces that fit your "+door+" cm door"}</h4>`+alts.map(a=>alternativeRow(a,door)).join(""):""}
+${evalStripHtml(result.eval_checks)}${alts.length?`<h4>${activeMinimum?"Fitting options above your minimum":"Pieces that fit your "+door+" cm door"}</h4>`+alts.map(a=>alternativeRow(a,door)).join(""):""}
 <p class="note">Or change the piece, door width or budget above and run the agents again.</p></div>`;
 focusOfferCard();return}
 const o=result.offer,deal=result.status==="deal",belowMin=result.status==="below-minimum";
@@ -278,7 +281,7 @@ ${saving>0?`<p class="saving"><span>Negotiation saving</span><span>−${eur(savi
 <p><span>Delivery to ${o.postcode}, next week</span><span>${eur(o.delivery_eur)}</span></p>
 <p><span>Assembly</span><span>${eur(o.assembly_eur)}</span></p>
 <p class="grand"><span>Total${deal&&o.min_budget_eur?", "+(o.min_exclusive?"over":"at least")+" your "+eur(o.min_budget_eur)+" minimum"+capText:deal&&o.budget_eur?", within your "+eur(o.budget_eur)+" budget cap":deal?", no upper cap stated":belowMin?", below your "+(o.min_exclusive?"over ":"at least ")+eur(o.min_budget_eur)+" minimum":""}</span><span>${eur(o.total_eur)}</span></p></div>
-<p class="note">Ready in ${o.lead_time_days} days. Nothing is reserved or charged until you approve.</p>
+${evalStripHtml(result.eval_checks)}<p class="note">Ready in ${o.lead_time_days} days. Nothing is reserved or charged until you approve.</p>
 ${deal?`<div class="offer-actions"><button class="primary" type="button" onclick="approveOffer()">Approve offer</button>
 <button class="ghost" type="button" onclick="declineOffer()">Decline</button></div>`
 :belowMin?`<p class="offer-msg">This total does not clear your minimum, so it cannot be approved as a deal. Choose a piece that clears the minimum, lower the minimum, or describe the request again.</p>`
@@ -741,7 +744,7 @@ broaderHead="Other pieces to consider";
 note="Picking an alternative runs the agents on that piece and checks it against your door. Or describe the request again.";
 }
 let html=`<div class="offer-card no-offer-card" role="alert"><h3 tabindex="-1">⚠ No match for that request</h3>
-<p class="no-offer-detail">${detail}</p>`;
+<p class="no-offer-detail">${detail}</p>`+evalStripHtml(AtelierRuntime.evalChecks({door_width_cm:door,postcode:$("agent-postcode").value,budget_eur:c.budget_eur||null,min_budget_eur:c.min_budget_eur||null,min_exclusive:!!c.min_exclusive}));
 if(alts.length)
 html+=`<h4>${altsHead}</h4>`+alts.map(a=>alternativeRow(a,door)).join("");
 if(broader.length)
@@ -756,7 +759,7 @@ li.innerHTML=`<strong>Your request</strong><span>${esc(summary)}.</span>`;$("tra
 setTimeout(()=>li.classList.remove("flash-highlight"),2600);
 $("offer").innerHTML=`<div class="offer-card no-offer-card" role="alert"><h3 tabindex="-1">⚠ Invalid German postcode \u201c${esc(c.invalid_postcode)}\u201d</h3>
 <p class="no-offer-detail">A German postcode must be exactly 5 digits, for example 10115. Your old postcode was not kept, the agents have not run, and nothing can be approved or reserved until you fix the postcode in the form above.${c.no_match?" There is also no matching piece for that request yet.":""}</p>
-<p class="note">Fix the postcode, then run the agents or describe the request again.</p></div>`;
+${evalStripHtml(AtelierRuntime.evalChecks({door_width_cm:parseFloat($("agent-door").value)||0,postcode:c.invalid_postcode}))}<p class="note">Fix the postcode, then run the agents or describe the request again.</p></div>`;
 checkPostcode(false);focusOfferCard();$("agent-postcode").focus({preventScroll:true})}
 function setupBYOK(){
 try{const k=sessionStorage.getItem("atelier_byok_key");if(k)$("byok-key").value=k;
@@ -933,7 +936,7 @@ $("peer-result").innerHTML=result.offer?`<div class="offer-card"><h3>Peer offer:
 <p class="note">${result.offer.product_name}, delivered and assembled to ${result.offer.postcode}. Status: ${result.status}. Nothing is booked. Use the offer panel above to approve an offer yourself.</p></div>`
 :result.quote_eur!=null?`<div class="offer-card"><h3>Peer maker quote: ${eur(result.quote_eur)}</h3>
 <p class="note">Calculated locally in your browser from the peer\u2019s published quote rules after fetching its manifest and network. Maker quote only, list ${eur(result.list_price_eur)}${result.lead_time_days?`, ready in ${result.lead_time_days} days`:""}. Delivery and assembly are separate. Nothing is booked.</p></div>`
-:`<p class="offer-msg">Peer network loaded and validated. No quote or offer was made and nothing was booked. For AgentGate this load-and-validate result is the expected proof.</p>`}
+:`<p class="offer-msg">Peer network loaded and validated. No quote or offer was made and nothing was booked. For AgentGate this load-and-validate result is the expected proof.</p>`;$("peer-result").innerHTML+=evalStripHtml(result.eval_checks)}
 catch(e){$("peer-result").innerHTML=`<p class="offer-msg">Peer call stopped: ${e.message} If this peer is not deployed yet, or it does not allow cross-origin access, try the Atelier self-peer preset. Nothing was booked.</p>`}
 finally{$("peer-review").disabled=false;$("peer-review").textContent="Review and call peer"}})})}
 function setupIdentity(){

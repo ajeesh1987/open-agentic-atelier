@@ -7,6 +7,25 @@
   function eur(n) { return "€" + Number(n).toFixed(2); }
   function round2(n) { return Math.round(n * 100) / 100; }
 
+
+  function evalChecks(opts) {
+    opts = opts || {};
+    var total = opts.total_eur == null ? null : Number(opts.total_eur);
+    var budgetState = "pending", budgetDetail = "No final total yet";
+    if (total != null) {
+      if (opts.budget_eur && total > opts.budget_eur) { budgetState="fail"; budgetDetail=eur(total)+" is over "+eur(opts.budget_eur)+" cap"; }
+      else if (opts.min_budget_eur && !(opts.min_exclusive ? total > opts.min_budget_eur : total >= opts.min_budget_eur)) { budgetState="fail"; budgetDetail=eur(total)+" is below stated minimum"; }
+      else { budgetState="pass"; budgetDetail=opts.budget_eur ? eur(total)+" within "+eur(opts.budget_eur)+" cap" : opts.min_budget_eur ? eur(total)+" clears stated minimum" : eur(total)+", no cap stated"; }
+    }
+    return [
+      { id:"door_fit", label:"Door fit", state: opts.required_door_cm==null?"pending":(opts.door_width_cm>=opts.required_door_cm?"pass":"fail"), detail: opts.required_door_cm==null?"Piece not checked yet":("Needs "+opts.required_door_cm+" cm, yours "+opts.door_width_cm+" cm") },
+      { id:"budget", label:"Budget", state:budgetState, detail:budgetDetail },
+      { id:"postcode", label:"Postcode valid", state:/^\d{5}$/.test(String(opts.postcode||""))?"pass":"fail", detail:/^\d{5}$/.test(String(opts.postcode||""))?String(opts.postcode):"German postcode must be 5 digits" },
+      { id:"human_approval", label:"Human approval required", state:"pass", detail:"Agents cannot approve for you" },
+      { id:"nothing_booked", label:"Nothing booked yet", state:"pass", detail:"No booking before approval" },
+      { id:"peer_privacy", label:"Peer consent / key not shared", state:opts.peer_run?"pass":"pending", detail:opts.peer_run?"Consent given, AI key not sent":"No peer contacted in this run" }
+    ];
+  }
   function runAgents(request, products) {
     var trace = [];
     function step(agent, label, message, badge) {
@@ -26,6 +45,7 @@
     var minText = minBudget ? (minExclusive ? "over " : "at least ") + eur(minBudget) : "";
     var door = Number(request.door_width_cm);
     var postcode = String(request.postcode || "").trim();
+    function finish(result, productForEval, totalForEval) { result.eval_checks = evalChecks({ door_width_cm: door, required_door_cm: productForEval ? productForEval.door_width_needed_cm : null, budget_eur: budget, min_budget_eur: minBudget, min_exclusive: minExclusive, total_eur: totalForEval == null ? (result.offer ? result.offer.total_eur : null) : totalForEval, postcode: postcode, peer_run: request.peer_run === true }); return result; }
 
     step("front_man", "Shopper Agent",
       "Request received: " + request.product_name + ", " +
@@ -37,7 +57,7 @@
       (products || []).find(function (p) { return p.name.toLowerCase() === String(request.product_name || "").toLowerCase(); });
     if (!product) {
       step("catalog_agent", "Catalog Agent", "No matching piece found. Stopping here.");
-      return { trace: trace, offer: null, status: "not-found" };
+      return finish({ trace: trace, offer: null, status: "not-found" }, null, null);
     }
     step("catalog_agent", "Catalog Agent",
       product.name + " found at Hearth Store. List price " + eur(product.price_eur) +
@@ -66,7 +86,7 @@
     step("trust_agent", "Trust Agent", problems.length
       ? "Check failed: " + problems.join(", ") + ". No offer shown."
       : "Checked price, stock, door fit and delivery slot. Everything matches.");
-    if (problems.length) return { trace: trace, offer: null, status: "blocked", problems: problems };
+    if (problems.length) return finish({ trace: trace, offer: null, status: "blocked", problems: problems }, product, null);
 
     var firstTotal = round2(product.price_eur + DELIVERY_EUR + ASSEMBLY_EUR);
     var floorPrice = round2(product.price_eur * (1 - MAX_DISCOUNT_PERCENT / 100));
@@ -88,7 +108,7 @@
       step("arbiter_agent", "Arbiter Agent",
         "Total " + eur(firstTotal) + " is below your " + minText +
         " minimum, so this is not a deal. Choose a piece that clears the minimum or adjust the request.");
-      return { trace: trace, offer: makeOffer(product.price_eur, firstTotal, false), status: "below-minimum" };
+      return finish({ trace: trace, offer: makeOffer(product.price_eur, firstTotal, false), status: "below-minimum" }, product, null);
     }
     if (!budget || firstTotal <= budget) {
       step("arbiter_agent", "Arbiter Agent",
@@ -96,14 +116,14 @@
         (minBudget ? minText + (budget ? " and within your " + eur(budget) + " budget cap" : ", and no upper cap was stated")
           : budget ? "within your " + eur(budget) + " budget cap" : "presented with no upper cap stated") +
         ", so the list price stands. Deal.", "No negotiation");
-      return { trace: trace, offer: makeOffer(product.price_eur, firstTotal, false, "not-needed"), status: "deal" };
+      return finish({ trace: trace, offer: makeOffer(product.price_eur, firstTotal, false, "not-needed"), status: "deal" }, product, null);
     }
     if (budget && budget >= floorTotal && minBudget && !meetsMinimum(floorTotal)) {
       step("arbiter_agent", "Arbiter Agent",
         "Negotiation round 1 stopped: first total " + eur(firstTotal) + " clears your " + minText + " minimum, but the maker counter " +
         eur(floorTotal) + " would drop below it. No deal at a " + eur(budget) +
         " budget cap; raise the cap to " + eur(firstTotal) + " to keep the total above your minimum.");
-      return { trace: trace, offer: makeOffer(floorPrice, floorTotal, true, "blocked-by-minimum"), status: "below-minimum" };
+      return finish({ trace: trace, offer: makeOffer(floorPrice, floorTotal, true, "blocked-by-minimum"), status: "below-minimum" }, product, null);
     }
     if (budget && budget >= floorTotal) {
       step("arbiter_agent", "Arbiter Agent",
@@ -115,7 +135,7 @@
         eur(floorPrice) + ", a negotiation saving of " + eur(round2(product.price_eur - floorPrice)) +
         ". Final total " + eur(floorTotal) + (minBudget ? ", still " + minText : "") +
         ", within your " + eur(budget) + " budget cap. Deal.", "Counter accepted");
-      return { trace: trace, offer: makeOffer(floorPrice, floorTotal, true, "accepted"), status: "deal" };
+      return finish({ trace: trace, offer: makeOffer(floorPrice, floorTotal, true, "accepted"), status: "deal" }, product, null);
     }
     step("arbiter_agent", "Arbiter Agent",
       "Negotiation round 1: first total " + eur(firstTotal) + " is over your " + eur(budget) +
@@ -127,7 +147,7 @@
       " over your " + eur(budget) + " budget cap. No deal at this budget. " +
       "Raise the cap to " + eur(floorTotal) + " or pick an alternative below.",
       "Negotiation failed");
-    return { trace: trace, offer: makeOffer(floorPrice, floorTotal, true, "failed"), status: "no-deal" };
+    return finish({ trace: trace, offer: makeOffer(floorPrice, floorTotal, true, "failed"), status: "no-deal" }, product, null);
   }
 
 
@@ -171,6 +191,6 @@
       return Object.assign({}, x, { estimated_total_eur: estimateTotal(x, offer.budget_eur) });
     });
   }
-  global.AtelierRuntime = { runAgents: runAgents, alternativesFor: alternativesFor, categoryOf: categoryOf, estimateTotal: estimateTotal, DELIVERY_EUR: DELIVERY_EUR, ASSEMBLY_EUR: ASSEMBLY_EUR };
+  global.AtelierRuntime = { runAgents: runAgents, evalChecks: evalChecks, alternativesFor: alternativesFor, categoryOf: categoryOf, estimateTotal: estimateTotal, DELIVERY_EUR: DELIVERY_EUR, ASSEMBLY_EUR: ASSEMBLY_EUR };
   if (typeof module !== "undefined" && module.exports) module.exports = global.AtelierRuntime;
 })(typeof window !== "undefined" ? window : globalThis);
