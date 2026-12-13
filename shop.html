@@ -390,7 +390,7 @@ const c=checkoutCalc();const d=checkoutDraft;
 const slot=d.slot||"morning",payment=d.payment||"cod";
 $("checkout-body").innerHTML=
 '<div class="eyebrow">Guest checkout · demo only · no account needed</div>'+
-'<h2 id="checkout-heading" tabindex="-1">Checkout (demo only)</h2>'+
+'<h2 id="checkout-heading" tabindex="-1">Checkout</h2>'+
 '<p class="demo-banner"><strong>Demo only. Nothing booked. No payment due.</strong> No real payment is taken, no card is asked for, and no delivery is booked. Payment choices below only change the simulated receipt.</p>'+
 '<div class="offer-actions"><button class="ghost" type="button" onclick="useDemoDetails()">Use demo details</button><span class="note">Fills Test User, demo@example.com, Demo Street 1, postcode 10115.</span></div>'+
 '<ol class="checkout-steps" aria-label="Checkout sections, all on one page"><li class="current"><span>1</span>Delivery · all on one page</li><li><span>2</span>Payment</li><li><span>3</span>Review</li></ol>'+
