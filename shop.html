@@ -11,7 +11,7 @@
 <p class="note">Tell them the piece, your budget, postcode and door width. They check stock, price, delivery and fit, negotiate with the maker if the first total is over your budget cap, then bring you one offer to approve. Nothing is reserved until you say yes.</p>
 <div class="free-text">
 <label class="free-label">Or describe it in your own words
-<input id="free-request" type="text" placeholder="A calm oak desk for a small room, under 450, fits a 78 cm door, delivered to 10115"></label>
+<input data-agent-check="input" id="free-request" type="text" placeholder="A calm oak desk for a small room, under 450, fits a 78 cm door, delivered to 10115"></label>
 <button class="primary" id="understand" type="button">Understand my request</button>
 </div>
 <p class="note" id="understand-status" aria-live="polite"></p>
@@ -41,7 +41,7 @@
 <label class="country-field">Country<span class="country-chip" id="agent-country" aria-label="Country: Germany">Germany</span></label>
 <label>Postcode (Germany)<input id="agent-postcode" type="text" value="10115" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" title="German postcode: 5 digits, for example 10115" aria-describedby="postcode-error"><span id="postcode-error" class="field-error" role="alert"></span></label>
 <label>Door width cm<input id="agent-door" type="number" min="0" value="78"></label>
-<button class="primary" id="run-agents" type="button">Run agents</button>
+<button data-agent-check="send" class="primary" id="run-agents" type="button">Run agents</button>
 </div>
 <ol id="trace" class="trace" aria-live="polite"></ol>
 <div id="offer" aria-live="polite"></div>

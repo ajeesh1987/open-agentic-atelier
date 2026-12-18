@@ -51,7 +51,9 @@
         "manifests",
         "prompts to peer networks"
       ]
-    }
+    },
+    "base_url": "https://eu.api.otari.ai/api/v1",
+    "byok_router": "https://eu.api.otari.ai/api/v1"
   },
   "peer_policy": {
     "consent_before_third_party_contact": true,
@@ -230,5 +232,15 @@
       "profile": "data/shops/carry-fit.json",
       "role": "delivery"
     }
-  ]
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./actions.js",
+    "agentTools": [
+      "search_products",
+      "get_product",
+      "check_door_fit",
+      "request_offer"
+    ]
+  }
 }

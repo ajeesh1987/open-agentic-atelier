@@ -96,7 +96,11 @@
         "arbiter_agent",
         "hearth_store",
         "oak_maker",
-        "carry_fit"
+        "carry_fit",
+        "website_search_products",
+        "website_get_product",
+        "website_check_door_fit",
+        "website_request_offer"
       ],
       "max_calls": 3,
       "site": "hearth",
@@ -330,6 +334,27 @@
           "status"
         ]
       }
+    },
+    {
+      "name": "website_search_products",
+      "toolbox": "website_search_products"
+    },
+    {
+      "name": "website_get_product",
+      "toolbox": "website_get_product"
+    },
+    {
+      "name": "website_check_door_fit",
+      "toolbox": "website_check_door_fit"
+    },
+    {
+      "name": "website_request_offer",
+      "toolbox": "website_request_offer"
     }
-  ]
+  ],
+  "link_slots": {
+    "hearth_store": {},
+    "oak_maker": {},
+    "carry_fit": {}
+  }
 }
