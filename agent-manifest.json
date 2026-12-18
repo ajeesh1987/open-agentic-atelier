@@ -235,7 +235,7 @@
   ],
   "actions": {
     "version": 1,
-    "module": "./actions.js",
+    "module": "./site-actions.js",
     "agentTools": [
       "search_products",
       "get_product",

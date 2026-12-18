@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Atelier — Open Agentic Furniture</title><meta name="description" content="A furniture store agents can shop, with clear prices, door-fit checks and your approval before anything is reserved."><link rel="stylesheet" href="assets/style.css?v=20261213-20"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Atelier — Open Agentic Furniture"><meta property="og:description" content="A furniture store agents can shop, with clear prices, door-fit checks and your approval before anything is reserved."><meta property="og:url" content="https://ajeesh1987.github.io/open-agentic-atelier/"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Atelier — Open Agentic Furniture"><meta name="twitter:description" content="Solid-wood furniture agents can shop, with your approval before anything is reserved."><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html" aria-current="page" class="active">Home</a><a href="shop.html">Shop</a><a href="orders.html">Orders</a><a href="tools.html">Tools</a><a href="validator.html">Validator</a></div></nav>
+<title>Atelier — Open Agentic Furniture</title><meta name="description" content="A furniture store agents can shop, with clear prices, door-fit checks and your approval before anything is reserved."><link rel="stylesheet" href="assets/style.css?v=20261213-20"><link rel="stylesheet" href="assistant.css"><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Atelier"><meta property="og:title" content="Atelier — Open Agentic Furniture"><meta property="og:description" content="A furniture store agents can shop, with clear prices, door-fit checks and your approval before anything is reserved."><meta property="og:url" content="https://ajeesh1987.github.io/open-agentic-atelier/"><meta property="og:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Atelier — Open Agentic Furniture"><meta name="twitter:description" content="Solid-wood furniture agents can shop, with your approval before anything is reserved."><meta name="twitter:image" content="https://ajeesh1987.github.io/open-agentic-atelier/assets/products/oak-desk-140.jpg"></head><body><main class="wrap"><nav aria-label="Main"><a class="logo" href="index.html">Atelier<span>.</span></a><div class="links"><a href="index.html" aria-current="page" class="active">Home</a><a href="shop.html">Shop</a><a href="orders.html">Orders</a><a href="tools.html">Tools</a><a href="validator.html">Validator</a></div></nav>
 <header class="hero"><div class="eyebrow">Solid wood furniture, shopped by agents</div>
 <h1>A store agents can <em>shop</em>, with you in control.</h1>
 <p class="lede">Hearth Store, Oak Maker and Carry &amp; Fit. Three connected furniture businesses that agents can find, talk to and buy from in the browser, with no server and a human approval gate.</p>
@@ -29,6 +29,21 @@
 <p>We built the same path as a free tool for other merchants and developers. <strong>Agentify your shop</strong> generates those files from a short form and validates another shop's agent address, so a small business can become agent-readable in minutes and check that agents can actually call it.</p>
 <p><a class="cta" href="tools.html">Agentify your shop, free →</a></p>
 </section>
+<section id="assistant" class="assistant panel section" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask Atelier</h2>
+  <p>Ask the agents to find a piece, check door fit and build one complete offer. Nothing is reserved until you approve it.</p>
+  <p class="assistant-note">Your messages go to the LLM provider you choose in the settings below. Bring your own key.</p>
+  <p id="assistant-status" role="status">Connecting the assistant…</p>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div class="assistant-panels">
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+    </div>
+    <div data-ns-slot="settings"></div>
+  </div>
+</section>
+<script type="module" src="site.js"></script>
 <footer class="dev-footer"><span>For agents and developers</span>
 <a href="tools.html">Agentify your shop (free tool)</a><a href="validator.html">Validator</a><a href="agent-manifest.json">agent-manifest.json</a><a href="atelier.network.json">atelier.network.json</a><a href="links.json">links.json</a>
 <span class="build-stamp" aria-label="Build version">v2026.12.13</span></footer>
