@@ -3,14 +3,7 @@
   "profile_version": "0.3",
   "name": "Atelier - Open Agentic Furniture Atelier",
   "description": "A store, a maker, and a delivery crew that agents can find, talk to, and buy from, in the browser, with no server.",
-  "brand": {
-    "name": "Atelier",
-    "theme": {
-      "mode": "light",
-      "background": "#f6f1ea",
-      "accent": "#a85d3b"
-    }
-  },
+  "brand": "🧭 Atelier",
   "networks": [
     {
       "name": "atelier",
